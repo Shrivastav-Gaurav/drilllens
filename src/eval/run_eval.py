@@ -17,9 +17,11 @@ from src.config import ANSWER_MODEL, EMBED_MODEL, STORAGE_DIR, TOP_K
 GOLDEN_PATH = Path(__file__).with_name("golden.jsonl")
 
 
-def load_golden(path: Path = GOLDEN_PATH) -> list[dict]:
+def load_golden(path: Path = GOLDEN_PATH, split: str = "all") -> list[dict]:
+    """split: 'tune' (use for decisions), 'heldout' (final check only), or 'all'."""
     with open(path, encoding="utf-8") as f:
-        return [json.loads(line) for line in f if line.strip()]
+        rows = [json.loads(line) for line in f if line.strip()]
+    return rows if split == "all" else [q for q in rows if q["split"] == split]
 
 
 def answer_text(a) -> str:
@@ -53,12 +55,14 @@ def main() -> None:
     ap.add_argument("--limit", type=int)
     ap.add_argument("--ids")
     ap.add_argument("--config", default="vector", choices=sorted(PRESETS))
+    ap.add_argument("--split", default="tune", choices=["tune", "heldout", "all"],
+                    help="held-out questions are for the final check only, never for tuning")
     ap.add_argument("--save-as", help="also write the run to src/eval/runs/<name>.json")
     ap.add_argument("--rescore", type=Path,
                     help="re-score a saved run with the current golden labels; no API calls")
     args = ap.parse_args()
 
-    golden = load_golden()
+    golden = load_golden(split="all" if args.rescore else args.split)
     if args.rescore:
         saved = json.loads(args.rescore.read_text(encoding="utf-8"))
         labels = {q["id"]: q for q in golden}
@@ -105,6 +109,7 @@ def main() -> None:
         "timestamp": stamp,
         "config": {"answer_model": ANSWER_MODEL, "embed_model": EMBED_MODEL,
                    "retrieval": asdict(cfg)},
+        "split": args.split,
         "golden_ids": [q["id"] for q in golden],
         "summary": summary,
         "results": [asdict(r) for r in results],

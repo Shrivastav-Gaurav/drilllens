@@ -5,10 +5,30 @@ from src.config import REPORTS_PATH
 from src.eval.run_eval import GOLDEN_PATH, load_golden
 
 
-def test_golden_has_30_unique_questions():
+def test_golden_has_60_unique_questions():
     g = load_golden()
-    assert len(g) == 30
-    assert len({q["id"] for q in g}) == 30
+    assert len(g) == 60
+    assert len({q["id"] for q in g}) == 60
+
+
+def test_20_questions_are_held_out_and_none_of_them_were_used_in_sprint_2_tuning():
+    g = load_golden()
+    held = [q for q in g if q["split"] == "heldout"]
+    assert len(held) == 20
+    assert {q["split"] for q in g} == {"tune", "heldout"}
+    sprint1_ids = {f"q{i:02d}" for i in range(1, 31)}  # steps 1-3 were decided on these
+    assert not sprint1_ids & {q["id"] for q in held}
+
+
+def test_12_questions_are_phrased_like_an_engineer_would_type_them():
+    g = load_golden()
+    assert sum(q.get("style") == "engineer" for q in g) == 12
+
+
+def test_load_golden_filters_by_split():
+    assert len(load_golden(split="tune")) == 40
+    assert len(load_golden(split="heldout")) == 20
+    assert len(load_golden(split="all")) == 60
 
 
 def test_golden_mixes_categories():
