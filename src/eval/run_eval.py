@@ -6,6 +6,7 @@ Usage:
   python -m src.eval.run_eval --no-cache                                  # bypass the LLM cache
   python -m src.eval.run_eval --rescore RUN.json                          # re-score, no API calls
 
+Spend is capped per run by DRILLLENS_MAX_USD_PER_RUN (default 1.00 USD).
 Writes per-question results to storage/eval/run-<timestamp>.json.
 """
 
@@ -20,10 +21,11 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Callable
 
-from src.config import ANSWER_MODEL, EMBED_MODEL, STORAGE_DIR, TOP_K
+from src.config import ANSWER_MODEL, EMBED_MODEL, STORAGE_DIR, TOP_K, max_usd_per_run
 
 GOLDEN_PATH = Path(__file__).with_name("golden.jsonl")
 RUNS_DIR = Path(__file__).with_name("runs")
+EXIT_BUDGET = 3
 
 
 def load_golden(path: Path = GOLDEN_PATH, split: str = "all") -> list[dict]:
@@ -56,6 +58,46 @@ def print_table(s: dict) -> None:
     print(f"\ntotal cost: ${s['cost_usd_total']:.4f}   mean latency: {fmt(s['latency_s_mean'])} s")
 
 
+# --- spend cap -----------------------------------------------------------------------------
+
+@dataclass
+class Budget:
+    max_usd: float
+    spent_usd: float = 0.0
+
+    def charge(self, usd: float) -> None:
+        self.spent_usd += usd
+
+    @property
+    def exhausted(self) -> bool:
+        return self.spent_usd >= self.max_usd
+
+    def allows(self, estimate_usd: float) -> bool:
+        """True if spending `estimate_usd` more would stay within the cap."""
+        return not self.exhausted and self.spent_usd + estimate_usd <= self.max_usd + 1e-12
+
+    def stop_reason(self, estimate_usd: float, done: int, total: int, unit: str) -> str:
+        return (f"spend cap: ${self.spent_usd:.4f} spent of ${self.max_usd:.2f} (DRILLLENS_MAX_USD_PER_RUN); "
+                f"the next {unit} was projected at ${estimate_usd:.4f} (the last one's cost), which would "
+                f"exceed the cap. Stopped after {done}/{total} {unit}s")
+
+
+def run_questions(golden: list[dict], ask_one: Callable, budget: Budget) -> tuple[list, str | None]:
+    """Ask each question until done or the next one is projected to exceed the cap.
+
+    The projection is the previous question's actual cost, so spend stays within the cap
+    unless a question costs more than the one before it."""
+    results, last = [], 0.0
+    for q in golden:
+        if not budget.allows(last):
+            return results, budget.stop_reason(last, len(results), len(golden), "question")
+        res = ask_one(q)
+        budget.charge(res.cost_usd)
+        last = res.cost_usd
+        results.append(res)
+    return results, None
+
+
 # --- retrieval-only ------------------------------------------------------------------------
 
 def run_retrieval_only(golden: list[dict], retrieve_one: Callable) -> list:
@@ -73,12 +115,14 @@ def run_retrieval_only(golden: list[dict], retrieve_one: Callable) -> list:
 
 # --- run files -----------------------------------------------------------------------------
 
-def run_metadata(cfg, mode: str, split: str, cache) -> dict:
+def run_metadata(cfg, mode: str, split: str, cache, budget: Budget | None, stopped: str | None) -> dict:
     return {
         "mode": mode,
         "config": {"answer_model": ANSWER_MODEL, "embed_model": EMBED_MODEL, "retrieval": asdict(cfg)},
         "cache": {"enabled": cache is not None,
                   "hits": cache.hits if cache else 0, "misses": cache.misses if cache else 0},
+        "budget": {"max_usd": budget.max_usd if budget else None,
+                   "spent_usd": budget.spent_usd if budget else 0.0, "stopped_early": stopped},
         "split": split,
     }
 
@@ -158,12 +202,13 @@ def main() -> None:
         print(f"\nretrieval-only  n={summary['n']} (scored {summary['n_scored']})  "
               f"recall@5={fmt(summary['recall@5'])}  mrr@5={fmt(summary['mrr@5'])}  "
               f"retrieval p50={fmt(summary['retrieval_latency_s_p50'])}s  cost=$0.0000 (no LLM calls)")
-        write_run({"timestamp": stamp, **run_metadata(cfg, "retrieval-only", args.split, None),
+        write_run({"timestamp": stamp, **run_metadata(cfg, "retrieval-only", args.split, None, None, None),
                    "golden_ids": [q["id"] for q in golden], "summary": summary,
                    "results": [asdict(r) for r in rresults]}, args.save_as)
         return
 
-    print(f"LLM cache {'on' if cache else 'off'}")
+    budget = Budget(max_usd=max_usd_per_run())
+    print(f"spend cap ${budget.max_usd:.2f} per run; LLM cache {'on' if cache else 'off'}")
     warm_up(cfg)  # load models and indexes before timing
 
     def ask_one(q):
@@ -178,7 +223,7 @@ def main() -> None:
             cost_usd=a.cost_usd, latency_s=a.latency_s, retrieval_latency_s=a.retrieval_latency_s,
         )
 
-    results = [ask_one(q) for q in golden]
+    results, stopped = run_questions(golden, ask_one, budget)
     if results:
         summary = summarize(results, set(known_report_ids()), k=TOP_K)
         print()
@@ -190,9 +235,13 @@ def main() -> None:
         if cache.hits:
             print("  note: cache hits cost $0 and return almost instantly; use --no-cache to measure "
                   "latency or run-to-run noise")
-    write_run({"timestamp": stamp, **run_metadata(cfg, "full", args.split, cache),
+    write_run({"timestamp": stamp, **run_metadata(cfg, "full", args.split, cache, budget, stopped),
                "golden_ids": [q["id"] for q in golden], "summary": summary,
                "results": [asdict(r) for r in results]}, args.save_as)
+    if stopped:
+        print(f"\n*** STOPPED EARLY: {stopped}. The run file holds the {len(results)} completed questions; "
+              "its scores cover only those. Raise DRILLLENS_MAX_USD_PER_RUN to finish. ***", file=sys.stderr)
+        sys.exit(EXIT_BUDGET)
 
 
 if __name__ == "__main__":

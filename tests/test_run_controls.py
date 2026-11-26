@@ -1,8 +1,8 @@
 import pytest
 from pydantic import BaseModel
 
-from src.eval.metrics import RResult, summarize_retrieval
-from src.eval.run_eval import run_retrieval_only
+from src.eval.metrics import QResult, RResult, summarize_retrieval
+from src.eval.run_eval import Budget, run_questions, run_retrieval_only
 from src.llm import LLMCallsBlocked, structured
 from src.query.retrieval import Hit, Retrieval
 
@@ -39,4 +39,79 @@ def test_summarize_retrieval_skips_questions_without_expected_reports():
           RResult(id="b", category="unanswerable", expected_report_ids=[], retrieved_report_ids=["A"])]
     s = summarize_retrieval(rs)
     assert s["n"] == 2 and s["n_scored"] == 1 and s["recall@5"] == 1.0
+
+
+# --- spend cap ------------------------------------------------------------------------------
+
+def fake_result(q, cost):
+    return QResult(id=q["id"], category="answerable", expected_report_ids=["A"], retrieved_report_ids=["A"],
+                   cited_report_ids=["A"], should_refuse=False, refused=False, cost_usd=cost)
+
+
+def test_budget_is_exhausted_once_spend_reaches_the_cap():
+    b = Budget(max_usd=1.0)
+    b.charge(0.4)
+    assert not b.exhausted
+    b.charge(0.6)
+    assert b.exhausted
+
+
+def test_run_stops_before_a_question_projected_to_exceed_the_cap():
+    asked = []
+
+    def ask_one(q):
+        asked.append(q["id"])
+        return fake_result(q, cost=0.4)
+
+    budget = Budget(max_usd=1.0)
+    results, stop = run_questions(GOLDEN, ask_one, budget)
+    assert asked == ["q0", "q1"]                  # 0.4, 0.8; q2 projected at 0.8 + 0.4 > 1.0
+    assert budget.spent_usd <= 1.0                # never over the cap
+    assert "spend cap" in stop and "$1.00" in stop and "2/5" in stop and "$0.4000" in stop
+
+
+def test_question_that_lands_exactly_on_the_cap_is_allowed():
+    asked = []
+    run_questions(GOLDEN, lambda q: (asked.append(q["id"]), fake_result(q, 0.5))[1], Budget(max_usd=1.0))
+    assert asked == ["q0", "q1"]                  # 0.5 + 0.5 == 1.0 is within the cap
+
+
+def test_projection_uses_the_last_questions_cost_so_a_dearer_question_can_still_overshoot():
+    costs = iter([0.3, 0.3, 0.5, 0.1, 0.1])
+    budget = Budget(max_usd=1.0)
+    results, stop = run_questions(GOLDEN, lambda q: fake_result(q, next(costs)), budget)
+    # q2 was projected at 0.6 + 0.3 = 0.9 (allowed) but cost 0.5: a known limit of the estimate
+    assert len(results) == 3 and budget.spent_usd > 1.0 and stop
+
+
+def test_budget_allows_reflects_projected_spend():
+    b = Budget(max_usd=1.0)
+    b.charge(0.7)
+    assert b.allows(0.3) and not b.allows(0.31)
+
+
+def test_run_finishes_normally_under_the_cap():
+    results, stop = run_questions(GOLDEN, lambda q: fake_result(q, 0.01), Budget(max_usd=1.0))
+    assert len(results) == 5 and stop is None
+
+
+def test_cached_questions_cost_nothing_against_the_cap():
+    results, stop = run_questions(GOLDEN, lambda q: fake_result(q, 0.0), Budget(max_usd=0.01))
+    assert len(results) == 5 and stop is None
+
+
+def test_max_usd_defaults_to_one_dollar(monkeypatch):
+    import src.config as config
+    monkeypatch.delenv("DRILLLENS_MAX_USD_PER_RUN", raising=False)
+    assert config.max_usd_per_run() == 1.00
+    monkeypatch.setenv("DRILLLENS_MAX_USD_PER_RUN", "0.25")
+    assert config.max_usd_per_run() == 0.25
+
+
+@pytest.mark.parametrize("bad", ["abc", "0", "-1"])
+def test_max_usd_rejects_nonsense(monkeypatch, bad):
+    import src.config as config
+    monkeypatch.setenv("DRILLLENS_MAX_USD_PER_RUN", bad)
+    with pytest.raises(ValueError):
+        config.max_usd_per_run()
 

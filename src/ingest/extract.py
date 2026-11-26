@@ -4,7 +4,7 @@ Writes storage/extracted_incidents.jsonl and prints how well extraction matches
 the ground-truth seed table (incident found, and type correct).
 
 Usage:  python -m src.ingest.extract [--no-cache]
-Repeat runs hit the LLM cache.
+Spend is capped by DRILLLENS_MAX_USD_PER_RUN (default 1.00 USD); repeat runs hit the LLM cache.
 """
 
 from __future__ import annotations
@@ -12,10 +12,11 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import sys
 
 from pydantic import BaseModel
 
-from src.config import EXTRACTED_PATH, SEED_INCIDENTS_PATH, SMALL_MODEL, STORAGE_DIR
+from src.config import EXTRACTED_PATH, SEED_INCIDENTS_PATH, SMALL_MODEL, STORAGE_DIR, max_usd_per_run
 from src.index.build import load_reports
 from src.llm import Usage, configure_cache, structured
 from src.models import Incident, IncidentType, Outcome
@@ -38,12 +39,15 @@ class Extraction(BaseModel):
 
 
 def main() -> None:
+    from src.eval.run_eval import Budget
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-cache", action="store_true", help="bypass the on-disk LLM cache")
     args = ap.parse_args()
     logging.basicConfig(format="  %(message)s")
     logging.getLogger("drilllens.llm").setLevel(logging.INFO)
     cache = configure_cache(enabled=not args.no_cache)
+    budget = Budget(max_usd=max_usd_per_run())
+    stopped, last = None, 0.0
 
     reports = load_reports()
     seeds = {}
@@ -54,9 +58,14 @@ def main() -> None:
 
     total = Usage(model=SMALL_MODEL)
     found: list[Incident] = []
-    for r in reports:
+    for n, r in enumerate(reports):
+        if not budget.allows(last):
+            stopped = budget.stop_reason(last, n, len(reports), "report")
+            break
         ex, u = structured(SMALL_MODEL, SYSTEM, wrap_report(r.report_id, r.text), Extraction)
         total = total + u
+        budget.charge(u.cost_usd)
+        last = u.cost_usd
         if ex.has_incident:
             found.append(Incident(incident_id=f"EXT-{len(found) + 1:03d}", report_id=r.report_id,
                                   type=ex.type, depth_m=max(ex.depth_m, 0.0), cause=ex.cause,
@@ -80,7 +89,11 @@ def main() -> None:
         "cost_usd": round(total.cost_usd, 5),
         "latency_s_total": round(total.latency_s, 1),
         "cache_hits": cache.hits if cache else 0,
+        "stopped_early": stopped,
     }, indent=2))
+    if stopped:
+        print(f"*** STOPPED EARLY: {stopped}. Output is partial. ***", file=sys.stderr)
+        sys.exit(3)
 
 
 if __name__ == "__main__":

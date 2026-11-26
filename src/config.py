@@ -29,3 +29,15 @@ EMBED_MODEL = os.getenv("DRILLLENS_EMBED_MODEL", "BAAI/bge-small-en-v1.5")
 RERANK_MODEL = os.getenv("DRILLLENS_RERANK_MODEL", "BAAI/bge-reranker-base")
 
 TOP_K = 5
+
+
+def max_usd_per_run() -> float:
+    """Spend cap for one eval or extraction run (DRILLLENS_MAX_USD_PER_RUN, default 1.00)."""
+    raw = os.getenv("DRILLLENS_MAX_USD_PER_RUN", "1.00")
+    try:
+        value = float(raw)
+    except ValueError:
+        raise ValueError(f"DRILLLENS_MAX_USD_PER_RUN must be a number of US dollars, got {raw!r}") from None
+    if value <= 0:
+        raise ValueError(f"DRILLLENS_MAX_USD_PER_RUN must be positive, got {raw!r}")
+    return value
