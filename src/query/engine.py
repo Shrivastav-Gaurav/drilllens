@@ -13,7 +13,7 @@ from typing import Callable
 
 from pydantic import ValidationError
 
-from src.config import ANSWER_MODEL, PARENTS_PATH, REPORTS_PATH, SMALL_MODEL, TOP_K
+from src.config import ANSWER_MODEL, PARENTS_PATH, REPORTS_PATH, EXTRACT_MODEL, TOP_K
 from src.llm import Usage, structured
 from src.query.answer import REFUSAL, Answer, LLMAnswer
 from src.query.citations import check_citations
@@ -196,7 +196,7 @@ def _known_values() -> tuple[frozenset[str], frozenset[str]]:
 
 def parse_filters(question: str) -> tuple[Filters, Usage]:
     wells, forms = _known_values()
-    parsed, usage = structured(SMALL_MODEL, system_prompt(set(wells), set(forms)), question, ParsedFilters)
+    parsed, usage = structured(EXTRACT_MODEL, system_prompt(set(wells), set(forms)), question, ParsedFilters)
     return clean_filters(parsed, set(wells), set(forms)), usage
 
 

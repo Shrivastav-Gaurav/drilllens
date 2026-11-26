@@ -1,3 +1,5 @@
+import importlib
+
 import pytest
 from pydantic import BaseModel
 
@@ -115,3 +117,19 @@ def test_max_usd_rejects_nonsense(monkeypatch, bad):
     with pytest.raises(ValueError):
         config.max_usd_per_run()
 
+
+# --- model defaults -------------------------------------------------------------------------
+
+def test_model_env_defaults(monkeypatch):
+    import src.config as config
+    for var in ("DRILLLENS_ANSWER_MODEL", "DRILLLENS_EXTRACT_MODEL", "DRILLLENS_JUDGE_MODEL"):
+        monkeypatch.delenv(var, raising=False)
+    monkeypatch.setattr("dotenv.load_dotenv", lambda *a, **k: False)   # ignore a local .env
+    c = importlib.reload(config)
+    assert c.ANSWER_MODEL == "anthropic/claude-sonnet-5.5"
+    assert c.EXTRACT_MODEL == "anthropic/claude-haiku-5.5"
+    assert c.JUDGE_MODEL == "anthropic/claude-haiku-5.5"
+    monkeypatch.setenv("DRILLLENS_JUDGE_MODEL", "some/other-model")
+    assert importlib.reload(config).JUDGE_MODEL == "some/other-model"
+    monkeypatch.delenv("DRILLLENS_JUDGE_MODEL")
+    importlib.reload(config)

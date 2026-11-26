@@ -21,7 +21,8 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Callable
 
-from src.config import ANSWER_MODEL, EMBED_MODEL, STORAGE_DIR, TOP_K, max_usd_per_run
+from src.config import (ANSWER_MODEL, EMBED_MODEL, EXTRACT_MODEL, JUDGE_MODEL, RERANK_MODEL, STORAGE_DIR,
+                        TOP_K, max_usd_per_run)
 
 GOLDEN_PATH = Path(__file__).with_name("golden.jsonl")
 RUNS_DIR = Path(__file__).with_name("runs")
@@ -118,7 +119,9 @@ def run_retrieval_only(golden: list[dict], retrieve_one: Callable) -> list:
 def run_metadata(cfg, mode: str, split: str, cache, budget: Budget | None, stopped: str | None) -> dict:
     return {
         "mode": mode,
-        "config": {"answer_model": ANSWER_MODEL, "embed_model": EMBED_MODEL, "retrieval": asdict(cfg)},
+        "config": {"answer_model": ANSWER_MODEL, "judge_model": JUDGE_MODEL, "extract_model": EXTRACT_MODEL,
+                   "embed_model": EMBED_MODEL, "rerank_model": RERANK_MODEL if cfg.rerank else None,
+                   "retrieval": asdict(cfg)},
         "cache": {"enabled": cache is not None,
                   "hits": cache.hits if cache else 0, "misses": cache.misses if cache else 0},
         "budget": {"max_usd": budget.max_usd if budget else None,

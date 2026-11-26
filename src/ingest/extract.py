@@ -16,7 +16,7 @@ import sys
 
 from pydantic import BaseModel
 
-from src.config import EXTRACTED_PATH, SEED_INCIDENTS_PATH, SMALL_MODEL, STORAGE_DIR, max_usd_per_run
+from src.config import EXTRACT_MODEL, EXTRACTED_PATH, SEED_INCIDENTS_PATH, STORAGE_DIR, max_usd_per_run
 from src.index.build import load_reports
 from src.llm import Usage, configure_cache, structured
 from src.models import Incident, IncidentType, Outcome
@@ -56,13 +56,13 @@ def main() -> None:
             i = Incident.model_validate_json(line)
             seeds[i.report_id] = i
 
-    total = Usage(model=SMALL_MODEL)
+    total = Usage(model=EXTRACT_MODEL)
     found: list[Incident] = []
     for n, r in enumerate(reports):
         if not budget.allows(last):
             stopped = budget.stop_reason(last, n, len(reports), "report")
             break
-        ex, u = structured(SMALL_MODEL, SYSTEM, wrap_report(r.report_id, r.text), Extraction)
+        ex, u = structured(EXTRACT_MODEL, SYSTEM, wrap_report(r.report_id, r.text), Extraction)
         total = total + u
         budget.charge(u.cost_usd)
         last = u.cost_usd
@@ -85,7 +85,7 @@ def main() -> None:
         "extracted_matching_a_seed_report": len(hit),
         "false_positives": len(found) - len(hit),
         "type_correct": type_ok,
-        "model": SMALL_MODEL,
+        "model": EXTRACT_MODEL,
         "cost_usd": round(total.cost_usd, 5),
         "latency_s_total": round(total.latency_s, 1),
         "cache_hits": cache.hits if cache else 0,
