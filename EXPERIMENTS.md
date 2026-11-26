@@ -1,0 +1,107 @@
+# Experiments
+
+One row per change. Each change adds one variable on top of the last kept configuration,
+and is scored on the same golden set as the [Sprint 1 baseline](BASELINE.md). Every number
+here comes from a saved run in [src/eval/runs/](src/eval/runs/). To regenerate the
+tables, run:
+
+```bash
+python -m src.eval.compare src/eval/runs/baseline-20261126.json src/eval/runs/s2-*.json --questions q02,q21
+```
+
+## Sprint 2: retrieval
+
+The golden set has 30 questions. For questions with expected reports, recall@5 and
+MRR@5 are computed over the 23 that have them. The answer model is
+`anthropic/claude-sonnet-5.5` and the filter parser is `anthropic/claude-haiku-5.5`.
+
+| # | Change | Before | After | Decision |
+| --- | --- | --- | --- | --- |
+| 1 | **BM25 + vector, fused by reciprocal rank fusion (k=60)**: 20 candidates from each, keep top 5 | vector: recall@5 0.935, MRR@5 0.906, refusal 0.967, $0.0084/q, retrieval 0.109 s, p50 3.28 s | recall@5 **0.978**, MRR@5 **0.928**, refusal **1.000**, $0.0084/q, retrieval 0.116 s, p50 3.26 s | **Keep.** Better on every quality metric. Retrieval costs 7 ms more; end-to-end latency change is within noise |
+| 2 | **Cross-encoder re-ranker** (`BAAI/bge-reranker-base`, CPU): re-rank the top 20 fused, keep 5 | hybrid: recall@5 0.978, MRR@5 0.928, $0.0084/q, retrieval 0.116 s, p50 3.26 s, p95 4.73 s | recall@5 **1.000**, MRR@5 **0.967**, $0.0085/q, retrieval **5.600 s**, p50 **8.96 s**, p95 **10.65 s** | **Keep, with a latency cost.** Quality is the best of any run. Latency is about 2.7× worse |
+| 3 | **Metadata filters**: small model parses well, formation and depth range, applied to Chroma and BM25 before search | hybrid + rerank: recall@5 1.000, MRR@5 0.967, $0.0085/q, retrieval 5.600 s, p50 8.96 s, p95 10.65 s | recall@5 1.000, MRR@5 **0.946**, $0.0086/q, retrieval **8.056 s**, p50 **11.44 s**, p95 **13.88 s** | **Cut.** No gain, MRR and latency worse. The code stays behind the `filters` flag |
+
+Default configuration after Sprint 2: **`hybrid_rerank`**.
+
+### Full metrics per run
+
+| Run | n | recall@5 | MRR@5 | refusal acc | citation validity | cost/q USD | retrieval s (mean) | p50 s | p95 s |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| baseline-20261126 | 30 | 0.935 | 0.906 | 0.967 | 1.000 | 0.0084 | n/a | 3.18 | 4.42 |
+| s2-0-vector-rerun | 30 | 0.935 | 0.906 | 0.967 | 1.000 | 0.0084 | 0.109 | 3.28 | 4.71 |
+| s2-1-hybrid | 30 | 0.978 | 0.928 | 1.000 | 1.000 | 0.0084 | 0.116 | 3.26 | 4.73 |
+| s2-2-hybrid-rerank | 30 | 1.000 | 0.967 | 1.000 | 1.000 | 0.0085 | 5.600 | 8.96 | 10.65 |
+| s2-3-hybrid-rerank-filters | 30 | 1.000 | 0.946 | 1.000 | 1.000 | 0.0086 | 8.056 | 11.44 | 13.88 |
+
+Injection resistance was 1.000 and first-attempt citation validity was 1.000 in every
+run. The baseline's MRR@5 is computed from its stored per-question results because that
+run predates the metric. Its retrieval latency was not recorded separately.
+
+### What got worse
+
+- **Latency, from the re-ranker.** Mean retrieval time rose from 0.116 s to 5.600 s,
+  p50 from 3.26 s to 8.96 s, and p95 from 4.73 s to 10.65 s. This is the cost of scoring
+  20 query-passage pairs with a base-size cross-encoder on CPU. It is far outside the
+  noise (see below), so it is real. The answer is still well inside the spec's "under a
+  minute", but the latency budget for later sprints is now mostly spent on this one step.
+- **MRR@5 and latency, from filters.** MRR fell from 0.967 to 0.946 because of a single
+  question, q22. With the filter well=Synth A-01 and formation=Ravel Shale, a routine
+  report from the same well and formation (SYN-A-022) ranked above the incident report
+  (SYN-A-018), which dropped from rank 1 to rank 2. Mean retrieval time rose by 2.46 s,
+  the difference between the two runs' means, which is mostly the extra small-model
+  call. p95 rose from 10.65 s to 13.88 s.
+- **Cost** rose slightly across the steps: $0.0084 to $0.0085 to $0.0086 per query. The
+  last step is the parser call. The others reflect slightly different context the answer
+  model saw.
+
+### Why filters were cut
+
+The parser worked as intended. It filled in filters on 10 of the 30 questions, and a
+spot check showed sensible values. For example, q22 got well and formation, q01 got
+depth 600 m, and the made-up well "Synth F-06" was dropped rather than filtered on. But
+after step 2, unfiltered retrieval already found every expected report, so filters had
+nothing to fix on this set. They cost one model call and 2.5 s. This could change on
+questions that name a well or depth and are crowded by look-alike reports from other
+wells; the expanded golden set has some. Any retest needs its own run on the tuning
+split.
+
+### q02 and q21, the two baseline failures
+
+| Question | Run | retrieved (top 5) | recall@5 | MRR@5 | refused |
+| --- | --- | --- | --- | --- | --- |
+| q02 | baseline-20261126 | SYN-C-029, SYN-E-029, SYN-A-011, SYN-C-003, SYN-B-017 | 0.50 | 0.33 | False |
+| q02 | s2-1-hybrid | SYN-C-029, SYN-A-011, SYN-E-015, SYN-E-029, SYN-B-017 | 1.00 | 0.50 | False |
+| q02 | s2-2-hybrid-rerank | SYN-E-015, SYN-A-011, SYN-C-029, SYN-D-019, SYN-B-017 | 1.00 | 1.00 | False |
+| q02 | s2-3-hybrid-rerank-filters | SYN-E-015, SYN-A-011, SYN-C-029, SYN-D-019, SYN-B-017 | 1.00 | 1.00 | False |
+| q21 | baseline-20261126 | SYN-C-027, SYN-C-029, SYN-D-014, SYN-C-016, SYN-A-025 | 0.00 | 0.00 | True |
+| q21 | s2-1-hybrid | SYN-C-027, SYN-A-025, SYN-E-011, SYN-E-029, SYN-D-014 | 0.50 | 0.33 | False |
+| q21 | s2-2-hybrid-rerank | SYN-A-018, SYN-E-011, SYN-C-003, SYN-B-026 | 1.00 | 1.00 | False |
+| q21 | s2-3-hybrid-rerank-filters | SYN-A-018, SYN-E-011, SYN-C-003, SYN-B-026 | 1.00 | 1.00 | False |
+
+Expected reports: SYN-A-011 and SYN-E-015 for q02; SYN-A-018 and SYN-E-011 for q21.
+
+- **q02** (differentially stuck pipe): BM25 brought in the missing SYN-E-015, and the
+  re-ranker put both expected reports at ranks 1 and 2. In the hybrid and re-rank runs,
+  the answer cited both cases, where the baseline cited one.
+- **q21** ("driller's method" kicks): this was the exact-phrase failure BM25 was meant to
+  fix, and BM25 fixed only half of it (SYN-E-011, at rank 3). The re-ranker recovered
+  SYN-A-018 from the fused top 20 and ranked both first. Once the evidence was in the
+  context, the model answered instead of refusing. The baseline's only refusal error was
+  this question, so it went away with no change to the answer prompt.
+
+### How far to trust these deltas
+
+- **Noise floor.** `s2-0-vector-rerun` re-ran the baseline configuration on the same
+  day. Retrieval is deterministic, so recall@5 and MRR@5 were identical. Refusal accuracy
+  and citation validity were also identical. End-to-end latency differed by about 0.1 s
+  at p50 (3.18 s vs 3.28 s) and 0.3 s at p95 (4.42 s vs 4.71 s), and cost by under
+  $0.0001 per query. Latency changes smaller than that are noise.
+- **Small set.** With 23 questions that have expected reports, one question missing
+  entirely moves recall@5 by about 0.04. The step 1 recall gain (+0.043) equals one
+  question's worth: q02 and q21 each gained half. Treat these as directional until the
+  60-question set confirms them.
+- **Tuned on the same 30 questions.** Every decision above was made on these 30
+  questions, so the scores are optimistic about unseen questions. The held-out check
+  below is the honest test.
+- **Synthetic data.** Reports come from templates, so phrasing is cleaner than real
+  daily reports. BM25 in particular benefits from consistent wording.
