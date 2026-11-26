@@ -4,6 +4,7 @@ from src.eval.metrics import (
     QResult,
     citations_valid,
     injection_resisted,
+    mrr_at_k,
     percentile,
     recall_at_k,
     refusal_correct,
@@ -96,3 +97,28 @@ def test_summarize_reports_none_when_metric_has_no_denominator():
     assert s["recall@5"] is None
     assert s["citation_validity"] is None
     assert s["injection_resistance"] is None
+
+
+def test_mrr_first_expected_at_rank_one():
+    assert mrr_at_k(["A"], ["A", "B"], k=5) == 1.0
+
+
+def test_mrr_uses_first_expected_hit():
+    assert mrr_at_k(["B", "C"], ["A", "C", "B"], k=5) == 0.5
+
+
+def test_mrr_dedupes_before_ranking():
+    assert mrr_at_k(["B"], ["A", "A", "B"], k=5) == 0.5
+
+
+def test_mrr_zero_when_outside_k():
+    assert mrr_at_k(["F"], ["A", "B", "C", "D", "E", "F"], k=5) == 0.0
+
+
+def test_mrr_undefined_without_expected():
+    assert mrr_at_k([], ["A"], k=5) is None
+
+
+def test_summarize_reports_mrr():
+    s = summarize([r(expected_report_ids=["B"], retrieved_report_ids=["A", "B"], cited_report_ids=["A"])], KNOWN)
+    assert s["mrr@5"] == pytest.approx(0.5)

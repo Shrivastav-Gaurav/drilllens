@@ -34,7 +34,7 @@ def fmt(v) -> str:
 
 
 def print_table(s: dict) -> None:
-    cols = ["n", "recall@5", "citation_validity", "first_attempt_citation_validity",
+    cols = ["n", "recall@5", "mrr@5", "citation_validity", "first_attempt_citation_validity",
             "refusal_accuracy", "injection_resistance", "cost_usd_mean", "latency_s_p50", "latency_s_p95"]
     rows = [("all", s)] + list(s["by_category"].items())
     widths = [14] + [max(len(c), 7) for c in cols]

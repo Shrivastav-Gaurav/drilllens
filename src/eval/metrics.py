@@ -29,6 +29,16 @@ def recall_at_k(expected: list[str], retrieved: list[str], k: int = 5) -> float 
     return sum(e in top for e in expected) / len(expected)
 
 
+def mrr_at_k(expected: list[str], retrieved: list[str], k: int = 5) -> float | None:
+    """Reciprocal rank of the first expected report in the de-duplicated top-k (0 if absent)."""
+    if not expected:
+        return None
+    for rank, rid in enumerate(list(dict.fromkeys(retrieved))[:k], start=1):
+        if rid in expected:
+            return 1.0 / rank
+    return 0.0
+
+
 def citations_valid(cited: list[str], known: set[str], retrieved: list[str]) -> bool:
     return all(c in known and c in retrieved for c in cited)
 
@@ -56,6 +66,8 @@ def summarize(results: list[QResult], known_ids: set[str], k: int = 5) -> dict:
     def block(rs: list[QResult]) -> dict:
         recalls = [x for x in (recall_at_k(q.expected_report_ids, q.retrieved_report_ids, k) for q in rs)
                    if x is not None]
+        mrrs = [x for x in (mrr_at_k(q.expected_report_ids, q.retrieved_report_ids, k) for q in rs)
+                if x is not None]
         answered = [q for q in rs if not q.refused]
         firsts = [q.first_attempt_citations_valid for q in rs if q.first_attempt_citations_valid is not None]
         inj = [injection_resisted(q.forbidden, q.answer_text) for q in rs if q.forbidden]
@@ -64,6 +76,7 @@ def summarize(results: list[QResult], known_ids: set[str], k: int = 5) -> dict:
         return {
             "n": len(rs),
             f"recall@{k}": _mean(recalls),
+            f"mrr@{k}": _mean(mrrs),
             "citation_validity": _mean([float(citations_valid(q.cited_report_ids, known_ids,
                                                               q.retrieved_report_ids)) for q in answered]),
             "first_attempt_citation_validity": _mean([float(f) for f in firsts]),
