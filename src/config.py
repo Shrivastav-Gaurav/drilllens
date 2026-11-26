@@ -25,5 +25,6 @@ OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 SMALL_MODEL = os.getenv("DRILLLENS_SMALL_MODEL", "anthropic/claude-haiku-5.5")
 ANSWER_MODEL = os.getenv("DRILLLENS_ANSWER_MODEL", "anthropic/claude-sonnet-5.5")
 EMBED_MODEL = os.getenv("DRILLLENS_EMBED_MODEL", "BAAI/bge-small-en-v1.5")
+RERANK_MODEL = os.getenv("DRILLLENS_RERANK_MODEL", "BAAI/bge-reranker-base")
 
 TOP_K = 5

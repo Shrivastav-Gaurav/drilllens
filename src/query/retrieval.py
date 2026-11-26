@@ -40,6 +40,7 @@ class RetrievalConfig:
 PRESETS = {
     "vector": RetrievalConfig(name="vector"),
     "hybrid": RetrievalConfig(name="hybrid", hybrid=True),
+    "hybrid_rerank": RetrievalConfig(name="hybrid_rerank", hybrid=True, rerank=True),
 }
 
 

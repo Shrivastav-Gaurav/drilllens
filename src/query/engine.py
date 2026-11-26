@@ -162,17 +162,27 @@ def answer_llm(system: str, user: str) -> tuple[LLMAnswer, Usage]:
     return structured(ANSWER_MODEL, system, user, LLMAnswer)
 
 
+@lru_cache(maxsize=1)
+def _reranker():
+    from src.query.rerank import CrossEncoderReranker
+    return CrossEncoderReranker()
+
+
+def retrieve(question: str, cfg: RetrievalConfig) -> Retrieval:
+    return run_retrieval(question, cfg, vector=vector_search, bm25=bm25_search,
+                         reranker=_reranker() if cfg.rerank else None)
+
+
 def ask(question: str, cfg: RetrievalConfig = PRESETS["vector"]) -> Answer:
     return answer_question(
-        question,
-        retrieve=lambda q: run_retrieval(q, cfg, vector=vector_search, bm25=bm25_search),
+        question, retrieve=lambda q: retrieve(q, cfg),
         llm=answer_llm, known_ids=set(known_report_ids()),
         parent_text=lambda pid: _parents()[pid]["text"])
 
 
 def warm_up(cfg: RetrievalConfig) -> None:
     """Load models and indexes so timed queries exclude one-off start-up cost."""
-    run_retrieval("warm-up", cfg, vector=vector_search, bm25=bm25_search)
+    retrieve("warm-up", cfg)
 
 
 if __name__ == "__main__":
