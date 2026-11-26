@@ -1,0 +1,6 @@
+# Minimal set for the unit tests (no torch, no Chroma, no API key needed).
+pydantic==2.14.4
+python-dotenv==1.2.4
+openai==3.60.0
+llama-index-core==0.14.26
+pytest==9.2.0
