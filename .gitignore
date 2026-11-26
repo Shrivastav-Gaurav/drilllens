@@ -1,0 +1,9 @@
+venv/
+.env
+__pycache__/
+*.pyc
+data/volve/
+chroma_db/
+.pytest_cache/
+storage/
+*.egg-info/

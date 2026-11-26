@@ -1,0 +1,10 @@
+llama-index
+chromadb
+rank-bm25
+networkx
+streamlit
+pydantic
+python-dotenv
+langsmith
+sentence-transformers
+pytest
