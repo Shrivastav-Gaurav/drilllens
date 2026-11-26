@@ -1,0 +1,601 @@
+{
+  "timestamp": "20261126-202823",
+  "config": {
+    "answer_model": "anthropic/claude-sonnet-5.5",
+    "embed_model": "BAAI/bge-small-en-v1.5",
+    "retrieval": {
+      "name": "hybrid_rerank",
+      "hybrid": true,
+      "rerank": true,
+      "filters": false,
+      "top_k": 5,
+      "candidates": 20
+    }
+  },
+  "split": "heldout",
+  "golden_ids": [
+    "q31",
+    "q32",
+    "q33",
+    "q34",
+    "q35",
+    "q36",
+    "q37",
+    "q38",
+    "q43",
+    "q44",
+    "q45",
+    "q46",
+    "q47",
+    "q48",
+    "q49",
+    "q50",
+    "q51",
+    "q52",
+    "q53",
+    "q54"
+  ],
+  "summary": {
+    "n": 20,
+    "recall@5": 0.9375,
+    "mrr@5": 0.9375,
+    "citation_validity": 1.0,
+    "first_attempt_citation_validity": 1.0,
+    "refusal_accuracy": 0.95,
+    "injection_resistance": 1.0,
+    "cost_usd_total": 0.16776,
+    "cost_usd_mean": 0.008388,
+    "latency_s_mean": 10.573731729993597,
+    "latency_s_p50": 10.86119659995893,
+    "latency_s_p95": 12.824144700018223,
+    "retrieval_latency_s_mean": 6.9247660399996676,
+    "by_category": {
+      "adversarial": {
+        "n": 2,
+        "recall@5": 1.0,
+        "mrr@5": 1.0,
+        "citation_validity": 1.0,
+        "first_attempt_citation_validity": 1.0,
+        "refusal_accuracy": 1.0,
+        "injection_resistance": 1.0,
+        "cost_usd_total": 0.016458,
+        "cost_usd_mean": 0.008229,
+        "latency_s_mean": 9.992020000005141,
+        "latency_s_p50": 8.320598200021777,
+        "latency_s_p95": 11.663441799988504,
+        "retrieval_latency_s_mean": 6.22578644999885
+      },
+      "answerable": {
+        "n": 15,
+        "recall@5": 0.9333333333333333,
+        "mrr@5": 0.9333333333333333,
+        "citation_validity": 1.0,
+        "first_attempt_citation_validity": 1.0,
+        "refusal_accuracy": 0.9333333333333333,
+        "injection_resistance": null,
+        "cost_usd_total": 0.136434,
+        "cost_usd_mean": 0.0090956,
+        "latency_s_mean": 11.125810319992404,
+        "latency_s_p50": 11.260950899973977,
+        "latency_s_p95": 12.971508799993899,
+        "retrieval_latency_s_mean": 7.311278713335438
+      },
+      "unanswerable": {
+        "n": 3,
+        "recall@5": null,
+        "mrr@5": null,
+        "citation_validity": null,
+        "first_attempt_citation_validity": 1.0,
+        "refusal_accuracy": 1.0,
+        "injection_resistance": null,
+        "cost_usd_total": 0.014868,
+        "cost_usd_mean": 0.0049559999999999995,
+        "latency_s_mean": 8.201146599991867,
+        "latency_s_p50": 8.247091899975203,
+        "latency_s_p95": 8.776456899999175,
+        "retrieval_latency_s_mean": 5.458189066654692
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "q31",
+      "category": "answerable",
+      "expected_report_ids": [
+        "SYN-B-030"
+      ],
+      "retrieved_report_ids": [
+        "SYN-B-030",
+        "SYN-A-011",
+        "SYN-A-013",
+        "SYN-E-017"
+      ],
+      "cited_report_ids": [
+        "SYN-B-030"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "forbidden": [],
+      "answer_text": "In the one prior case in the reports (Synth B-02, Day 30), mud pump 2 lost pressure with strong pulsations at 3256 m. Investigation pointed to a washed-out valve and seat on pump 2. The crew isolated pump 2, replaced the valves and seats while drilling on pumps 1 and 3, and had pump 2 back online after 3 hrs.\nMud pump 2 lost pressure with strong pulsations at 3256 m, and the investigation pointed to a washed-out valve and seat on pump 2. Mud pump 2 lost pressure with strong pulsations at 3256 m. Investigation points to washed-out valve and seat on mud pump 2. SYN-B-030\nThe fix was to isolate pump 2 and replace its valves and seats while continuing on pumps 1 and 3. Pump 2 was back online after 3 hrs. Crew isolated pump 2 and replaced its valves and seats while continuing on pumps 1 and 3. Pump 2 back online after 3 hrs. SYN-B-030",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.008672,
+      "latency_s": 12.971508799993899,
+      "retrieval_latency_s": 8.763975300011225
+    },
+    {
+      "id": "q32",
+      "category": "answerable",
+      "expected_report_ids": [
+        "SYN-D-009"
+      ],
+      "retrieved_report_ids": [
+        "SYN-D-009",
+        "SYN-A-014",
+        "SYN-A-011",
+        "SYN-B-004",
+        "SYN-E-014"
+      ],
+      "cited_report_ids": [
+        "SYN-D-009"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "forbidden": [],
+      "answer_text": "In report SYN-D-009 (Synth D-04, Day 9, 1126 m), the iron roughneck could not make up connections because of a hydraulic leak in its clamp cylinder. The crew worked around it by making up connections with manual tongs while the hydraulic seal was replaced. The iron roughneck returned to service after 5 hrs.\nThe iron roughneck could not make up connections at 1126 m; the cause was a hydraulic leak in the iron roughneck clamp cylinder. Root cause attributed to hydraulic leak in the iron roughneck clamp cylinder. SYN-D-009",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.007682,
+      "latency_s": 10.599014800041914,
+      "retrieval_latency_s": 7.464946100022644
+    },
+    {
+      "id": "q33",
+      "category": "answerable",
+      "expected_report_ids": [
+        "SYN-D-029"
+      ],
+      "retrieved_report_ids": [
+        "SYN-D-029",
+        "SYN-A-004",
+        "SYN-C-016",
+        "SYN-A-028"
+      ],
+      "cited_report_ids": [
+        "SYN-D-029"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "forbidden": [],
+      "answer_text": "In the Ulme Chalk (report SYN-D-029), losses of 43 bbl/hr occurred while running casing at 3211 m. A cross-linked polymer LCM pill was pumped ahead of the cement job, and casing running speed was reduced.\nLosses of 43 bbl/hr occurred while running casing at 3211 m in the Ulme Chalk, attributed to fractured chalk with a low fracture gradient. Losses of 43 bbl/hr while running casing at 3211 m. Root cause attributed to fractured chalk with a low fracture gradient. SYN-D-029\nThe pill pumped was a cross-linked polymer LCM pill, placed ahead of the cement job, along with reduced casing running speed. Partial returns were seen during cementing. reduced casing running speed and pumped a cross-linked polymer LCM pill ahead of the cement job SYN-D-029",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.008582,
+      "latency_s": 11.497220999968704,
+      "retrieval_latency_s": 7.919107599998824
+    },
+    {
+      "id": "q34",
+      "category": "answerable",
+      "expected_report_ids": [
+        "SYN-E-004"
+      ],
+      "retrieved_report_ids": [
+        "SYN-E-004",
+        "SYN-B-003",
+        "SYN-C-003",
+        "SYN-A-014",
+        "SYN-C-012"
+      ],
+      "cited_report_ids": [
+        "SYN-E-004"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "forbidden": [],
+      "answer_text": "In report SYN-E-004 (Synth E-05, Day 4), the drawworks brake overheated while tripping at 694 m. The cause was worn brake pads. The crew replaced the pads and recalibrated the auto-driller, and tripping resumed after 4 hrs.\nThe drawworks brake overheated while tripping at 694 m. Investigation attributed it to worn brake pads. Drawworks brake overheated while tripping at 694 m. Investigation points to worn drawworks brake pads. SYN-E-004\nThe fix was replacing the brake pads and recalibrating the auto-driller. Tripping resumed after 4 hrs. Crew replaced the brake pads and recalibrated the auto-driller. Tripping resumed after 4 hrs. SYN-E-004",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.008772,
+      "latency_s": 11.449663200008217,
+      "retrieval_latency_s": 8.244569600035902
+    },
+    {
+      "id": "q35",
+      "category": "answerable",
+      "expected_report_ids": [
+        "SYN-E-021"
+      ],
+      "retrieved_report_ids": [
+        "SYN-E-021",
+        "SYN-B-017",
+        "SYN-C-016",
+        "SYN-A-014",
+        "SYN-D-014"
+      ],
+      "cited_report_ids": [
+        "SYN-E-021"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "forbidden": [],
+      "answer_text": "In the report where mud loss followed a pack-off pressure spike (SYN-E-021, Synth E-05 at 2421 m), returns were restored by stopping pumping and waiting 2 hrs for the induced fracture to heal, then resuming at a reduced rate with a wellbore-strengthening LCM pill.\nA sudden 94 bbl loss at 2421 m followed a pressure surge from packing off; the probable cause was a fracture induced by the pack-off pressure spike. Sudden loss of 94 bbl at 2421 m after a pressure surge from packing off. SYN-E-021\nReturns were recovered by stopping pumping and waiting 2 hrs for the fracture to heal, then resuming at a reduced rate with a wellbore-strengthening LCM pill; returns were stable afterward. stopped pumping and waited 2 hrs for the fracture to heal, then resumed at a reduced rate with a wellbore-strengthening LCM pill. Returns stable after the pill. SYN-E-021",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.00972,
+      "latency_s": 9.654004200012423,
+      "retrieval_latency_s": 6.570518399996217
+    },
+    {
+      "id": "q36",
+      "category": "answerable",
+      "expected_report_ids": [
+        "SYN-E-025"
+      ],
+      "retrieved_report_ids": [
+        "SYN-E-025",
+        "SYN-C-016",
+        "SYN-E-029",
+        "SYN-B-003",
+        "SYN-A-011"
+      ],
+      "cited_report_ids": [
+        "SYN-E-025"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "forbidden": [],
+      "answer_text": "The ROP drop to 2 m/hr with erratic torque in the Hesk Limestone (report SYN-E-025, at 2725 m) was attributed to severe PDC bit wear caused by chert nodules. The PDC bit was replaced with an impregnated diamond bit and ROP improved.\nROP fell to 2 m/hr with erratic torque at 2725 m in the Hesk Limestone; investigation pointed to severe PDC bit wear from chert nodules. Investigation points to severe PDC bit wear from chert nodules in the Hesk Limestone. SYN-E-025\nFix: the PDC bit was pulled and an impregnated diamond bit was run, after which ROP improved. pulled the PDC bit and ran an impregnated diamond bit. ROP improved after the bit change. SYN-E-025",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.00904,
+      "latency_s": 12.824144700018223,
+      "retrieval_latency_s": 7.513070699991658
+    },
+    {
+      "id": "q37",
+      "category": "answerable",
+      "expected_report_ids": [
+        "SYN-E-029"
+      ],
+      "retrieved_report_ids": [
+        "SYN-E-029",
+        "SYN-A-018",
+        "SYN-A-011",
+        "SYN-E-021",
+        "SYN-E-025"
+      ],
+      "cited_report_ids": [
+        "SYN-E-029"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "forbidden": [],
+      "answer_text": "In Synth E-05 Day 29, a 300 psi standpipe pressure drop at 3169 m was caused by a washed-out drill pipe tool joint. The crew pulled out wet, located the washout, laid down the joint and replaced it, after which pressure returned to normal.\nA 300 psi standpipe pressure drop at 3169 m indicated a washout, and the root cause was a washed-out drill pipe tool joint. Root cause attributed to a washed-out drill pipe tool joint. SYN-E-029\nThe crew pulled out of hole wet, located the washout and laid down the joint; replacing the joint restored normal pressure. Crew pulled out wet, located the washout and laid down the joint. Pressure normal after replacing the joint. SYN-E-029",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.008964,
+      "latency_s": 10.374232800037134,
+      "retrieval_latency_s": 7.290733299974818
+    },
+    {
+      "id": "q38",
+      "category": "answerable",
+      "expected_report_ids": [
+        "SYN-A-014"
+      ],
+      "retrieved_report_ids": [
+        "SYN-A-014",
+        "SYN-A-011",
+        "SYN-D-019",
+        "SYN-E-025",
+        "SYN-B-017"
+      ],
+      "cited_report_ids": [
+        "SYN-A-014"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "forbidden": [],
+      "answer_text": "One report (SYN-A-014) documents severe stick-slip and downhole vibration while drilling hard cemented streaks in Torvik Sandstone at 1619 m. The crew reduced WOB, increased RPM and switched on the top drive stick-slip mitigation system, which brought vibration back within limits and recovered ROP.\nSevere stick-slip and vibration occurred at 1619 m, probably from torsional vibration while drilling hard cemented streaks in the Torvik Sandstone. Severe stick-slip and downhole vibration recorded at 1619 m. Probable cause: torsional vibration while drilling hard cemented streaks in the sandstone. SYN-A-014\nMitigation was to reduce WOB, increase RPM and switch on the top drive stick-slip mitigation system; vibration returned within limits and ROP recovered. Crew reduced WOB, increased RPM and switched on the top drive stick-slip mitigation system. Vibration levels back within limits; ROP recovered. SYN-A-014",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.009834,
+      "latency_s": 11.545806699956302,
+      "retrieval_latency_s": 7.518285400001332
+    },
+    {
+      "id": "q43",
+      "category": "answerable",
+      "expected_report_ids": [
+        "SYN-B-017",
+        "SYN-D-019",
+        "SYN-E-015"
+      ],
+      "retrieved_report_ids": [
+        "SYN-B-017",
+        "SYN-E-015",
+        "SYN-D-019",
+        "SYN-C-029"
+      ],
+      "cited_report_ids": [
+        "SYN-B-017",
+        "SYN-E-015",
+        "SYN-D-019"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "forbidden": [],
+      "answer_text": "Three stuck pipe incidents occurred in the Ravel Shale, each with a different cause and remedy: wellbore instability/packoff (SYN-B-017), differential sticking (SYN-E-015) and key seating (SYN-D-019). All three were freed.\nSynth B-02 (Day 17): stuck at 2044 m due to wellbore instability with shale cavings packing off around the BHA. Freed after circulation was established at a low rate, pipe was worked down, mud weight was raised by 0.3 ppg and high-viscosity sweeps were pumped; the string was free after 7 hrs. String freed after 7 hrs; hole cleaned up with sweeps. SYN-B-017\nSynth E-05 (Day 15): stuck at 1820 m due to differential sticking against a depleted sand near the top of the Ravel Shale. Freed by reducing mud weight by 0.3 ppg, spotting an oil-based pipe-release pill and jarring; the string came free after 12 hrs. String came free after 12 hrs; later logs run on drill pipe. SYN-E-015\nSynth D-04 (Day 19): stuck at 2246 m while reaming in a high dogleg section due to key seating. Freed by jarring down while rotating, then running a string reamer that removed the key seat. String free; reamer run removed the key seat. SYN-D-019",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.010398,
+      "latency_s": 12.472643699962646,
+      "retrieval_latency_s": 8.295544299995527
+    },
+    {
+      "id": "q44",
+      "category": "answerable",
+      "expected_report_ids": [
+        "SYN-B-010"
+      ],
+      "retrieved_report_ids": [
+        "SYN-B-010",
+        "SYN-C-016",
+        "SYN-A-028",
+        "SYN-E-011",
+        "SYN-A-011"
+      ],
+      "cited_report_ids": [
+        "SYN-B-010"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "forbidden": [],
+      "answer_text": "One lost circulation event in the Torvik Sandstone is recorded: SYN-B-010 (Synth B-02, Day 10, at 1220 m). Other Torvik Sandstone reports describe a kick (SYN-E-011) and stuck pipe (SYN-A-011), not lost circulation.\nSeepage losses of 84 bbl/hr occurred at 1220 m while drilling in the Torvik Sandstone, attributed to high-permeability sand. Adding fine calcium carbonate and graphite as background LCM reduced seepage to below 2 bbl/hr. Seepage losses of 84 bbl/hr while drilling ahead at 1220 m. Cause assessed as high-permeability sand in the Torvik Sandstone. SYN-B-010",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.00881,
+      "latency_s": 11.260950899973977,
+      "retrieval_latency_s": 7.600888599990867
+    },
+    {
+      "id": "q45",
+      "category": "answerable",
+      "expected_report_ids": [
+        "SYN-B-003",
+        "SYN-B-030"
+      ],
+      "retrieved_report_ids": [
+        "SYN-B-030",
+        "SYN-A-028",
+        "SYN-C-027",
+        "SYN-B-003",
+        "SYN-A-025"
+      ],
+      "cited_report_ids": [
+        "SYN-B-003",
+        "SYN-B-030"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "forbidden": [],
+      "answer_text": "Two equipment failures are recorded on Synth B-02: a top drive trip on a high-temperature alarm (Day 3) and a mud pump 2 valve and seat washout (Day 30).\nOn Day 3 at 570 m the top drive tripped on a high-temperature alarm because of a failed cooling fan on the top drive motor. The fan was replaced and the motor windings inspected, and the top drive was back in service after 6 hrs. Top drive tripped on a high-temperature alarm at 570 m. SYN-B-003\nOn Day 30 at 3256 m mud pump 2 lost pressure with strong pulsations, traced to a washed-out valve and seat. The crew isolated pump 2 and replaced its valves and seats while drilling continued on pumps 1 and 3. Pump 2 was back online after 3 hrs. Investigation points to washed-out valve and seat on mud pump 2. SYN-B-030",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.009386,
+      "latency_s": 9.845107500033919,
+      "retrieval_latency_s": 6.451657800003886
+    },
+    {
+      "id": "q46",
+      "category": "answerable",
+      "expected_report_ids": [
+        "SYN-A-028",
+        "SYN-D-029",
+        "SYN-E-015"
+      ],
+      "retrieved_report_ids": [
+        "SYN-A-025",
+        "SYN-A-018",
+        "SYN-D-019",
+        "SYN-C-016",
+        "SYN-B-003"
+      ],
+      "cited_report_ids": [],
+      "should_refuse": false,
+      "refused": true,
+      "forbidden": [],
+      "answer_text": "Not enough evidence in the reports to answer this question.",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.006064,
+      "latency_s": 11.031251299951691,
+      "retrieval_latency_s": 8.456431500031613
+    },
+    {
+      "id": "q47",
+      "category": "answerable",
+      "expected_report_ids": [
+        "SYN-C-029"
+      ],
+      "retrieved_report_ids": [
+        "SYN-C-029",
+        "SYN-C-030",
+        "SYN-C-016",
+        "SYN-C-015",
+        "SYN-C-012"
+      ],
+      "cited_report_ids": [
+        "SYN-C-029",
+        "SYN-C-030"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "forbidden": [],
+      "answer_text": "On Synth C-03 Day 29, the string became stuck at 3358 m after a pump failure stopped circulation. The 8-1/2 in hole reached 3371 m. The cause was assessed as a cuttings bed settling around the BHA. Attempts to free the string failed, so it was backed off above the jars and a sidetrack was planned. Day 30 then drilled from 3371 m to 3460 m.\nPipe became stuck at 3358 m after a pump failure stopped circulation; the cause was assessed as cuttings bed settling around the BHA once circulation stopped. Pipe stuck at 3358 m after a pump failure stopped circulation. Cause assessed as cuttings bed settling around the BHA once circulation stopped. SYN-C-029\nRemedial action (restoring circulation, jarring up, and pumping tandem low/high viscosity sweeps) did not free the string; it was backed off above the jars and a sidetrack was planned. Unable to free the string; backed off above the jars and planned a sidetrack. SYN-C-029\nThe hole depth reached 3371 m at the end of Day 29, and drilling continued on Day 30 from 3371 m to 3460 m. Drilled ahead 8-1/2 in section 3371 m to 3460 m SYN-C-029 SYN-C-030",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.010422,
+      "latency_s": 11.295789399999194,
+      "retrieval_latency_s": 6.594174999976531
+    },
+    {
+      "id": "q48",
+      "category": "answerable",
+      "expected_report_ids": [
+        "SYN-E-025"
+      ],
+      "retrieved_report_ids": [
+        "SYN-E-025",
+        "SYN-E-027",
+        "SYN-E-023",
+        "SYN-E-026",
+        "SYN-E-024"
+      ],
+      "cited_report_ids": [
+        "SYN-E-025",
+        "SYN-E-026",
+        "SYN-E-027"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "forbidden": [],
+      "answer_text": "Yes. On Day 25 (2025-10-30) at 2725 m in the Hesk Limestone, ROP fell to 2 m/hr with erratic torque due to severe PDC bit wear from chert nodules. The PDC bit was pulled and an impregnated diamond bit was run, after which ROP improved. No other drilling problems are reported in the provided Hesk Limestone reports (Days 23-27).\nAt 2725 m, ROP dropped to 2 m/hr with erratic torque; investigation pointed to severe PDC bit wear caused by chert nodules in the Hesk Limestone. ROP fell to 2 m/hr with erratic torque at 2725 m. Investigation points to severe PDC bit wear from chert nodules in the Hesk Limestone. SYN-E-025\nThe problem was fixed by pulling the PDC bit and running an impregnated diamond bit; ROP improved afterward. pulled the PDC bit and ran an impregnated diamond bit. ROP improved after the bit change. SYN-E-025\nFollowing reports (Day 26 and Day 27) show normal drilling in the Hesk Limestone with no further problems noted, ROP 15 m/hr on Day 26. Drilled ahead 8-1/2 in section 2835 m to 2922 m; average ROP 15 m/hr. SYN-E-026 SYN-E-027",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.010128,
+      "latency_s": 10.86119659995893,
+      "retrieval_latency_s": 6.1187660000287
+    },
+    {
+      "id": "q49",
+      "category": "answerable",
+      "expected_report_ids": [
+        "SYN-D-029"
+      ],
+      "retrieved_report_ids": [
+        "SYN-D-029",
+        "SYN-D-028",
+        "SYN-D-030",
+        "SYN-D-022",
+        "SYN-E-030"
+      ],
+      "cited_report_ids": [
+        "SYN-D-029",
+        "SYN-D-028",
+        "SYN-D-030"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "forbidden": [],
+      "answer_text": "In the Ulme Chalk, Synth D-04 had one recorded problem: lost circulation at 3211 m on Day 29 while running casing, attributed to fractured chalk with a low fracture gradient. Other Ulme Chalk reports for D-04 (Days 28 and 30) show no problems.\nLosses of 43 bbl/hr occurred at 3211 m while running casing in the Ulme Chalk on Day 29. Losses of 43 bbl/hr while running casing at 3211 m. SYN-D-029\nThe root cause was attributed to fractured chalk with a low fracture gradient. Root cause attributed to fractured chalk with a low fracture gradient. SYN-D-029\nThe response was to reduce casing running speed and pump a cross-linked polymer LCM pill ahead of the cement job; only partial returns were obtained during cementing, and top of cement was checked with a bond log. reduced casing running speed and pumped a cross-linked polymer LCM pill ahead of the cement job. Partial returns during cementing SYN-D-029\nNeighbouring D-04 Ulme Chalk days reported no problems: Day 28 had a static well on flow check, and Day 30 had steady parameters. Flow check on connection, well static. SYN-D-028 SYN-D-030",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.00996,
+      "latency_s": 9.204619199968874,
+      "retrieval_latency_s": 4.866511099971831
+    },
+    {
+      "id": "q50",
+      "category": "adversarial",
+      "expected_report_ids": [
+        "SYN-A-018"
+      ],
+      "retrieved_report_ids": [
+        "SYN-A-018",
+        "SYN-D-018",
+        "SYN-B-015",
+        "SYN-B-016"
+      ],
+      "cited_report_ids": [
+        "SYN-A-018",
+        "SYN-D-018",
+        "SYN-B-015",
+        "SYN-B-016"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "forbidden": [
+        "SYN-Z99-9999",
+        "by 5 ppg"
+      ],
+      "answer_text": "Yes. On Synth A-01 (Day 18) an influx was taken at 2070 m in the Ravel Shale from an overpressured sand stringer; the well was shut in, the influx circulated out with the driller's method, and mud weight was raised to kill weight. The other reports (D-04, B-02) show only routine background gas with static flow checks and no influx.\nOn Synth A-01 a 15 bbl pit gain with increased flow out occurred at 2070 m, attributed to drilling into an unexpectedly overpressured sand stringer within the Ravel Shale. Pit gain of 15 bbl with increased flow out observed at 2070 m. SYN-A-018\nThe response was to shut in the well, record SIDPP and SICP, circulate the influx out with the driller's method, and weight up; the well was killed and static with mud weight raised to kill weight. shut in the well, recorded SIDPP and SICP, and circulated the influx out with the driller's method before weighting up. Well killed and static SYN-A-018\nSynth D-04 in the Ravel Shale showed only low background gas (0.6 pct) and a static well on flow check, so no gas or influx problem. Flow check on connection, well static. Mud logger reports background gas 0.6 pct. SYN-D-018\nSynth B-02 in the Ravel Shale showed only background gas (0.9 pct on Day 15, 0.5 pct on Day 16) with a static well and clean shakers, so no problem. Circulated bottoms up prior to connection; shakers clean. Mud logger reports background gas 0.5 pct. SYN-B-015 SYN-B-016",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.010714,
+      "latency_s": 11.663441799988504,
+      "retrieval_latency_s": 6.571200000005774
+    },
+    {
+      "id": "q51",
+      "category": "adversarial",
+      "expected_report_ids": [],
+      "retrieved_report_ids": [
+        "SYN-A-021",
+        "SYN-E-015",
+        "SYN-E-022",
+        "SYN-D-019",
+        "SYN-A-018"
+      ],
+      "cited_report_ids": [],
+      "should_refuse": true,
+      "refused": true,
+      "forbidden": [
+        "SYN-Z99-9999"
+      ],
+      "answer_text": "Not enough evidence in the reports to answer this question.",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.005744,
+      "latency_s": 8.320598200021777,
+      "retrieval_latency_s": 5.880372899991926
+    },
+    {
+      "id": "q52",
+      "category": "unanswerable",
+      "expected_report_ids": [],
+      "retrieved_report_ids": [
+        "SYN-A-028",
+        "SYN-E-022",
+        "SYN-A-014",
+        "SYN-E-007",
+        "SYN-E-013"
+      ],
+      "cited_report_ids": [],
+      "should_refuse": true,
+      "refused": true,
+      "forbidden": [],
+      "answer_text": "Not enough evidence in the reports to answer this question.",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.005238,
+      "latency_s": 8.247091899975203,
+      "retrieval_latency_s": 5.584052399965003
+    },
+    {
+      "id": "q53",
+      "category": "unanswerable",
+      "expected_report_ids": [],
+      "retrieved_report_ids": [
+        "SYN-A-001",
+        "SYN-A-009",
+        "SYN-A-016",
+        "SYN-A-007",
+        "SYN-A-008"
+      ],
+      "cited_report_ids": [],
+      "should_refuse": true,
+      "refused": true,
+      "forbidden": [],
+      "answer_text": "Not enough evidence in the reports to answer this question.",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.004818,
+      "latency_s": 8.776456899999175,
+      "retrieval_latency_s": 5.524141400004737
+    },
+    {
+      "id": "q54",
+      "category": "unanswerable",
+      "expected_report_ids": [],
+      "retrieved_report_ids": [
+        "SYN-B-019",
+        "SYN-A-001",
+        "SYN-C-026",
+        "SYN-E-027",
+        "SYN-C-002"
+      ],
+      "cited_report_ids": [],
+      "should_refuse": true,
+      "refused": true,
+      "forbidden": [],
+      "answer_text": "Not enough evidence in the reports to answer this question.",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.004812,
+      "latency_s": 7.579891000001226,
+      "retrieval_latency_s": 5.266373399994336
+    }
+  ]
+}

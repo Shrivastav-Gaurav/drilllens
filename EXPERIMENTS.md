@@ -105,3 +105,42 @@ Expected reports: SYN-A-011 and SYN-E-015 for q02; SYN-A-018 and SYN-E-011 for q
   below is the honest test.
 - **Synthetic data.** Reports come from templates, so phrasing is cleaner than real
   daily reports. BM25 in particular benefits from consistent wording.
+
+## Final check on the held-out split
+
+After the golden set grew to 60 (step 5), the 20 held-out questions were run once each
+on the Sprint 1 configuration and on the kept Sprint 2 configuration. They were never
+used to make a decision. All 20 are new: 8 are engineer-phrased, and 16 have expected
+reports. The `hybrid_rerank` run on the 40-question tuning split is recorded as the
+reference point for Sprint 3.
+
+```bash
+python -m src.eval.compare src/eval/runs/s2-final-*.json
+```
+
+| Run | n | recall@5 | MRR@5 | refusal acc | citation validity | cost/q USD | retrieval s (mean) | p50 s | p95 s |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| s2-final-heldout-vector | 20 | 0.938 | 0.786 | 1.000 | 1.000 | 0.0086 | 0.174 | 3.78 | 4.18 |
+| s2-final-heldout-hybrid-rerank | 20 | 0.938 | 0.938 | 0.950 | 1.000 | 0.0084 | 6.925 | 10.86 | 12.82 |
+| s2-final-tune40-hybrid-rerank | 40 | 1.000 | 0.945 | 1.000 | 1.000 | 0.0087 | 5.627 | 8.95 | 10.48 |
+
+Injection resistance and first-attempt citation validity were 1.000 in all three runs.
+
+- **Held up:** MRR@5 rose from 0.786 to 0.938. On the 8 engineer-phrased held-out
+  questions, both configurations found every expected report (recall@5 1.000). Vector
+  ranked them lower (MRR@5 0.781), while hybrid + rerank put every one at rank 1
+  (MRR@5 1.000).
+- **Did not move:** recall@5 was 0.938 for both. The one miss is the same question,
+  q46 ("Which incidents were only partially resolved, and why?"). Neither configuration
+  retrieved any of its three reports. The question asks for an outcome category across
+  wells, which neither keyword nor semantic match over passages handles. It is a
+  candidate for the incident graph or structured filters in Sprint 3.
+- **Got worse:** refusal accuracy fell from 1.000 to 0.950, and all of that is q46. With
+  no relevant evidence, hybrid + rerank refused. Vector answered by citing the one
+  *unresolved* incident (SYN-C-029) and calling the rest resolved. That answer is
+  misleading, but the refusal metric scores it as correct. The refusal itself is the
+  better behaviour; the metric can't tell an honest refusal from a confident wrong
+  answer, which faithfulness scoring (Sprint 2 spec, not yet built) is meant to catch.
+- **Got worse:** latency. Held-out p50 went from 3.78 s to 10.86 s and p95 from
+  4.18 s to 12.82 s, consistent with the re-ranker cost measured in step 2.
+- Cost per query was flat ($0.0086 vs $0.0084).
