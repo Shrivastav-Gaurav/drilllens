@@ -8,3 +8,6 @@ python-dotenv
 langsmith
 sentence-transformers
 pytest
+openai
+llama-index-vector-stores-chroma
+llama-index-embeddings-huggingface
