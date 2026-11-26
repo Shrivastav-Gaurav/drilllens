@@ -3,18 +3,21 @@
 Writes storage/extracted_incidents.jsonl and prints how well extraction matches
 the ground-truth seed table (incident found, and type correct).
 
-Usage:  python -m src.ingest.extract
+Usage:  python -m src.ingest.extract [--no-cache]
+Repeat runs hit the LLM cache.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
+import logging
 
 from pydantic import BaseModel
 
 from src.config import EXTRACTED_PATH, SEED_INCIDENTS_PATH, SMALL_MODEL, STORAGE_DIR
 from src.index.build import load_reports
-from src.llm import Usage, structured
+from src.llm import Usage, configure_cache, structured
 from src.models import Incident, IncidentType, Outcome
 from src.query.prompting import wrap_report
 
@@ -35,6 +38,13 @@ class Extraction(BaseModel):
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--no-cache", action="store_true", help="bypass the on-disk LLM cache")
+    args = ap.parse_args()
+    logging.basicConfig(format="  %(message)s")
+    logging.getLogger("drilllens.llm").setLevel(logging.INFO)
+    cache = configure_cache(enabled=not args.no_cache)
+
     reports = load_reports()
     seeds = {}
     with open(SEED_INCIDENTS_PATH, encoding="utf-8") as f:
@@ -69,6 +79,7 @@ def main() -> None:
         "model": SMALL_MODEL,
         "cost_usd": round(total.cost_usd, 5),
         "latency_s_total": round(total.latency_s, 1),
+        "cache_hits": cache.hits if cache else 0,
     }, indent=2))
 
 
