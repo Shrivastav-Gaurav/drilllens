@@ -33,6 +33,7 @@ class RetrievalConfig:
     name: str
     hybrid: bool = False      # BM25 + vector, fused with RRF
     rerank: bool = False      # cross-encoder over the candidates, keep top_k
+    filters: bool = False     # small model parses well/formation/depth, applied before search
     top_k: int = 5
     candidates: int = 20      # per-retriever depth when fusing or re-ranking
 
@@ -41,6 +42,8 @@ PRESETS = {
     "vector": RetrievalConfig(name="vector"),
     "hybrid": RetrievalConfig(name="hybrid", hybrid=True),
     "hybrid_rerank": RetrievalConfig(name="hybrid_rerank", hybrid=True, rerank=True),
+    "hybrid_rerank_filters": RetrievalConfig(name="hybrid_rerank_filters", hybrid=True, rerank=True,
+                                             filters=True),
 }
 
 
@@ -81,22 +84,32 @@ class BM25Index:
 
 SearchFn = Callable[..., list[Hit]]            # (question, n, filters=None) -> hits
 RerankFn = Callable[[str, list[Hit], int], list[Hit]]
+ParseFn = Callable[[str], tuple]                # question -> (Filters, Usage)
 
 
 def run_retrieval(question: str, cfg: RetrievalConfig, vector: SearchFn, bm25: SearchFn,
-                  reranker: RerankFn | None = None) -> Retrieval:
+                  reranker: RerankFn | None = None, parse_filters: ParseFn | None = None) -> Retrieval:
     if cfg.rerank and reranker is None:
         raise ValueError(f"config {cfg.name!r} needs a reranker")
+    if cfg.filters and parse_filters is None:
+        raise ValueError(f"config {cfg.name!r} needs a filter parser")
     t0 = time.perf_counter()
     depth = cfg.candidates if (cfg.hybrid or cfg.rerank) else cfg.top_k
+    flt, cost, notes = None, 0.0, {}
+    if cfg.filters:
+        flt, usage = parse_filters(question)
+        cost += usage.cost_usd
+        notes["filters"] = flt.as_dict()
+        if flt.is_empty():
+            flt = None
 
     if cfg.hybrid:
-        vec, kw = vector(question, depth), bm25(question, depth)
+        vec, kw = vector(question, depth, flt), bm25(question, depth, flt)
         by_id = {h.node_id: h for h in vec + kw}
         hits = [by_id[i] for i in rrf([[h.node_id for h in vec], [h.node_id for h in kw]])]
     else:
-        hits = vector(question, depth)
+        hits = vector(question, depth, flt)
 
     hits = hits[:depth]
     hits = reranker(question, hits, cfg.top_k) if cfg.rerank else hits[:cfg.top_k]
-    return Retrieval(hits=hits, latency_s=time.perf_counter() - t0)
+    return Retrieval(hits=hits, cost_usd=cost, latency_s=time.perf_counter() - t0, notes=notes)

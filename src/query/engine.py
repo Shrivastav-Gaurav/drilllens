@@ -13,10 +13,11 @@ from typing import Callable
 
 from pydantic import ValidationError
 
-from src.config import ANSWER_MODEL, PARENTS_PATH, REPORTS_PATH, TOP_K
+from src.config import ANSWER_MODEL, PARENTS_PATH, REPORTS_PATH, SMALL_MODEL, TOP_K
 from src.llm import Usage, structured
 from src.query.answer import REFUSAL, Answer, LLMAnswer
 from src.query.citations import check_citations
+from src.query.filters import Filters, ParsedFilters, clean_filters, matches, system_prompt
 from src.query.prompting import wrap_report
 from src.query.retrieval import PRESETS, BM25Index, Hit, Retrieval, RetrievalConfig, run_retrieval
 
@@ -127,8 +128,25 @@ def _to_hit(n) -> Hit:
                score=float(n.score or 0.0), node_id=n.node.node_id)
 
 
-def vector_search(question: str, n: int, filters=None) -> list[Hit]:
-    return [_to_hit(x) for x in _index().as_retriever(similarity_top_k=n).retrieve(question)]
+def _chroma_filters(f: Filters | None):
+    if f is None:
+        return None
+    from llama_index.core.vector_stores import FilterCondition, FilterOperator, MetadataFilter, MetadataFilters
+    parts = []
+    if f.well:
+        parts.append(MetadataFilter(key="well", value=f.well, operator=FilterOperator.EQ))
+    if f.formation:
+        parts.append(MetadataFilter(key="formation", value=f.formation, operator=FilterOperator.EQ))
+    if f.depth_min_m is not None:   # report interval overlaps the asked range
+        parts.append(MetadataFilter(key="depth_to_m", value=f.depth_min_m, operator=FilterOperator.GTE))
+    if f.depth_max_m is not None:
+        parts.append(MetadataFilter(key="depth_from_m", value=f.depth_max_m, operator=FilterOperator.LTE))
+    return MetadataFilters(filters=parts, condition=FilterCondition.AND)
+
+
+def vector_search(question: str, n: int, filters: Filters | None = None) -> list[Hit]:
+    r = _index().as_retriever(similarity_top_k=n, filters=_chroma_filters(filters))
+    return [_to_hit(x) for x in r.retrieve(question)]
 
 
 @lru_cache(maxsize=1)
@@ -145,9 +163,10 @@ def _bm25() -> BM25Index:
     return BM25Index([(c.node_id, c.text, c.metadata) for c in _children().values()])
 
 
-def bm25_search(question: str, n: int, filters=None) -> list[Hit]:
+def bm25_search(question: str, n: int, filters: Filters | None = None) -> list[Hit]:
+    keep = (lambda m: matches(m, filters)) if filters else None
     out = []
-    for nid, score in _bm25().search(question, n):
+    for nid, score in _bm25().search(question, n, keep=keep):
         c = _children()[nid]
         out.append(Hit(report_id=c.metadata["report_id"], parent_id=c.metadata["parent_id"],
                        text=c.text, score=score, node_id=nid))
@@ -168,9 +187,23 @@ def _reranker():
     return CrossEncoderReranker()
 
 
+@lru_cache(maxsize=1)
+def _known_values() -> tuple[frozenset[str], frozenset[str]]:
+    from src.index.build import load_reports
+    reports = load_reports()
+    return frozenset(r.well for r in reports), frozenset(r.formation for r in reports)
+
+
+def parse_filters(question: str) -> tuple[Filters, Usage]:
+    wells, forms = _known_values()
+    parsed, usage = structured(SMALL_MODEL, system_prompt(set(wells), set(forms)), question, ParsedFilters)
+    return clean_filters(parsed, set(wells), set(forms)), usage
+
+
 def retrieve(question: str, cfg: RetrievalConfig) -> Retrieval:
     return run_retrieval(question, cfg, vector=vector_search, bm25=bm25_search,
-                         reranker=_reranker() if cfg.rerank else None)
+                         reranker=_reranker() if cfg.rerank else None,
+                         parse_filters=parse_filters if cfg.filters else None)
 
 
 def ask(question: str, cfg: RetrievalConfig = PRESETS["vector"]) -> Answer:

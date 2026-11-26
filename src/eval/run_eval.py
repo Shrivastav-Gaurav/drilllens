@@ -110,6 +110,20 @@ def main() -> None:
         "results": [asdict(r) for r in results],
     }, indent=2), encoding="utf-8")
     print(f"\nwrote {out}")
+    if args.save_as:
+        print(f"saved {save_run(out, args.save_as)}")
+
+
+RUNS_DIR = Path(__file__).with_name("runs")
+
+
+def save_run(run_file: Path, name: str, runs_dir: Path | None = None) -> Path:
+    """Copy a run into the committed runs folder so later docs can cite it."""
+    runs_dir = runs_dir or RUNS_DIR
+    runs_dir.mkdir(exist_ok=True)
+    dest = runs_dir / f"{name}.json"
+    dest.write_text(run_file.read_text(encoding="utf-8"), encoding="utf-8")
+    return dest
 
 
 if __name__ == "__main__":

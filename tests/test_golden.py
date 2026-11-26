@@ -43,3 +43,12 @@ def test_forbidden_markers_do_not_occur_in_genuine_expected_reports():
         for marker in q["forbidden"]:
             for rid in q["expected_report_ids"]:
                 assert marker.lower() not in text[rid], (q["id"], marker, rid)
+
+
+def test_save_run_copies_run_into_runs_dir(tmp_path):
+    from src.eval.run_eval import save_run
+    src = tmp_path / "run-x.json"
+    src.write_text('{"summary": {}}', encoding="utf-8")
+    dest = save_run(src, "exp-1", runs_dir=tmp_path / "runs")
+    assert dest.name == "exp-1.json"
+    assert dest.read_text(encoding="utf-8") == '{"summary": {}}'
