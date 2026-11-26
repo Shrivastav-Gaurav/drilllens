@@ -2,7 +2,8 @@
 
 Every call goes through `structured()`, which:
   - serves repeat calls from an on-disk cache keyed by model + prompt + inputs + schema,
-  - refuses to reach the network inside `no_llm_calls()`.
+  - refuses to reach the network inside `no_llm_calls()`,
+  - sends the OpenRouter attribution headers.
 """
 
 from __future__ import annotations
@@ -24,6 +25,10 @@ from src.config import LLM_CACHE_DIR, OPENROUTER_BASE_URL
 T = TypeVar("T", bound=BaseModel)
 log = logging.getLogger("drilllens.llm")
 
+OPENROUTER_HEADERS = {
+    "HTTP-Referer": "https://github.com/Shrivastav-Gaurav/drilllens",
+    "X-Title": "DrillLens",
+}
 CACHE_VERSION = 1  # bump to invalidate every cached reply
 
 
@@ -129,7 +134,7 @@ def client():
         key = os.getenv("OPENROUTER_API_KEY")
         if not key:
             raise RuntimeError("OPENROUTER_API_KEY is not set (see .env.example)")
-        _client = OpenAI(base_url=OPENROUTER_BASE_URL, api_key=key)
+        _client = OpenAI(base_url=OPENROUTER_BASE_URL, api_key=key, default_headers=OPENROUTER_HEADERS)
     return _client
 
 

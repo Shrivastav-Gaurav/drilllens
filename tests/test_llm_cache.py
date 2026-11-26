@@ -3,6 +3,7 @@ import json
 import pytest
 from pydantic import BaseModel, ValidationError
 
+from src import llm
 from src.llm import LLMCache, LLMCallsBlocked, Usage, no_llm_calls, structured
 
 
@@ -122,3 +123,18 @@ def test_blocked_calls_still_allow_cache_hits(cache):
         out, _ = call(cache, t)
     assert out.answer == "ok"
 
+
+def test_openrouter_headers_identify_the_project():
+    assert llm.OPENROUTER_HEADERS == {
+        "HTTP-Referer": "https://github.com/Shrivastav-Gaurav/drilllens",
+        "X-Title": "DrillLens",
+    }
+
+
+def test_client_sends_openrouter_headers(monkeypatch):
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key-not-real")
+    monkeypatch.setattr(llm, "_client", None)
+    c = llm.client()
+    assert c.default_headers["HTTP-Referer"] == "https://github.com/Shrivastav-Gaurav/drilllens"
+    assert c.default_headers["X-Title"] == "DrillLens"
+    monkeypatch.setattr(llm, "_client", None)
