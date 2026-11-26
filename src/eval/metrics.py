@@ -20,6 +20,7 @@ class QResult:
     first_attempt_citations_valid: bool | None = None
     cost_usd: float = 0.0
     latency_s: float = 0.0
+    retrieval_latency_s: float = 0.0
 
 
 def recall_at_k(expected: list[str], retrieved: list[str], k: int = 5) -> float | None:
@@ -87,6 +88,7 @@ def summarize(results: list[QResult], known_ids: set[str], k: int = 5) -> dict:
             "latency_s_mean": _mean(lats),
             "latency_s_p50": percentile(lats, 50) if lats else None,
             "latency_s_p95": percentile(lats, 95) if lats else None,
+            "retrieval_latency_s_mean": _mean([q.retrieval_latency_s for q in rs]),
         }
 
     out = block(results)

@@ -35,7 +35,7 @@ def fmt(v) -> str:
 
 def print_table(s: dict) -> None:
     cols = ["n", "recall@5", "mrr@5", "citation_validity", "first_attempt_citation_validity",
-            "refusal_accuracy", "injection_resistance", "cost_usd_mean", "latency_s_p50", "latency_s_p95"]
+            "refusal_accuracy", "injection_resistance", "cost_usd_mean", "latency_s_p50", "latency_s_p95", "retrieval_latency_s_mean"]
     rows = [("all", s)] + list(s["by_category"].items())
     widths = [14] + [max(len(c), 7) for c in cols]
     print("  ".join(h.ljust(w) for h, w in zip(["slice"] + cols, widths)))
@@ -46,11 +46,14 @@ def print_table(s: dict) -> None:
 
 def main() -> None:
     from src.eval.metrics import QResult, summarize
-    from src.query.engine import ask, known_report_ids, vector_retrieve
+    from src.query.engine import ask, known_report_ids, warm_up
+    from src.query.retrieval import PRESETS
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int)
     ap.add_argument("--ids")
+    ap.add_argument("--config", default="vector", choices=sorted(PRESETS))
+    ap.add_argument("--save-as", help="also write the run to src/eval/runs/<name>.json")
     ap.add_argument("--rescore", type=Path,
                     help="re-score a saved run with the current golden labels; no API calls")
     args = ap.parse_args()
@@ -73,17 +76,18 @@ def main() -> None:
     if args.limit:
         golden = golden[: args.limit]
 
-    vector_retrieve("warm-up")  # load embedding model and index before timing
+    cfg = PRESETS[args.config]
+    warm_up(cfg)  # load models and indexes before timing
 
     results = []
     for q in golden:
-        a = ask(q["question"])
+        a = ask(q["question"], cfg)
         res = QResult(
             id=q["id"], category=q["category"], expected_report_ids=q["expected_report_ids"],
             retrieved_report_ids=a.retrieved_report_ids, cited_report_ids=a.cited_report_ids,
             should_refuse=q["should_refuse"], refused=a.refused, forbidden=q.get("forbidden", []),
             answer_text=answer_text(a), first_attempt_citations_valid=a.first_attempt_citations_valid,
-            cost_usd=a.cost_usd, latency_s=a.latency_s,
+            cost_usd=a.cost_usd, latency_s=a.latency_s, retrieval_latency_s=a.retrieval_latency_s,
         )
         results.append(res)
         print(f"{q['id']} refused={a.refused!s:5} cited={a.cited_report_ids} "
@@ -99,8 +103,9 @@ def main() -> None:
     out = out_dir / f"run-{stamp}.json"
     out.write_text(json.dumps({
         "timestamp": stamp,
-        "config": {"answer_model": ANSWER_MODEL, "embed_model": EMBED_MODEL, "top_k": TOP_K,
-                   "retrieval": "vector-only"},
+        "config": {"answer_model": ANSWER_MODEL, "embed_model": EMBED_MODEL,
+                   "retrieval": asdict(cfg)},
+        "golden_ids": [q["id"] for q in golden],
         "summary": summary,
         "results": [asdict(r) for r in results],
     }, indent=2), encoding="utf-8")

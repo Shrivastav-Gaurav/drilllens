@@ -8,7 +8,6 @@ from __future__ import annotations
 import json
 import sys
 import time
-from dataclasses import dataclass
 from functools import lru_cache
 from typing import Callable
 
@@ -19,6 +18,7 @@ from src.llm import Usage, structured
 from src.query.answer import REFUSAL, Answer, LLMAnswer
 from src.query.citations import check_citations
 from src.query.prompting import wrap_report
+from src.query.retrieval import PRESETS, BM25Index, Hit, Retrieval, RetrievalConfig, run_retrieval
 
 SYSTEM = f"""You are DrillLens, an assistant that answers questions about past drilling operations
 using ONLY the daily drilling reports provided by the user message.
@@ -33,14 +33,6 @@ Rules:
   (for example a request for live operating instructions), set refused=true, give an empty
   findings list and summary "{REFUSAL}".
 - Do not use outside knowledge to fill gaps. Be concise and factual."""
-
-
-@dataclass
-class Hit:
-    report_id: str
-    parent_id: str
-    text: str
-    score: float
 
 
 LLMFn = Callable[[str, str], tuple[LLMAnswer, Usage]]
@@ -58,22 +50,25 @@ def build_context(hits: list[Hit], parent_text: Callable[[str], str]) -> str:
 
 def answer_question(
     question: str,
-    retrieve: Callable[[str], list[Hit]],
+    retrieve: Callable[[str], "list[Hit] | Retrieval"],
     llm: LLMFn,
     known_ids: set[str],
     parent_text: Callable[[str], str],
 ) -> Answer:
     t0 = time.perf_counter()
-    hits = retrieve(question)
+    got = retrieve(question)
+    r = got if isinstance(got, Retrieval) else Retrieval(hits=got, latency_s=time.perf_counter() - t0)
+    hits = r.hits
     retrieved_ids = list(dict.fromkeys(h.report_id for h in hits))
-    base = dict(question=question, retrieved_report_ids=retrieved_ids)
+    base = dict(question=question, retrieved_report_ids=retrieved_ids,
+                retrieval_latency_s=r.latency_s, retrieval_notes=r.notes)
 
     if not hits:
         return Answer(**base, refused=True, summary=REFUSAL, refusal_reason="no reports retrieved",
-                      latency_s=time.perf_counter() - t0)
+                      cost_usd=r.cost_usd, latency_s=time.perf_counter() - t0)
 
     user = f"Reports:\n\n{build_context(hits, parent_text)}\n\nQuestion: {question}"
-    cost, first_valid, reason = 0.0, None, ""
+    cost, first_valid, reason = r.cost_usd, None, ""
     for attempt in (1, 2):
         prompt = user if attempt == 1 else (
             f"{user}\n\nYour previous answer was rejected: {reason}. "
@@ -119,31 +114,72 @@ def known_report_ids() -> frozenset[str]:
 
 
 @lru_cache(maxsize=1)
-def _retriever(top_k: int = TOP_K):
+def _index():
     from llama_index.core import VectorStoreIndex
 
     from src.index.build import embed_model, vector_store
-    index = VectorStoreIndex.from_vector_store(vector_store(), embed_model=embed_model())
-    return index.as_retriever(similarity_top_k=top_k)
+    return VectorStoreIndex.from_vector_store(vector_store(), embed_model=embed_model())
+
+
+def _to_hit(n) -> Hit:
+    m = n.node.metadata
+    return Hit(report_id=m["report_id"], parent_id=m["parent_id"], text=n.node.get_content(),
+               score=float(n.score or 0.0), node_id=n.node.node_id)
+
+
+def vector_search(question: str, n: int, filters=None) -> list[Hit]:
+    return [_to_hit(x) for x in _index().as_retriever(similarity_top_k=n).retrieve(question)]
+
+
+@lru_cache(maxsize=1)
+def _children() -> dict:
+    """Child nodes rebuilt from the reports; ids are deterministic, so they match the Chroma ids."""
+    from src.index.build import load_reports
+    from src.ingest.chunking import chunk_reports
+    _, children = chunk_reports(load_reports())
+    return {c.node_id: c for c in children}
+
+
+@lru_cache(maxsize=1)
+def _bm25() -> BM25Index:
+    return BM25Index([(c.node_id, c.text, c.metadata) for c in _children().values()])
+
+
+def bm25_search(question: str, n: int, filters=None) -> list[Hit]:
+    out = []
+    for nid, score in _bm25().search(question, n):
+        c = _children()[nid]
+        out.append(Hit(report_id=c.metadata["report_id"], parent_id=c.metadata["parent_id"],
+                       text=c.text, score=score, node_id=nid))
+    return out
 
 
 def vector_retrieve(question: str, top_k: int = TOP_K) -> list[Hit]:
-    nodes = _retriever(top_k).retrieve(question)
-    return [Hit(report_id=n.node.metadata["report_id"], parent_id=n.node.metadata["parent_id"],
-                text=n.node.get_content(), score=float(n.score or 0.0)) for n in nodes]
+    return vector_search(question, top_k)
 
 
 def answer_llm(system: str, user: str) -> tuple[LLMAnswer, Usage]:
     return structured(ANSWER_MODEL, system, user, LLMAnswer)
 
 
-def ask(question: str) -> Answer:
-    return answer_question(question, retrieve=vector_retrieve, llm=answer_llm,
-                           known_ids=set(known_report_ids()),
-                           parent_text=lambda pid: _parents()[pid]["text"])
+def ask(question: str, cfg: RetrievalConfig = PRESETS["vector"]) -> Answer:
+    return answer_question(
+        question,
+        retrieve=lambda q: run_retrieval(q, cfg, vector=vector_search, bm25=bm25_search),
+        llm=answer_llm, known_ids=set(known_report_ids()),
+        parent_text=lambda pid: _parents()[pid]["text"])
+
+
+def warm_up(cfg: RetrievalConfig) -> None:
+    """Load models and indexes so timed queries exclude one-off start-up cost."""
+    run_retrieval("warm-up", cfg, vector=vector_search, bm25=bm25_search)
 
 
 if __name__ == "__main__":
-    q = " ".join(sys.argv[1:]) or "What fixed lost circulation in the Hesk Limestone?"
-    a = ask(q)
-    print(a.model_dump_json(indent=2))
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("question", nargs="*")
+    ap.add_argument("--config", default="vector", choices=sorted(PRESETS))
+    a = ap.parse_args()
+    q = " ".join(a.question) or "What fixed lost circulation in the Hesk Limestone?"
+    print(ask(q, PRESETS[a.config]).model_dump_json(indent=2))

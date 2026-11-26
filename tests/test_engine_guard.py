@@ -73,3 +73,13 @@ def test_report_text_reaches_llm_inside_delimiters():
     llm = FakeLLM(reply("SYN-A-004"))
     run(llm)
     assert '<report id="SYN-A-004">' in llm.calls[0]
+
+
+def test_retrieval_object_cost_and_notes_flow_into_answer():
+    from src.query.retrieval import Retrieval
+    r = Retrieval(hits=HITS, cost_usd=0.005, latency_s=0.2, notes={"filters": {"well": "W"}})
+    a = answer_question("q?", retrieve=lambda q: r, llm=FakeLLM(reply("SYN-A-004")),
+                        known_ids=KNOWN, parent_text=lambda pid: "p")
+    assert a.retrieved_report_ids == ["SYN-A-004"]
+    assert abs(a.cost_usd - 0.015) < 1e-9
+    assert a.retrieval_notes == {"filters": {"well": "W"}}

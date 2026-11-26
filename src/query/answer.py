@@ -39,6 +39,8 @@ class Answer(BaseModel):
     first_attempt_citations_valid: bool | None = None
     cost_usd: float = 0.0
     latency_s: float = 0.0
+    retrieval_latency_s: float = 0.0
+    retrieval_notes: dict = {}
 
     @property
     def cited_report_ids(self) -> list[str]:
