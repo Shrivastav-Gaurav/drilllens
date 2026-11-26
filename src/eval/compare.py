@@ -43,7 +43,7 @@ def question_table(runs: list[tuple[str, dict]], qids: list[str]) -> str:
                 continue
             ret = ", ".join(r["retrieved_report_ids"])
             lines.append(f"| {q} | {name} | {ret} | {_f(recall_at_k(r['expected_report_ids'], r['retrieved_report_ids']), 2)}"
-                         f" | {_f(mrr_at_k(r['expected_report_ids'], r['retrieved_report_ids']), 2)} | {r['refused']} |")
+                         f" | {_f(mrr_at_k(r['expected_report_ids'], r['retrieved_report_ids']), 2)} | {r.get('refused', 'n/a')} |")
     return "\n".join(lines)
 
 

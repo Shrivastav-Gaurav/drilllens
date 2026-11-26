@@ -3,7 +3,7 @@ import json
 import pytest
 from pydantic import BaseModel, ValidationError
 
-from src.llm import LLMCache, Usage, structured
+from src.llm import LLMCache, LLMCallsBlocked, Usage, no_llm_calls, structured
 
 
 class Out(BaseModel):
@@ -105,4 +105,20 @@ def test_cache_files_are_readable_json(cache):
     call(cache, FakeTransport())
     rec = json.loads(next(cache.root.glob("*.json")).read_text(encoding="utf-8"))
     assert rec["model"] == "m" and rec["content"] == '{"answer": "ok"}'
+
+
+def test_blocked_calls_raise_before_reaching_the_model(cache):
+    t = FakeTransport()
+    with no_llm_calls():
+        with pytest.raises(LLMCallsBlocked):
+            call(cache, t)
+    assert t.calls == []
+
+
+def test_blocked_calls_still_allow_cache_hits(cache):
+    t = FakeTransport()
+    call(cache, t)
+    with no_llm_calls():
+        out, _ = call(cache, t)
+    assert out.answer == "ok"
 

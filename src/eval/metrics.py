@@ -95,3 +95,32 @@ def summarize(results: list[QResult], known_ids: set[str], k: int = 5) -> dict:
     cats = sorted({q.category for q in results})
     out["by_category"] = {c: block([q for q in results if q.category == c]) for c in cats}
     return out
+
+
+@dataclass
+class RResult:
+    """Per-question result of a retrieval-only run (no answer model involved)."""
+    id: str
+    category: str
+    expected_report_ids: list[str]
+    retrieved_report_ids: list[str]
+    retrieval_latency_s: float = 0.0
+
+
+def summarize_retrieval(results: list[RResult], k: int = 5) -> dict:
+    recalls = [x for x in (recall_at_k(r.expected_report_ids, r.retrieved_report_ids, k) for r in results)
+               if x is not None]
+    mrrs = [x for x in (mrr_at_k(r.expected_report_ids, r.retrieved_report_ids, k) for r in results)
+            if x is not None]
+    lats = [r.retrieval_latency_s for r in results]
+    return {
+        "n": len(results),
+        "n_scored": len(recalls),
+        f"recall@{k}": _mean(recalls),
+        f"mrr@{k}": _mean(mrrs),
+        "cost_usd_total": 0.0,
+        "cost_usd_mean": 0.0,
+        "retrieval_latency_s_mean": _mean(lats),
+        "retrieval_latency_s_p50": percentile(lats, 50) if lats else None,
+        "retrieval_latency_s_p95": percentile(lats, 95) if lats else None,
+    }

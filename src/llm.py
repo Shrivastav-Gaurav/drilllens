@@ -1,11 +1,13 @@
 """Thin OpenRouter client: structured output into a Pydantic model, plus cost and latency.
 
 Every call goes through `structured()`, which:
-  - serves repeat calls from an on-disk cache keyed by model + prompt + inputs + schema.
+  - serves repeat calls from an on-disk cache keyed by model + prompt + inputs + schema,
+  - refuses to reach the network inside `no_llm_calls()`.
 """
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import logging
@@ -95,6 +97,26 @@ def active_cache() -> LLMCache | None:
     return _cache
 
 
+# --- call blocking ------------------------------------------------------------------------
+
+class LLMCallsBlocked(RuntimeError):
+    pass
+
+
+_blocked = 0
+
+
+@contextlib.contextmanager
+def no_llm_calls():
+    """Inside this block any call that would reach a model raises LLMCallsBlocked."""
+    global _blocked
+    _blocked += 1
+    try:
+        yield
+    finally:
+        _blocked -= 1
+
+
 # --- transport -----------------------------------------------------------------------------
 
 _client = None
@@ -175,6 +197,9 @@ def structured(model: str, system: str, user: str, schema: type[T], *,
                 return parsed, Usage(model=model, cached=True, saved_usd=saved,
                                      latency_s=time.perf_counter() - t0)
         cache.misses += 1
+
+    if _blocked:
+        raise LLMCallsBlocked(f"LLM call to {model} attempted while calls are blocked")
 
     content, usage = (transport or openrouter_transport)(model, system, user, js)
     parsed = schema.model_validate_json(content)

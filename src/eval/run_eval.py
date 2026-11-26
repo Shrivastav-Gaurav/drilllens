@@ -2,6 +2,7 @@
 
 Usage:
   python -m src.eval.run_eval --config hybrid_rerank [--split tune|heldout|all] [--save-as NAME]
+  python -m src.eval.run_eval --config hybrid_rerank --retrieval-only     # recall/MRR, no LLM calls
   python -m src.eval.run_eval --no-cache                                  # bypass the LLM cache
   python -m src.eval.run_eval --rescore RUN.json                          # re-score, no API calls
 
@@ -55,6 +56,21 @@ def print_table(s: dict) -> None:
     print(f"\ntotal cost: ${s['cost_usd_total']:.4f}   mean latency: {fmt(s['latency_s_mean'])} s")
 
 
+# --- retrieval-only ------------------------------------------------------------------------
+
+def run_retrieval_only(golden: list[dict], retrieve_one: Callable) -> list:
+    from src.eval.metrics import RResult
+    from src.llm import no_llm_calls
+    out = []
+    with no_llm_calls():
+        for q in golden:
+            r = retrieve_one(q["question"])
+            out.append(RResult(id=q["id"], category=q["category"], expected_report_ids=q["expected_report_ids"],
+                               retrieved_report_ids=list(dict.fromkeys(h.report_id for h in r.hits)),
+                               retrieval_latency_s=r.latency_s))
+    return out
+
+
 # --- run files -----------------------------------------------------------------------------
 
 def run_metadata(cfg, mode: str, split: str, cache) -> dict:
@@ -88,9 +104,9 @@ def save_run(run_file: Path, name: str, runs_dir: Path | None = None) -> Path:
 
 
 def main() -> None:
-    from src.eval.metrics import QResult, summarize
+    from src.eval.metrics import QResult, summarize, summarize_retrieval
     from src.llm import configure_cache
-    from src.query.engine import ask, known_report_ids, warm_up
+    from src.query.engine import ask, known_report_ids, retrieve, warm_up
     from src.query.retrieval import PRESETS
 
     ap = argparse.ArgumentParser()
@@ -102,6 +118,8 @@ def main() -> None:
     ap.add_argument("--save-as", help="also write the run to src/eval/runs/<name>.json")
     ap.add_argument("--rescore", type=Path,
                     help="re-score a saved run with the current golden labels; no API calls")
+    ap.add_argument("--retrieval-only", action="store_true",
+                    help="score recall@5 and MRR from retrieval alone; makes no LLM calls")
     ap.add_argument("--no-cache", action="store_true", help="bypass the on-disk LLM cache")
     args = ap.parse_args()
     logging.basicConfig(format="  %(message)s")
@@ -128,6 +146,22 @@ def main() -> None:
     cfg = PRESETS[args.config]
     cache = configure_cache(enabled=not args.no_cache)
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+
+    if args.retrieval_only:
+        if cfg.filters:
+            sys.exit(f"--retrieval-only cannot run config {cfg.name!r}: its filters need an LLM call.")
+        warm_up(cfg)
+        rresults = run_retrieval_only(golden, lambda question: retrieve(question, cfg))
+        summary = summarize_retrieval(rresults, k=TOP_K)
+        for r in rresults:
+            print(f"{r.id} retrieved={r.retrieved_report_ids} {r.retrieval_latency_s:.2f}s")
+        print(f"\nretrieval-only  n={summary['n']} (scored {summary['n_scored']})  "
+              f"recall@5={fmt(summary['recall@5'])}  mrr@5={fmt(summary['mrr@5'])}  "
+              f"retrieval p50={fmt(summary['retrieval_latency_s_p50'])}s  cost=$0.0000 (no LLM calls)")
+        write_run({"timestamp": stamp, **run_metadata(cfg, "retrieval-only", args.split, None),
+                   "golden_ids": [q["id"] for q in golden], "summary": summary,
+                   "results": [asdict(r) for r in rresults]}, args.save_as)
+        return
 
     print(f"LLM cache {'on' if cache else 'off'}")
     warm_up(cfg)  # load models and indexes before timing
