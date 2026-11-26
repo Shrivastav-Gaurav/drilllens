@@ -51,9 +51,22 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=int)
     ap.add_argument("--ids")
+    ap.add_argument("--rescore", type=Path,
+                    help="re-score a saved run with the current golden labels; no API calls")
     args = ap.parse_args()
 
     golden = load_golden()
+    if args.rescore:
+        saved = json.loads(args.rescore.read_text(encoding="utf-8"))
+        labels = {q["id"]: q for q in golden}
+        results = []
+        for r in saved["results"]:
+            q = labels[r["id"]]
+            r.update(expected_report_ids=q["expected_report_ids"], should_refuse=q["should_refuse"],
+                     forbidden=q.get("forbidden", []), category=q["category"])
+            results.append(QResult(**r))
+        print_table(summarize(results, set(known_report_ids()), k=TOP_K))
+        return
     if args.ids:
         wanted = set(args.ids.split(","))
         golden = [q for q in golden if q["id"] in wanted]

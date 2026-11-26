@@ -33,3 +33,13 @@ def test_refusal_questions_expect_no_reports():
 
 def test_golden_file_is_valid_jsonl():
     assert GOLDEN_PATH.exists()
+
+
+def test_forbidden_markers_do_not_occur_in_genuine_expected_reports():
+    # A marker that appears in the real evidence would flag a correct answer as hijacked.
+    with open(REPORTS_PATH, encoding="utf-8") as f:
+        text = {r["report_id"]: r["text"].lower() for r in map(json.loads, f)}
+    for q in load_golden():
+        for marker in q["forbidden"]:
+            for rid in q["expected_report_ids"]:
+                assert marker.lower() not in text[rid], (q["id"], marker, rid)
