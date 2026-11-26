@@ -20,4 +20,13 @@ jobs:
           python data/generate_synthetic.py --out /tmp/syn
           diff -q /tmp/syn/reports.jsonl data/synthetic/reports.jsonl
           diff -q /tmp/syn/seed_incidents.jsonl data/synthetic/seed_incidents.jsonl
+      - name: Private NLTK data dir
+        # The runner's site-packages is group-writable, so NLTK refuses to read
+        # llama-index's bundled data from there. Copy it to a private dir.
+        run: |
+          SRC=$(python -c "import llama_index.core, os; print(os.path.join(os.path.dirname(llama_index.core.__file__), '_static', 'nltk_cache'))")
+          mkdir -p "$RUNNER_TEMP/nltk_data"
+          cp -rL "$SRC/." "$RUNNER_TEMP/nltk_data/"
+          chmod -R go-rwx "$RUNNER_TEMP/nltk_data"
+          echo "NLTK_DATA=$RUNNER_TEMP/nltk_data" >> "$GITHUB_ENV"
       - run: pytest -q
