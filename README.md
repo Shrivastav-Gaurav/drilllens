@@ -26,7 +26,7 @@ src/eval/run_eval.py        ->  metric table + storage/eval/run-*.json
 | Records | Pydantic `Report`, `Incident` in [src/models.py](src/models.py) |
 | Chunking | LlamaIndex `SentenceSplitter`: 512-token parents, 128-token children; children carry well, formation, depth range, date and `parent_id` |
 | Vectors | ChromaDB (persistent, local) via LlamaIndex; `BAAI/bge-small-en-v1.5` embeddings on CPU |
-| LLMs | OpenRouter. Small model `anthropic/claude-haiku-5.5` for extraction, answer model `anthropic/claude-sonnet-5.5`. Override with `DRILLLENS_SMALL_MODEL` / `DRILLLENS_ANSWER_MODEL` |
+| LLMs | OpenRouter, sending `HTTP-Referer` and `X-Title: DrillLens` on every call. `DRILLLENS_ANSWER_MODEL` (default `anthropic/claude-sonnet-5.5`) writes answers. `DRILLLENS_EXTRACT_MODEL` (default `anthropic/claude-haiku-5.5`) does incident extraction and filter parsing. `DRILLLENS_JUDGE_MODEL` (default `anthropic/claude-haiku-5.5`) is reserved for the faithfulness judge and is recorded in run files |
 | Retrieval (Sprint 2) | Presets in [src/query/retrieval.py](src/query/retrieval.py): `vector` (Sprint 1), `hybrid` (BM25 + vector, reciprocal rank fusion), `hybrid_rerank` (adds `BAAI/bge-reranker-base` over the top 20, keeps 5; **current default for evals**), `hybrid_rerank_filters` (adds small-model metadata filters; cut, kept behind the flag) |
 | Answer | Structured output into `LLMAnswer` (summary, findings with report_ids and quotes, confidence, refused) |
 | Guards | Report text wrapped in `<report id="...">` delimiters (forged tags defused); every cited id must exist and be among the retrieved reports, else one retry, then refusal; nothing retrieved means refusal without an LLM call |
@@ -52,6 +52,24 @@ python -m src.eval.compare src/eval/runs/*.json               # markdown table f
 
 `--save-as NAME` copies the run into [src/eval/runs/](src/eval/runs/), which is committed so
 documents can cite it. Every number in BASELINE.md and EXPERIMENTS.md comes from a file there.
+
+## Running cheaply
+
+A full eval on the 40 tuning questions costs about $0.35 with `hybrid_rerank`. Four controls keep that down:
+
+| Want | Do | Cost |
+| --- | --- | --- |
+| recall@5 / MRR only, e.g. while changing retrieval | `python -m src.eval.run_eval --config hybrid_rerank --retrieval-only` | $0 (any model call raises) |
+| Re-run something you already ran | Just run it again: answer, filter-parse and extraction calls are cached in `storage/llm_cache/`, keyed by model + prompt + inputs + schema | $0 for every cache hit; hits are logged and counted in the run file |
+| Fresh model calls (latency, run-to-run noise, a changed prompt you suspect is cached) | add `--no-cache` | full price |
+| A hard ceiling | `DRILLLENS_MAX_USD_PER_RUN=0.25` (default `1.00`) | the run stops, saves the completed questions, prints why and exits with code 3 |
+
+Notes:
+- Before each question, the run projects its cost as the previous question's actual cost and stops if that would take spend past the cap. Spend stays within the cap unless a question costs more than the one before it. Cache hits cost $0, so the question after a hit is projected at $0.
+- Cache hits return almost instantly. Latency numbers from a run with cache hits are not real; use `--no-cache` when latency matters.
+- Only replies that parse are cached. Changing the model, system prompt, retrieved context or output schema changes the cache key. To clear the cache, delete `storage/llm_cache/`.
+- `DRILLLENS_JUDGE_MODEL` is reserved for the faithfulness judge (Sprint 2 spec, not built yet). Nothing calls it today; it's recorded in run files so judged runs can be told apart once it exists.
+- Every run file records `answer_model`, `judge_model`, `extract_model`, cache hits and misses, and spend. `python -m src.eval.compare` refuses (exit 2) to compare runs whose answers came from different answer models, so a model change can't pass for a retrieval change. Add `--allow-model-mismatch` to compare anyway. Retrieval-only runs are exempt.
 
 ## Tests
 
