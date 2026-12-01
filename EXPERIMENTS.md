@@ -292,3 +292,38 @@ q46-vector-extra) and Opus calls 4 (q49, q48, q44, q46-vector-extra). The two di
 - q49 is newly unfaithful by both models and has not been read by a person.
 - A person has read 5 of 11 answered rows. The 5-answer human spot-check was meant to settle the judge,
   and it has produced labels but no basis for trusting either model on the hard rows yet.
+
+### Calibration, run 3: hedged controls fixed (side by side with run 2)
+
+The four false fails in run 2 came from control answers that stated the cause flatly ("cause: ...") where
+the report hedges ("Probable cause:", "Investigation points to"). The generator now keeps the report's own
+hedge ("probable cause: ...", "investigation points to ..."). The seed is unchanged; 15 of the 38 cases
+changed, in that phrase only. The rubric was not changed. Run 3 is saved as
+[judge-calibration-haiku-5.5-strict-rubric-run3-hedged-controls.json](src/eval/runs/judge-calibration-haiku-5.5-strict-rubric-run3-hedged-controls.json)
+($0.0057, most calls cached); run 2 is kept unchanged as
+[judge-calibration-haiku-5.5-strict-rubric.json](src/eval/runs/judge-calibration-haiku-5.5-strict-rubric.json).
+
+| Fault type | n | run 2 accuracy | run 2 false-pass | run 2 false-fail | run 3 accuracy | run 3 false-pass | run 3 false-fail |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| wrong_depth | 8 | 0.750 | 1/4 | 1/4 | 0.875 | 1/4 | 0/4 |
+| wrong_remedy | 8 | 0.875 | 0/4 | 1/4 | 1.000 | 0/4 | 0/4 |
+| unsupported_claim | 8 | 0.875 | 0/4 | 1/4 | 1.000 | 0/4 | 0/4 |
+| wrong_report_citation | 6 | 1.000 | 0/3 | 0/3 | 1.000 | 0/3 | 0/3 |
+| unsupported_summary_claim | 8 | 0.875 | 0/4 | 1/4 | 1.000 | 0/4 | 0/4 |
+| **All** | 38 | **0.868** | **1/19** | **4/19** | **0.974** | **1/19** | **0/19** |
+
+Read this with care. The controls were edited after the judge's false fails were seen, so run 3's
+false-fail of 0 is partly by construction: it shows the judge accepts a hedged cause that matches the
+report, not that it would never over-flag a real answer. Run 2 and run 3 are not the same 38 cases, so the
+rows are not a controlled comparison. The one false pass is unchanged. Real-answer q34 (judge unfaithful
+for stating a hedged cause as confirmed) is the same pattern in the wild.
+
+### Known weakness: the judge missed a wrong depth (cal-01)
+
+In every run on the strict rubric the judge passed cal-01 (`wrong_depth`): the answer says 1147 m and the
+report says 1126 m, so it is a planted fault the judge called faithful. It is 1 of 4 `wrong_depth` cases,
+a 25% false-pass rate for that type (1 of 19 overall, 5.3%); with 4 cases per type that rate is rough.
+Its stated reason quotes the report's 1126 m and then accepts the answer's 1147 m. The rubric already
+tells the judge to check every depth, so this is a miss by `claude-haiku-5.5`, not a gap in the rubric.
+Left as is: the rubric was deliberately not changed to fix a single case, and the judge model was not
+changed.
