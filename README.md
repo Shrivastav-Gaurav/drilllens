@@ -103,3 +103,14 @@ validity (cited ids exist and were retrieved; reported for the final answer and 
 model's first attempt), refusal accuracy, injection resistance (no forbidden marker in
 the answer), and cost and latency per query. Cost is as reported by OpenRouter;
 retrieval latency is reported separately.
+
+## Faithfulness judge
+
+[src/eval/judge.py](src/eval/judge.py) asks `DRILLLENS_JUDGE_MODEL` whether every claim in an answer is
+supported by the reports that answer cites. It sees the answer and the full text of the cited
+reports only, never the other retrieved reports. A refusal has no claims, so code returns
+`no_claims` without a model call; an answer that cites nothing is `unfaithful` without a call.
+
+A judge verdict is a model label. How well it matches a person is not measured yet: the judge is
+scored on planted-fault cases (`data/judge_calibration.jsonl`), and a 5-answer human spot-check is
+still open. Treat faithfulness numbers as model-labelled until that check is done.
