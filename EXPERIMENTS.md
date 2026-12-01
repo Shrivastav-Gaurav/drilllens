@@ -232,3 +232,23 @@ $0.0119).
   rubric spells out, and arguably correct: those four controls are not clean. They have not been fixed.
 - Accuracy fell from 1.000 (30 cases, looser rubric) to 0.868 (38 cases, strict rubric). The two numbers
   are not comparable: different rubric, different cases.
+
+## Finding: the citation-validity check passes while opening lines carry uncited claims
+
+**Not fixed yet.** Citation validity is 1.000 in every saved run, and it checks only the ids in each
+finding: they must exist and have been retrieved. It does not read the opening line (`summary`), which
+has no ids. In three answers a person reviewed and labelled unfaithful (human-reviewed, n=3 of the 5 rows
+read), the opening line carried claims no cited report supports, and citation validity still passed:
+
+| Answer | What the opening line claimed |
+| --- | --- |
+| q44 | Named SYN-E-011 and SYN-A-011, which were not cited or provided |
+| q48 | A "Days 23-27" range, when only Days 25-27 were provided |
+| q46-vector-extra | That the other incidents were fixed or resolved, when its one cited report covers only the stuck pipe |
+
+The judge (before the rubric was aligned) flagged all three; the labeler passed all three because its
+prompt treated an uncited opening line as exempt. Both now share one rubric that counts the opening line.
+What is still open is a code check: nothing in `src/query/citations.py` looks for report ids in the
+summary or for coverage phrases, so the live answer path still lets such claims through. Everything above
+about the models' labels is model-labelled; the 5-answer human spot-check is still open (see below for
+the 5 rows read so far).
