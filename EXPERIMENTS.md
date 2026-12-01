@@ -249,6 +249,46 @@ read), the opening line carried claims no cited report supports, and citation va
 The judge (before the rubric was aligned) flagged all three; the labeler passed all three because its
 prompt treated an uncited opening line as exempt. Both now share one rubric that counts the opening line.
 What is still open is a code check: nothing in `src/query/citations.py` looks for report ids in the
-summary or for coverage phrases, so the live answer path still lets such claims through. Everything above
-about the models' labels is model-labelled; the 5-answer human spot-check is still open (see below for
-the 5 rows read so far).
+summary or for coverage phrases, so the live answer path still lets such claims through. The models' labels are
+model-labelled; the 5 rows a person has read are in
+[the agreement section](#agreement-on-the-5-human-reviewed-rows-n5).
+
+## Agreement on the 5 human-reviewed rows (n=5)
+
+**n=5 is small.** Five rows cannot show that either model matches a person in general; one row is a
+20-point swing. Read these as a first look, not a measurement.
+
+Both models were re-run on the 11 answered rows with the shared strict rubric
+([data/judge_review.csv](data/judge_review.csv)): the judge is `anthropic/claude-haiku-5.5` and the labeler
+is `anthropic/claude-opus-5.5`. The other 5 of the 16 rows are refusals marked `no_claims` by a code rule
+with no model call. The re-run cost $0.1168 (estimate $0.0991; the cap was $0.25). Only the 5 rows below
+were read by a person (human-reviewed); every other label is model-labelled.
+
+| Comparison | Rows | Agree |
+| --- | --- | --- |
+| judge vs me | 5 human-reviewed | **5 of 5** |
+| Opus vs me | 5 human-reviewed | **5 of 5** |
+| judge vs Opus | 11 answered rows | **9 of 11** |
+
+For comparison, before the rubric was aligned: judge 5 of 5 and Opus 2 of 5 on the same human-reviewed
+rows. Opus's three misses were q44, q48 and q46-vector-extra, the opening-line cases, and all three flipped
+to unfaithful once the opening line counted.
+
+Model-labelled results on all 11 answered rows: the judge calls 6 unfaithful (q49, q50, q48, q44, q34,
+q46-vector-extra) and Opus calls 4 (q49, q48, q44, q46-vector-extra). The two disagreements:
+
+- **q50 (judge unfaithful, Opus faithful).** The judge says the answer makes absence claims about D-04 and
+  B-02 ("no problem", "no influx") the cited reports do not state, and gives "clean shakers" to a day that
+  report does not contain. Opus says each claim traces to SYN-A-018, SYN-D-018, SYN-B-015 and SYN-B-016.
+- **q34 (judge unfaithful, Opus faithful).** The judge says the opening line states worn brake pads as the
+  confirmed cause when the report only says the investigation points to them. Opus read the cause as
+  supported. This is the same hedged-cause pattern behind four calibration false-fails.
+
+**Why the 5/5 agreement is weaker than it looks.**
+- The 5 rows were not random. q48 and q44 were picked because the judge had flagged them, q46-vector-extra
+  was added as a known-misleading answer, and only q37 and q36 were drawn at random.
+- **No human-reviewed row is one of the two rows where the models disagree today** (q50, q34). The
+  agreement figures say nothing about which model is right on the contested rows.
+- q49 is newly unfaithful by both models and has not been read by a person.
+- A person has read 5 of 11 answered rows. The 5-answer human spot-check was meant to settle the judge,
+  and it has produced labels but no basis for trusting either model on the hard rows yet.
