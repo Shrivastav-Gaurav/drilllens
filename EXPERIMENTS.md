@@ -320,7 +320,7 @@ for stating a hedged cause as confirmed) is the same pattern in the wild.
 
 ### Known weakness: the judge missed a wrong depth (cal-01)
 
-In every run on the strict rubric the judge passed cal-01 (`wrong_depth`): the answer says 1147 m and the
+In runs 2 and 3 on the strict rubric the judge passed cal-01 (run 1 flagged it, but only because of the opening-line defect) (`wrong_depth`): the answer says 1147 m and the
 report says 1126 m, so it is a planted fault the judge called faithful. It is 1 of 4 `wrong_depth` cases,
 a 25% false-pass rate for that type (1 of 19 overall, 5.3%); with 4 cases per type that rate is rough.
 Its stated reason quotes the report's 1126 m and then accepts the answer's 1147 m. The rubric already
