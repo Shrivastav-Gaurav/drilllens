@@ -92,3 +92,17 @@ def test_score_calibration_rates_per_type():
     assert s["by_fault_type"]["wrong_remedy"]["accuracy"] == 1.0
     assert s["overall"]["accuracy"] == pytest.approx(4 / 6)
     assert s["overall"]["false_passes"] == 1 and s["overall"]["false_fails"] == 1
+
+
+def test_judge_and_labeler_share_one_rubric_string():
+    from src.eval.judge import build_prompt
+    from src.eval.labeler import LABEL_SYSTEM, label_prompt
+    assert LABEL_SYSTEM is RUBRIC
+    assert label_prompt("a", ["SYN-A-004"], REPORTS)[0] == build_prompt("a", ["SYN-A-004"], REPORTS)[0] == RUBRIC
+
+
+def test_rubric_covers_opening_line_uncited_ids_and_coverage_claims():
+    low = RUBRIC.lower()
+    assert "including every claim in the opening" in low
+    assert "not among the cited reports" in low
+    assert "coverage or completeness claim" in low and "no other problems" in low

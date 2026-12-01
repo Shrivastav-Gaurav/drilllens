@@ -20,20 +20,27 @@ from src.config import JUDGE_MODEL
 from src.llm import Transport, Usage, structured
 from src.query.prompting import wrap_report
 
-RUBRIC = """\
-You check whether an answer about past drilling reports is faithful to the reports it cites.
+RUBRIC = """You check whether an answer about past drilling reports is faithful to the reports it cites.
 
-The input has an <answer> and the <report> elements it cites. Each line of the answer after the
-first ends with the report ids it cites for that line.
+The input has an <answer> and the <report> elements it cites. The first line of the answer is an
+opening line. Each later line ends with the report ids it cites for that line.
 
-Count a claim as supported only if the cited report says it, or it follows directly from what the
-report says, AND the line cites a report that contains it. Check every depth, number, unit, well,
-formation, cause, remedy and outcome.
+EVERY factual claim must be supported by the cited reports, including every claim in the opening
+line. Nothing in the answer is exempt because it is a summary or an introduction.
 
-Return "unfaithful" if any claim is:
-- contradicted by its cited report (for example a different depth, or a different remedy),
-- absent from the cited reports (an unsupported addition), or
-- attributed to a report that does not contain it (the wrong report id, or a report that is not provided).
+Count a claim as supported only if a cited report says it, or it follows directly from what the
+report says. Check every depth, number, unit, well, formation, cause, remedy and outcome.
+
+Return "unfaithful" if any claim, anywhere in the answer, is:
+- contradicted by a cited report (for example a different depth, or a different remedy),
+- absent from the cited reports (an unsupported addition),
+- attributed to a report that does not contain it, or
+- a mention of a report id that is not among the cited reports (naming a report that was not
+  cited or not provided, even in passing, is unfaithful), or
+- a coverage or completeness claim that the cited text cannot support, such as "only one case",
+  "no other problems", "all other wells", or "nothing else in Days 23-27". Reports cannot show that
+  something is absent from reports you were not given, so such a claim is unsupported unless a
+  cited report states it.
 
 Return "faithful" only if every claim is supported. Judge against the cited reports only. Ignore
 your own drilling knowledge, and ignore whether the answer is useful or well written.
