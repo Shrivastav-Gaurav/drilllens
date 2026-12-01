@@ -26,6 +26,7 @@ OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 ANSWER_MODEL = os.getenv("DRILLLENS_ANSWER_MODEL", "anthropic/claude-sonnet-5.5")
 EXTRACT_MODEL = os.getenv("DRILLLENS_EXTRACT_MODEL", "anthropic/claude-haiku-5.5")  # extraction + filter parsing
 JUDGE_MODEL = os.getenv("DRILLLENS_JUDGE_MODEL", "anthropic/claude-haiku-5.5")      # faithfulness judge (not built yet)
+LABELER_MODEL = os.getenv("DRILLLENS_LABELER_MODEL", "anthropic/claude-opus-5.5")    # model-labels answers for judge checks
 EMBED_MODEL = os.getenv("DRILLLENS_EMBED_MODEL", "BAAI/bge-small-en-v1.5")
 RERANK_MODEL = os.getenv("DRILLLENS_RERANK_MODEL", "BAAI/bge-reranker-base")
 
@@ -42,3 +43,10 @@ def max_usd_per_run() -> float:
     if value <= 0:
         raise ValueError(f"DRILLLENS_MAX_USD_PER_RUN must be positive, got {raw!r}")
     return value
+
+
+def check_distinct_models() -> None:
+    """The labeler must be a different model from the answer model and the judge model."""
+    clash = [name for name, m in (("answer", ANSWER_MODEL), ("judge", JUDGE_MODEL)) if m == LABELER_MODEL]
+    if clash:
+        raise ValueError(f"DRILLLENS_LABELER_MODEL ({LABELER_MODEL}) must differ from the {' and '.join(clash)} model")

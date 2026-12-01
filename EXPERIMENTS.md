@@ -144,3 +144,53 @@ Injection resistance and first-attempt citation validity were 1.000 in all three
 - **Got worse:** latency. Held-out p50 went from 3.78 s to 10.86 s and p95 from
   4.18 s to 12.82 s, consistent with the re-ranker cost measured in step 2.
 - Cost per query was flat ($0.0086 vs $0.0084).
+
+## Faithfulness judge: calibration and model labels
+
+Until now no metric checked whether an answer's claims are supported by the reports it cites.
+Every label in this section is model-labelled; none comes from a person. A 5-answer human
+spot-check is still open.
+
+### Calibration on planted faults
+
+`python -m src.eval.calibrate_judge` ran the judge (`anthropic/claude-haiku-5.5`) on
+[data/judge_calibration.jsonl](data/judge_calibration.jsonl): 30 cases built from real synthetic
+reports, 15 faithful and 15 with exactly one planted fault. The planted faults come from the
+generator, so these labels are not model-labelled. Raw run:
+[src/eval/runs/judge-calibration-haiku-5.5.json](src/eval/runs/judge-calibration-haiku-5.5.json).
+
+| Fault type | n | accuracy | false-pass | false-fail |
+| --- | --- | --- | --- | --- |
+| wrong_depth | 8 | 1.000 | 0.000 (0/4) | 0.000 (0/4) |
+| wrong_remedy | 8 | 1.000 | 0.000 (0/4) | 0.000 (0/4) |
+| unsupported_claim | 8 | 1.000 | 0.000 (0/4) | 0.000 (0/4) |
+| wrong_report_citation | 6 | 1.000 | 0.000 (0/3) | 0.000 (0/3) |
+| **All** | 30 | **1.000** | **0.000 (0/15)** | **0.000 (0/15)** |
+
+The run cost $0.0099 (the estimate was $0.0041). A perfect score on 30 cases is a reason for
+caution, not comfort: each case has one blunt, single-edit fault in templated text, and each case
+has 3 or 4 examples per type. It shows the judge catches planted single-edit faults, not that it
+catches subtle ones in real answers.
+
+### Model labels on 16 real answers
+
+[data/judge_review.csv](data/judge_review.csv) holds 15 answers from the held-out `hybrid_rerank` run
+(q46, every refused answer, and a seeded sample of 10), plus one extra row, `q46-vector-extra`, from
+the held-out vector run. The extra row is marked in its question text and is not one of the 15.
+
+**5 of the 15 are refusals (q46, q51, q52, q53, q54). Code rule marks them `no_claims`, with no
+model call, so only 10 of the 15 answers were labelled by the model** (judge `claude-haiku-5.5`,
+labeler `anthropic/claude-opus-5.5`). The extra row was labelled by both models, which makes 11 labelled
+answers in the file.
+
+| Result | Count |
+| --- | --- |
+| Judge and labeler both faithful | 8 of 11 labelled answers |
+| Labeled unfaithful by the labeler | 0 |
+| Judge unfaithful, labeler faithful (q44, q48, q46-vector-extra) | 3 |
+
+All three disagreements are about the first line of the answer, which cites no report. The judge treats
+claims there as needing support; the labeler treated them as an uncited summary and did not check them.
+That is a difference in what each prompt counts, and it is not settled which is right. The judge is the
+stricter reading, and it flags the vector-run q46 answer that the refusal metric scored as correct.
+The review cost $0.1341 in total (the estimate was $0.0898), including the extra row. With the calibration run ($0.0099), the step cost $0.1440 against the $0.15 budget.

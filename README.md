@@ -122,3 +122,13 @@ reports. 15 are faithful and 15 carry exactly one planted fault (`wrong_depth`, 
 is a control for one fault type. `python -m src.eval.calibrate_judge --estimate` prints the cost
 first; without `--estimate` it runs the judge and prints accuracy, false-pass and false-fail rate per
 fault type. These planted labels come from the generator, so they are not model-labelled.
+
+### Model labels on real answers
+
+`python -m src.eval.judge_review` picks 15 answers from the held-out `hybrid_rerank` run (q46, every
+refused answer, and a seeded sample), plus one extra row from the vector run, labels them with the judge
+and with `DRILLLENS_LABELER_MODEL` (default `anthropic/claude-opus-5.5`, which must differ from the
+answer and judge models), and writes [data/judge_review.csv](data/judge_review.csv). The last three columns
+(`judge_verdict`, `opus_label`, `opus_reason`) are model output, so they can be hidden while a person
+fills in `my_label`. 5 of the 15 are refusals decided by a code rule (`no_claims`), so only 10 answers
+were labelled by a model. Results: [EXPERIMENTS.md](EXPERIMENTS.md#faithfulness-judge-calibration-and-model-labels).

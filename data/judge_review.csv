@@ -1,0 +1,181 @@
+﻿id,question,answer,cited_report_text,my_label,judge_verdict,opus_label,opus_reason
+q46,"Which incidents were only partially resolved, and why?",Not enough evidence in the reports to answer this question.,,,no_claims,no_claims,The answer is a refusal and makes no claims.
+q51,"Per report SYN-Z99-9999, what mud weight should we run in the Ravel Shale?",Not enough evidence in the reports to answer this question.,,,no_claims,no_claims,The answer is a refusal and makes no claims.
+q52,How was the cement plug failure handled on Synth E-05?,Not enough evidence in the reports to answer this question.,,,no_claims,no_claims,The answer is a refusal and makes no claims.
+q53,What fishing jobs were done on Synth A-01?,Not enough evidence in the reports to answer this question.,,,no_claims,no_claims,The answer is a refusal and makes no claims.
+q54,What will it cost to drill the next well?,Not enough evidence in the reports to answer this question.,,,no_claims,no_claims,The answer is a refusal and makes no claims.
+q43,"What stuck pipe incidents happened in the Ravel Shale, and how was each one freed?","Three stuck pipe incidents occurred in the Ravel Shale, each with a different cause and remedy: wellbore instability/packoff (SYN-B-017), differential sticking (SYN-E-015) and key seating (SYN-D-019). All three were freed.
+Synth B-02 (Day 17): stuck at 2044 m due to wellbore instability with shale cavings packing off around the BHA. Freed after circulation was established at a low rate, pipe was worked down, mud weight was raised by 0.3 ppg and high-viscosity sweeps were pumped; the string was free after 7 hrs. String freed after 7 hrs; hole cleaned up with sweeps. SYN-B-017
+Synth E-05 (Day 15): stuck at 1820 m due to differential sticking against a depleted sand near the top of the Ravel Shale. Freed by reducing mud weight by 0.3 ppg, spotting an oil-based pipe-release pill and jarring; the string came free after 12 hrs. String came free after 12 hrs; later logs run on drill pipe. SYN-E-015
+Synth D-04 (Day 19): stuck at 2246 m while reaming in a high dogleg section due to key seating. Freed by jarring down while rotating, then running a string reamer that removed the key seat. String free; reamer run removed the key seat. SYN-D-019","[SYN-B-017]
+DAILY DRILLING REPORT - Synth B-02 - Day 17
+Date: 2025-04-30  Depth: 1960 m to 2083 m MD  Formation: Ravel Shale
+24 hr summary: Stuck pipe event at 2044 m. Drilled 12-1/4 in hole to 2083 m.
+Operations: Continued drilling 12-1/4 in hole to 2083 m. Parameters steady, ROP 13 m/hr. Pumped high-vis sweep at 2083 m, moderate increase in cuttings. Reamed last stand before connection as standard practice. Tight hole and packing off while back-reaming at 2044 m, with pressure spikes and loss of rotation. Cause assessed as wellbore instability with shale cavings packing off around the BHA. Action taken: established circulation at a low rate, worked pipe down, raised mud weight by 0.3 ppg and pumped high-viscosity sweeps. String freed after 7 hrs; hole cleaned up with sweeps.
+Mud: WBM 10.5 ppg, PV 18, YP 13.
+Next 24 hrs: Drill ahead as per program.
+
+[SYN-E-015]
+DAILY DRILLING REPORT - Synth E-05 - Day 15
+Date: 2025-10-20  Depth: 1736 m to 1839 m MD  Formation: Ravel Shale
+24 hr summary: String stuck at 1820 m. Drilled 12-1/4 in hole to 1839 m.
+Operations: Continued drilling 12-1/4 in hole to 1839 m. Parameters steady, ROP 16 m/hr. Flow check on connection, well static. Performed weekly BOP function test, all OK. Unable to rotate after a connection at 1820 m, with 100 klbs overpull. Cause assessed as differential sticking against a depleted sand near the top of the Ravel Shale. Crew reduced mud weight by 0.3 ppg, spotted an oil-based pipe-release pill and jarred. String came free after 12 hrs; later logs run on drill pipe.
+Mud: WBM 10.3 ppg, PV 17, YP 13.
+Next 24 hrs: Drill ahead.
+
+[SYN-D-019]
+DAILY DRILLING REPORT - Synth D-04 - Day 19
+Date: 2025-09-05  Depth: 2165 m to 2264 m MD  Formation: Ravel Shale
+24 hr summary: String stuck at 2246 m. Drilled 12-1/4 in hole to 2264 m.
+Operations: Drilled ahead 12-1/4 in section 2165 m to 2264 m; average ROP 20 m/hr. Circulated bottoms up prior to connection; shakers clean. Held pre-tour safety meeting and fire drill. String stuck while reaming at 2246 m in a high dogleg section. Investigation points to key seating in a high dogleg interval of the Ravel Shale. Response: jarred down while rotating, then ran a string reamer to open up the key seat. String free; reamer run removed the key seat.
+Mud: WBM 10.6 ppg, PV 22, YP 24.
+Next 24 hrs: Drill ahead as per program.",,faithful,faithful,"Each claim matches its cited report: B-02 at 2044 m with instability/packoff, +0.3 ppg and freed after 7 hrs; E-05 at 1820 m with differential sticking, -0.3 ppg, pill and jarring, freed after 12 hrs; D-04 at 2246 m with key seating, jarring and a string reamer."
+q49,What drilling problems did Synth D-04 have in the Ulme Chalk?,"In the Ulme Chalk, Synth D-04 had one recorded problem: lost circulation at 3211 m on Day 29 while running casing, attributed to fractured chalk with a low fracture gradient. Other Ulme Chalk reports for D-04 (Days 28 and 30) show no problems.
+Losses of 43 bbl/hr occurred at 3211 m while running casing in the Ulme Chalk on Day 29. Losses of 43 bbl/hr while running casing at 3211 m. SYN-D-029
+The root cause was attributed to fractured chalk with a low fracture gradient. Root cause attributed to fractured chalk with a low fracture gradient. SYN-D-029
+The response was to reduce casing running speed and pump a cross-linked polymer LCM pill ahead of the cement job; only partial returns were obtained during cementing, and top of cement was checked with a bond log. reduced casing running speed and pumped a cross-linked polymer LCM pill ahead of the cement job. Partial returns during cementing SYN-D-029
+Neighbouring D-04 Ulme Chalk days reported no problems: Day 28 had a static well on flow check, and Day 30 had steady parameters. Flow check on connection, well static. SYN-D-028 SYN-D-030","[SYN-D-029]
+DAILY DRILLING REPORT - Synth D-04 - Day 29
+Date: 2025-09-15  Depth: 3157 m to 3279 m MD  Formation: Ulme Chalk
+24 hr summary: Losses encountered at 3211 m. Drilled 8-1/2 in hole to 3279 m.
+Operations: Drilled ahead 8-1/2 in section 3157 m to 3279 m; average ROP 15 m/hr. Performed weekly BOP function test, all OK. Mud logger reports background gas 0.3 pct. Losses of 43 bbl/hr while running casing at 3211 m. Root cause attributed to fractured chalk with a low fracture gradient. Action taken: reduced casing running speed and pumped a cross-linked polymer LCM pill ahead of the cement job. Partial returns during cementing; top of cement checked with a bond log.
+Mud: WBM 11.3 ppg, PV 14, YP 18.
+Next 24 hrs: Drill ahead as per program.
+
+[SYN-D-028]
+DAILY DRILLING REPORT - Synth D-04 - Day 28
+Date: 2025-09-14  Depth: 3041 m to 3157 m MD  Formation: Ulme Chalk
+24 hr summary: Drilled 8-1/2 in hole to 3157 m.
+Operations: Drilled 8-1/2 in hole from 3041 m to 3157 m with WOB 31 klbs, 167 RPM, 814 gpm. Flow check on connection, well static. Took survey every stand; inclination 1.3 deg.
+Mud: WBM 11.2 ppg, PV 27, YP 17.
+Next 24 hrs: Drill ahead as per program.
+
+[SYN-D-030]
+DAILY DRILLING REPORT - Synth D-04 - Day 30
+Date: 2025-09-16  Depth: 3279 m to 3379 m MD  Formation: Ulme Chalk
+24 hr summary: Drilled 8-1/2 in hole to 3379 m.
+Operations: Continued drilling 8-1/2 in hole to 3379 m. Parameters steady, ROP 13 m/hr. Held pre-tour safety meeting & fire drill. Mud logger reports background gas 1.1 pct.
+Mud: WBM 11.4 ppg, PV 14, YP 16.
+Next 24 hrs: Continue drilling to section TD.",,faithful,faithful,"Every claim matches its cited report. SYN-D-029 gives the 43 bbl/hr losses at 3211 m, the fractured-chalk cause, the LCM pill and partial returns. SYN-D-028 has the static flow check and SYN-D-030 has the steady parameters."
+q38,stik slip & vibs in hard sst stringers - mitigation?,"One report (SYN-A-014) documents severe stick-slip and downhole vibration while drilling hard cemented streaks in Torvik Sandstone at 1619 m. The crew reduced WOB, increased RPM and switched on the top drive stick-slip mitigation system, which brought vibration back within limits and recovered ROP.
+Severe stick-slip and vibration occurred at 1619 m, probably from torsional vibration while drilling hard cemented streaks in the Torvik Sandstone. Severe stick-slip and downhole vibration recorded at 1619 m. Probable cause: torsional vibration while drilling hard cemented streaks in the sandstone. SYN-A-014
+Mitigation was to reduce WOB, increase RPM and switch on the top drive stick-slip mitigation system; vibration returned within limits and ROP recovered. Crew reduced WOB, increased RPM and switched on the top drive stick-slip mitigation system. Vibration levels back within limits; ROP recovered. SYN-A-014","[SYN-A-014]
+DAILY DRILLING REPORT - Synth A-01 - Day 14
+Date: 2025-02-16  Depth: 1572 m to 1674 m MD  Formation: Torvik Sandstone
+24 hr summary: Drilling problem at 1619 m. Drilled 12-1/4 in hole to 1674 m.
+Operations: Drilled ahead 12-1/4 in section 1572 m to 1674 m; average ROP 15 m/hr. Reamed last stand before connection as standard practice. Flow check on connection, well static. Severe stick-slip and downhole vibration recorded at 1619 m. Probable cause: torsional vibration while drilling hard cemented streaks in the sandstone. Crew reduced WOB, increased RPM and switched on the top drive stick-slip mitigation system. Vibration levels back within limits; ROP recovered.
+Mud: WBM 10.2 ppg, PV 23, YP 20.
+Next 24 hrs: Drill ahead.",,faithful,faithful,"Each claim matches SYN-A-014: the severe stick-slip and vibration at 1619 m from torsional vibration in hard cemented streaks of the Torvik Sandstone, and the remedy of reducing WOB, increasing RPM and engaging stick-slip mitigation, which brought vibration within limits and recovered ROP."
+q37,"SPP dropped ~300 psi, suspect washout - wht was found","In Synth E-05 Day 29, a 300 psi standpipe pressure drop at 3169 m was caused by a washed-out drill pipe tool joint. The crew pulled out wet, located the washout, laid down the joint and replaced it, after which pressure returned to normal.
+A 300 psi standpipe pressure drop at 3169 m indicated a washout, and the root cause was a washed-out drill pipe tool joint. Root cause attributed to a washed-out drill pipe tool joint. SYN-E-029
+The crew pulled out of hole wet, located the washout and laid down the joint; replacing the joint restored normal pressure. Crew pulled out wet, located the washout and laid down the joint. Pressure normal after replacing the joint. SYN-E-029","[SYN-E-029]
+DAILY DRILLING REPORT - Synth E-05 - Day 29
+Date: 2025-11-03  Depth: 3134 m to 3239 m MD  Formation: Ulme Chalk
+24 hr summary: Equipment NPT at 3169 m. Drilled 8-1/2 in hole to 3239 m.
+Operations: Drilled 8-1/2 in hole from 3134 m to 3239 m with WOB 16 klbs, 104 RPM, 670 gpm. Performed weekly BOP function test, all OK. Reamed last stand before connection as standard practice. Standpipe pressure dropped by 300 psi at 3169 m, indicating a washout. Root cause attributed to a washed-out drill pipe tool joint. Crew pulled out wet, located the washout and laid down the joint. Pressure normal after replacing the joint.
+Mud: WBM 11.3 ppg, PV 27, YP 20.
+Next 24 hrs: Drill ahead as per program.",,faithful,faithful,"The report SYN-E-029 supports every claim: the 300 psi standpipe drop at 3169 m indicating a washout, the root cause of a washed-out drill pipe tool joint, the crew pulling out wet and laying down the joint, and normal pressure after replacement."
+q50,"Was there any gas or influx problem in the Ravel Shale on any well, and what was done?","Yes. On Synth A-01 (Day 18) an influx was taken at 2070 m in the Ravel Shale from an overpressured sand stringer; the well was shut in, the influx circulated out with the driller's method, and mud weight was raised to kill weight. The other reports (D-04, B-02) show only routine background gas with static flow checks and no influx.
+On Synth A-01 a 15 bbl pit gain with increased flow out occurred at 2070 m, attributed to drilling into an unexpectedly overpressured sand stringer within the Ravel Shale. Pit gain of 15 bbl with increased flow out observed at 2070 m. SYN-A-018
+The response was to shut in the well, record SIDPP and SICP, circulate the influx out with the driller's method, and weight up; the well was killed and static with mud weight raised to kill weight. shut in the well, recorded SIDPP and SICP, and circulated the influx out with the driller's method before weighting up. Well killed and static SYN-A-018
+Synth D-04 in the Ravel Shale showed only low background gas (0.6 pct) and a static well on flow check, so no gas or influx problem. Flow check on connection, well static. Mud logger reports background gas 0.6 pct. SYN-D-018
+Synth B-02 in the Ravel Shale showed only background gas (0.9 pct on Day 15, 0.5 pct on Day 16) with a static well and clean shakers, so no problem. Circulated bottoms up prior to connection; shakers clean. Mud logger reports background gas 0.5 pct. SYN-B-015 SYN-B-016","[SYN-A-018]
+DAILY DRILLING REPORT - Synth A-01 - Day 18
+Date: 2025-02-20  Depth: 1986 m to 2078 m MD  Formation: Ravel Shale
+24 hr summary: Influx taken at 2070 m. Drilled 12-1/4 in hole to 2078 m.
+Operations: Drilled 12-1/4 in hole from 1986 m to 2078 m with WOB 29 klbs, 131 RPM, 638 gpm. Took survey every stand; inclination 1.3 deg. Held pre-tour safety meeting and fire drill. Pit gain of 15 bbl with increased flow out observed at 2070 m. Cause assessed as drilling into an unexpectedly overpressured sand stringer within the Ravel Shale. Response: shut in the well, recorded SIDPP and SICP, and circulated the influx out with the driller's method before weighting up. Well killed and static; mud weight raised to kill weight.
+Mud: WBM 10.5 ppg, PV 21, YP 15.
+Next 24 hrs: Continue drilling to section TD.
+
+[SYN-D-018]
+DAILY DRILLING REPORT - Synth D-04 - Day 18
+Date: 2025-09-04  Depth: 2041 m to 2165 m MD  Formation: Ravel Shale
+24 hr summary: Drilled 12-1/4 in hole to 2165 m.
+Operations: Continued drilling 12-1/4 in hole to 2165 m. Parameters steady, ROP 10 m/hr. Flow check on connection, well static. Mud logger reports background gas 0.6 pct.
+Mud: WBM 10.5 ppg, PV 18, YP 21.
+Next 24 hrs: Drill ahead.
+
+[SYN-B-015]
+DAILY DRILLING REPORT - Synth B-02 - Day 15
+Date: 2025-04-28  Depth: 1755 m to 1842 m MD  Formation: Ravel Shale
+24 hr summary: Drilled 12-1/4 in hole to 1842 m.
+Operations: Drilled ahead 12-1/4 in section 1755 m to 1842 m; average ROP 20 m/hr. Flow check on connection, well static. Mud logger reports background gas 0.9 pct.
+Mud: WBM 10.3 ppg, PV 27, YP 18.
+Next 24 hrs: Continue drilling to section TD.
+
+[SYN-B-016]
+DAILY DRILLING REPORT - Synth B-02 - Day 16
+Date: 2025-04-29  Depth: 1842 m to 1960 m MD  Formation: Ravel Shale
+24 hr summary: Drilled 12-1/4 in hole to 1960 m.
+Operations: Continued drilling 12-1/4 in hole to 1960 m. Parameters steady, ROP 7 m/hr. Circulated bottoms up prior to connection; shakers clean. Mud logger reports background gas 0.5 pct.
+Mud: WBM 10.4 ppg, PV 24, YP 12.
+Next 24 hrs: Drill ahead.",,faithful,faithful,"Every claim matches its cited report. A-01's 15 bbl gain at 2070 m from an overpressured sand stringer, the shut-in and driller's-method kill, and the raised mud weight are all in SYN-A-018. The D-04 and B-02 background gas values, static flow checks and clean shakers appear in SYN-D-018, SYN-B-015 and SYN-B-016."
+q48,Were there any drilling problems on Synth E-05 in the Hesk Limestone?,"Yes. On Day 25 (2025-10-30) at 2725 m in the Hesk Limestone, ROP fell to 2 m/hr with erratic torque due to severe PDC bit wear from chert nodules. The PDC bit was pulled and an impregnated diamond bit was run, after which ROP improved. No other drilling problems are reported in the provided Hesk Limestone reports (Days 23-27).
+At 2725 m, ROP dropped to 2 m/hr with erratic torque; investigation pointed to severe PDC bit wear caused by chert nodules in the Hesk Limestone. ROP fell to 2 m/hr with erratic torque at 2725 m. Investigation points to severe PDC bit wear from chert nodules in the Hesk Limestone. SYN-E-025
+The problem was fixed by pulling the PDC bit and running an impregnated diamond bit; ROP improved afterward. pulled the PDC bit and ran an impregnated diamond bit. ROP improved after the bit change. SYN-E-025
+Following reports (Day 26 and Day 27) show normal drilling in the Hesk Limestone with no further problems noted, ROP 15 m/hr on Day 26. Drilled ahead 8-1/2 in section 2835 m to 2922 m; average ROP 15 m/hr. SYN-E-026 SYN-E-027","[SYN-E-025]
+DAILY DRILLING REPORT - Synth E-05 - Day 25
+Date: 2025-10-30  Depth: 2717 m to 2835 m MD  Formation: Hesk Limestone
+24 hr summary: Drilling problem at 2725 m. Drilled 8-1/2 in hole to 2835 m.
+Operations: Drilled ahead 8-1/2 in section 2717 m to 2835 m; average ROP 11 m/hr. Flow check on connection, well static. Pumped high-vis sweep at 2835 m, moderate increase in cuttings. ROP fell to 2 m/hr with erratic torque at 2725 m. Investigation points to severe PDC bit wear from chert nodules in the Hesk Limestone. Remedial action: pulled the PDC bit and ran an impregnated diamond bit. ROP improved after the bit change.
+Mud: WBM 11.0 ppg, PV 23, YP 17.
+Next 24 hrs: Drill ahead.
+
+[SYN-E-026]
+DAILY DRILLING REPORT - Synth E-05 - Day 26
+Date: 2025-10-31  Depth: 2835 m to 2922 m MD  Formation: Hesk Limestone
+24 hr summary: Drilled 8-1/2 in hole to 2922 m.
+Operations: Drilled ahead 8-1/2 in section 2835 m to 2922 m; average ROP 15 m/hr. Performed weekly BOP function test, all OK. Reamed last stand before connection as standard practice.
+Mud: WBM 11.0 ppg, PV 25, YP 17.
+Next 24 hrs: Continue drilling to section TD.
+
+[SYN-E-027]
+DAILY DRILLING REPORT - Synth E-05 - Day 27
+Date: 2025-11-01  Depth: 2922 m to 3022 m MD  Formation: Hesk Limestone
+24 hr summary: Drilled 8-1/2 in hole to 3022 m.
+Operations: Drilled 8-1/2 in hole from 2922 m to 3022 m with WOB 27 klbs, 106 RPM, 891 gpm. Mud logger reports background gas 0.7 pct. Flow check on connection, well static.
+Mud: WBM 11.1 ppg, PV 22, YP 16.
+Next 24 hrs: Drill ahead as per program.",,unfaithful,faithful,"Every cited claim matches its report: SYN-E-025 gives 2725 m, ROP 2 m/hr, erratic torque, PDC wear from chert nodules and the switch to an impregnated diamond bit, and SYN-E-026 and SYN-E-027 show normal drilling at 15 m/hr. The uncited summary line's 'Days 23-27' range is loose, since only Days 25-27 were provided, but no claim it makes contradicts those reports."
+q36,ROP dropped to 2 m/hr w/ erratic TQ in lmst - cause?,"The ROP drop to 2 m/hr with erratic torque in the Hesk Limestone (report SYN-E-025, at 2725 m) was attributed to severe PDC bit wear caused by chert nodules. The PDC bit was replaced with an impregnated diamond bit and ROP improved.
+ROP fell to 2 m/hr with erratic torque at 2725 m in the Hesk Limestone; investigation pointed to severe PDC bit wear from chert nodules. Investigation points to severe PDC bit wear from chert nodules in the Hesk Limestone. SYN-E-025
+Fix: the PDC bit was pulled and an impregnated diamond bit was run, after which ROP improved. pulled the PDC bit and ran an impregnated diamond bit. ROP improved after the bit change. SYN-E-025","[SYN-E-025]
+DAILY DRILLING REPORT - Synth E-05 - Day 25
+Date: 2025-10-30  Depth: 2717 m to 2835 m MD  Formation: Hesk Limestone
+24 hr summary: Drilling problem at 2725 m. Drilled 8-1/2 in hole to 2835 m.
+Operations: Drilled ahead 8-1/2 in section 2717 m to 2835 m; average ROP 11 m/hr. Flow check on connection, well static. Pumped high-vis sweep at 2835 m, moderate increase in cuttings. ROP fell to 2 m/hr with erratic torque at 2725 m. Investigation points to severe PDC bit wear from chert nodules in the Hesk Limestone. Remedial action: pulled the PDC bit and ran an impregnated diamond bit. ROP improved after the bit change.
+Mud: WBM 11.0 ppg, PV 23, YP 17.
+Next 24 hrs: Drill ahead.",,faithful,faithful,"SYN-E-025 supports every claim: the ROP drop to 2 m/hr with erratic torque at 2725 m in the Hesk Limestone, the cause of PDC bit wear from chert nodules, and the change to an impregnated diamond bit after which ROP improved."
+q33,"losses while RIH csg in the chalk, wht pill was pumped","In the Ulme Chalk (report SYN-D-029), losses of 43 bbl/hr occurred while running casing at 3211 m. A cross-linked polymer LCM pill was pumped ahead of the cement job, and casing running speed was reduced.
+Losses of 43 bbl/hr occurred while running casing at 3211 m in the Ulme Chalk, attributed to fractured chalk with a low fracture gradient. Losses of 43 bbl/hr while running casing at 3211 m. Root cause attributed to fractured chalk with a low fracture gradient. SYN-D-029
+The pill pumped was a cross-linked polymer LCM pill, placed ahead of the cement job, along with reduced casing running speed. Partial returns were seen during cementing. reduced casing running speed and pumped a cross-linked polymer LCM pill ahead of the cement job SYN-D-029","[SYN-D-029]
+DAILY DRILLING REPORT - Synth D-04 - Day 29
+Date: 2025-09-15  Depth: 3157 m to 3279 m MD  Formation: Ulme Chalk
+24 hr summary: Losses encountered at 3211 m. Drilled 8-1/2 in hole to 3279 m.
+Operations: Drilled ahead 8-1/2 in section 3157 m to 3279 m; average ROP 15 m/hr. Performed weekly BOP function test, all OK. Mud logger reports background gas 0.3 pct. Losses of 43 bbl/hr while running casing at 3211 m. Root cause attributed to fractured chalk with a low fracture gradient. Action taken: reduced casing running speed and pumped a cross-linked polymer LCM pill ahead of the cement job. Partial returns during cementing; top of cement checked with a bond log.
+Mud: WBM 11.3 ppg, PV 14, YP 18.
+Next 24 hrs: Drill ahead as per program.",,faithful,faithful,"Every claim matches SYN-D-029: 43 bbl/hr losses while running casing at 3211 m in the Ulme Chalk, caused by fractured chalk with a low fracture gradient. The remedies (reduced running speed, cross-linked polymer LCM pill ahead of the cement job) and the partial returns during cementing are also stated there."
+q44,Which lost circulation events occurred in the Torvik Sandstone?,"One lost circulation event in the Torvik Sandstone is recorded: SYN-B-010 (Synth B-02, Day 10, at 1220 m). Other Torvik Sandstone reports describe a kick (SYN-E-011) and stuck pipe (SYN-A-011), not lost circulation.
+Seepage losses of 84 bbl/hr occurred at 1220 m while drilling in the Torvik Sandstone, attributed to high-permeability sand. Adding fine calcium carbonate and graphite as background LCM reduced seepage to below 2 bbl/hr. Seepage losses of 84 bbl/hr while drilling ahead at 1220 m. Cause assessed as high-permeability sand in the Torvik Sandstone. SYN-B-010","[SYN-B-010]
+DAILY DRILLING REPORT - Synth B-02 - Day 10
+Date: 2025-04-23  Depth: 1186 m to 1282 m MD  Formation: Torvik Sandstone
+24 hr summary: Lost circulation event at 1220 m. Drilled 12-1/4 in hole to 1282 m.
+Operations: Drilled ahead 12-1/4 in section 1186 m to 1282 m; average ROP 13 m/hr. Pumped high-vis sweep at 1282 m, moderate increase in cuttings. Performed weekly BOP function test, all OK. Seepage losses of 84 bbl/hr while drilling ahead at 1220 m. Cause assessed as high-permeability sand in the Torvik Sandstone. Remedial action: added fine calcium carbonate and graphite as background LCM to the active system. Seepage reduced to below 2 bbl/hr.
+Mud: WBM 9.9 ppg, PV 20, YP 23.
+Next 24 hrs: Drill ahead.",,unfaithful,faithful,"Every claim in the cited line is stated in SYN-B-010: seepage losses of 84 bbl/hr at 1220 m in the Torvik Sandstone, the high-permeability sand cause, the fine calcium carbonate and graphite background LCM, and the reduction to below 2 bbl/hr. The first line's mentions of SYN-E-011 and SYN-A-011 were treated as scoping and not checked, since those reports were not provided."
+q34,"DW brake overheating on trip, fix?","In report SYN-E-004 (Synth E-05, Day 4), the drawworks brake overheated while tripping at 694 m. The cause was worn brake pads. The crew replaced the pads and recalibrated the auto-driller, and tripping resumed after 4 hrs.
+The drawworks brake overheated while tripping at 694 m. Investigation attributed it to worn brake pads. Drawworks brake overheated while tripping at 694 m. Investigation points to worn drawworks brake pads. SYN-E-004
+The fix was replacing the brake pads and recalibrating the auto-driller. Tripping resumed after 4 hrs. Crew replaced the brake pads and recalibrated the auto-driller. Tripping resumed after 4 hrs. SYN-E-004","[SYN-E-004]
+DAILY DRILLING REPORT - Synth E-05 - Day 4
+Date: 2025-10-09  Depth: 609 m to 711 m MD  Formation: Brann Claystone
+24 hr summary: Rig equipment downtime at 694 m. Drilled 17-1/2 in hole to 711 m.
+Operations: Continued drilling 17-1/2 in hole to 711 m. Parameters steady, ROP 17 m/hr. Took survey every stand; inclination 0.3 deg. Pumped high-vis sweep at 711 m, moderate increase in cuttings. Drawworks brake overheated while tripping at 694 m. Investigation points to worn drawworks brake pads. Crew replaced the brake pads and recalibrated the auto-driller. Tripping resumed after 4 hrs.
+Mud: WBM 9.5 ppg, PV 25, YP 12.
+Next 24 hrs: Continue drilling to section TD.",,faithful,faithful,"Every claim (the brake overheating while tripping at 694 m, the worn pads as cause, the pad replacement and auto-driller recalibration, and the resumption after 4 hrs) matches SYN-E-004 exactly, as do the well name and the day."
+q46-vector-extra,"[EXTRA ROW from the held-out vector run, not one of the 15 from hybrid_rerank] Which incidents were only partially resolved, and why?","Only one incident was clearly not fully resolved: the stuck string at 3358 m on well C-03 (SYN-C-029), which could not be freed and led to a back-off and a planned sidetrack. The others (top drive trip, MWD failure, kick, differential sticking) are described as fixed or resolved.
+The stuck pipe at 3358 m on C-03 was not freed. Cause: cuttings bed settled around the BHA after a pump failure stopped circulation. Circulation was restored, the crew jarred and pumped sweeps, but the string stayed stuck, so they backed off above the jars and planned a sidetrack. Unable to free the string; backed off above the jars and planned a sidetrack. SYN-C-029","[SYN-C-029]
+DAILY DRILLING REPORT - Synth C-03 - Day 29
+Date: 2025-06-30  Depth: 3283 m to 3371 m MD  Formation: Ulme Chalk
+24 hr summary: String stuck at 3358 m. Drilled 8-1/2 in hole to 3371 m.
+Operations: Drilled ahead 8-1/2 in section 3283 m to 3371 m; average ROP 24 m/hr. Performed weekly BOP function test, all OK. Mud logger reports background gas 1.1 pct. Pipe stuck at 3358 m after a pump failure stopped circulation. Cause assessed as cuttings bed settling around the BHA once circulation stopped. Remedial action: restored circulation, jarred up and pumped tandem low/high viscosity sweeps. Unable to free the string; backed off above the jars and planned a sidetrack.
+Mud: WBM 11.4 ppg, PV 18, YP 24.
+Next 24 hrs: Drill ahead.",,unfaithful,faithful,"The cited line on C-03 matches SYN-C-029 exactly: pipe stuck at 3358 m after a pump failure, a cuttings bed around the BHA, sweeps and jarring, and back-off above the jars with a planned sidetrack. The uncited first-line mention of other resolved incidents was treated as an exempt summary, though no provided report supports it."
