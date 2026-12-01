@@ -53,6 +53,15 @@ def incident_sentences(text: str) -> dict[str, str]:
     return {"event": s[-4], "cause": s[-3], "action": s[-2], "outcome": s[-1]}
 
 
+def cause_lead(cause_sentence: str) -> str:
+    """How the answer introduces the cause: it keeps the report's own hedge, never a flat 'cause:'."""
+    if cause_sentence.startswith("Probable cause:"):
+        return "probable cause: "
+    if cause_sentence.startswith("Investigation points to"):
+        return "investigation points to "
+    return "cause: "
+
+
 def mud_line(text: str) -> str:
     return next(line for line in text.split("\n") if line.startswith("Mud:"))
 
@@ -87,7 +96,8 @@ def build_case(inc: dict, report: dict, fault: str | None, ctrl: str | None,
         remedy_rid = wrong["report_id"]
 
     findings = [
-        {"statement": f"{LABEL[inc['type']]} occurred at {fmt_m(depth)} m; cause: {inc['cause']}.",
+        {"statement": f"{LABEL[inc['type']]} occurred at {fmt_m(depth)} m; "
+                      f"{cause_lead(sent['cause'])}{inc['cause']}.",
          "quote": sent["event"], "report_ids": [rid]},
         {"statement": f"The crew {remedy}.", "quote": sent["outcome"], "report_ids": [remedy_rid]},
     ]

@@ -97,3 +97,19 @@ def test_summary_faults_live_in_the_opening_line_only():
         else:
             assert p is None and opening.count("SYN-") in (0, 1)
             assert "SYN-" not in opening or c["report_id"] in opening
+
+
+def test_cause_keeps_the_hedge_the_report_uses():
+    seen = set()
+    for c in ALL:
+        cause_sentence = next(s for s in REPORTS[c["report_id"]].split(chr(10)) if s.startswith("Operations:"))
+        stmt = c["findings"][0]["statement"]
+        if "Probable cause:" in cause_sentence:
+            assert "probable cause: " in stmt
+            seen.add("probable")
+        elif "Investigation points to" in cause_sentence:
+            assert "investigation points to " in stmt
+            seen.add("points")
+        else:
+            assert "; cause: " in stmt
+    assert seen == {"probable", "points"}

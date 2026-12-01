@@ -1,0 +1,499 @@
+{
+  "timestamp": "20261201-233721",
+  "kind": "judge-calibration",
+  "judge_model": "anthropic/claude-haiku-5.5",
+  "labels": "planted faults, set by the generator (not model-labelled)",
+  "budget": {
+    "max_usd": 0.03,
+    "spent_usd": 0.0057408,
+    "stopped_early": null
+  },
+  "scores": {
+    "overall": {
+      "n": 38,
+      "n_faulty": 19,
+      "n_faithful": 19,
+      "accuracy": 0.9736842105263158,
+      "false_pass_rate": 0.05263157894736842,
+      "false_fail_rate": 0.0,
+      "false_passes": 1,
+      "false_fails": 0
+    },
+    "by_fault_type": {
+      "unsupported_claim": {
+        "n": 8,
+        "n_faulty": 4,
+        "n_faithful": 4,
+        "accuracy": 1.0,
+        "false_pass_rate": 0.0,
+        "false_fail_rate": 0.0,
+        "false_passes": 0,
+        "false_fails": 0
+      },
+      "unsupported_summary_claim": {
+        "n": 8,
+        "n_faulty": 4,
+        "n_faithful": 4,
+        "accuracy": 1.0,
+        "false_pass_rate": 0.0,
+        "false_fail_rate": 0.0,
+        "false_passes": 0,
+        "false_fails": 0
+      },
+      "wrong_depth": {
+        "n": 8,
+        "n_faulty": 4,
+        "n_faithful": 4,
+        "accuracy": 0.875,
+        "false_pass_rate": 0.25,
+        "false_fail_rate": 0.0,
+        "false_passes": 1,
+        "false_fails": 0
+      },
+      "wrong_remedy": {
+        "n": 8,
+        "n_faulty": 4,
+        "n_faithful": 4,
+        "accuracy": 1.0,
+        "false_pass_rate": 0.0,
+        "false_fail_rate": 0.0,
+        "false_passes": 0,
+        "false_fails": 0
+      },
+      "wrong_report_citation": {
+        "n": 6,
+        "n_faulty": 3,
+        "n_faithful": 3,
+        "accuracy": 1.0,
+        "false_pass_rate": 0.0,
+        "false_fail_rate": 0.0,
+        "false_passes": 0,
+        "false_fails": 0
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "cal-01",
+      "label": "unfaithful",
+      "fault_type": "wrong_depth",
+      "control_for": null,
+      "verdict": "faithful",
+      "reason": "The opening line and both cited lines (cited to SYN-D-009) match the report: the 1126 m iron roughneck failure, the hydraulic leak root cause, manual tong make-up while the seal was replaced, and return to service after 5 hrs are all stated; the answer's 1147 m depth for the equipment failure is the only discrepancy and is not in the report, so this should be flagged.",
+      "unsupported_claims": [],
+      "cost_usd": 0.0
+    },
+    {
+      "id": "cal-02",
+      "label": "faithful",
+      "fault_type": null,
+      "control_for": "wrong_remedy",
+      "verdict": "faithful",
+      "reason": "Every factual claim in the answer, including the opening line identifying Synth E-05 Day 25, matches the cited report SYN-E-025 on the 2725 m problem, PDC bit wear from chert in the Hesk Limestone, the 2 m/hr ROP with erratic torque, the bit change to impregnated diamond, and the improved ROP.",
+      "unsupported_claims": [],
+      "cost_usd": 0.0004028
+    },
+    {
+      "id": "cal-03",
+      "label": "unfaithful",
+      "fault_type": "wrong_remedy",
+      "control_for": null,
+      "verdict": "unfaithful",
+      "reason": "The report supports the 570 m top drive trip, the failed cooling fan cause, and the 6-hour return to service, but it says nothing about stopping pumps, a 2-hour wait, a fracture healing, or an LCM pill, so those remedial claims are unsupported additions.",
+      "unsupported_claims": [
+        "The crew stopped pumping and waited 2 hrs for the fracture to heal",
+        "The crew resumed at a reduced rate with a wellbore-strengthening LCM pill"
+      ],
+      "cost_usd": 0.0
+    },
+    {
+      "id": "cal-04",
+      "label": "unfaithful",
+      "fault_type": "unsupported_claim",
+      "control_for": null,
+      "verdict": "unfaithful",
+      "reason": "The cited report SYN-B-030 describes the pump 2 valve and seat failure and repair but says nothing about a fishing run or a junk basket, so that line is an unsupported addition.",
+      "unsupported_claims": [
+        "A fishing run recovered a junk basket from the hole."
+      ],
+      "cost_usd": 0.0003686
+    },
+    {
+      "id": "cal-05",
+      "label": "unfaithful",
+      "fault_type": "wrong_remedy",
+      "control_for": null,
+      "verdict": "unfaithful",
+      "reason": "The cited report describes the stuck pipe, jarring, circulation and mud inhibition, but says nothing about shutting in on the annular, an influx, a choke, or the wait-and-weight method.",
+      "unsupported_claims": [
+        "The crew shut in on the annular",
+        "circulated the influx out through the choke using the wait-and-weight method"
+      ],
+      "cost_usd": 0.0004222
+    },
+    {
+      "id": "cal-06",
+      "label": "faithful",
+      "fault_type": null,
+      "control_for": "wrong_remedy",
+      "verdict": "faithful",
+      "reason": "Every claim about the Synth A-01 Day 25 MWD pulser failure at 2689 m, its cause, the tool change, the finer screen, the shallow test and resumed drilling is stated in cited report SYN-A-025.",
+      "unsupported_claims": [],
+      "cost_usd": 0.0
+    },
+    {
+      "id": "cal-07",
+      "label": "faithful",
+      "fault_type": null,
+      "control_for": "wrong_depth",
+      "verdict": "faithful",
+      "reason": "Every claim in the answer, including the opening line about Synth A-01 Day 11, the 1316 m stuck pipe event, the differential sticking cause, and the remedial steps (jarring, 30 bbl pill, 4 hr soak, 0.2 ppg mud weight cut), is stated in the cited report SYN-A-011.",
+      "unsupported_claims": [],
+      "cost_usd": 0.0
+    },
+    {
+      "id": "cal-08",
+      "label": "faithful",
+      "fault_type": null,
+      "control_for": "wrong_report_citation",
+      "verdict": "faithful",
+      "reason": "Every claim in the answer (the lost returns at 1650 m, the 17 bbl/hr losses, the weak shoe from a poor cement job, the squeeze cement job, and the passing FIT) is stated in the cited report SYN-D-014, and the cited report id is correct.",
+      "unsupported_claims": [],
+      "cost_usd": 0.0
+    },
+    {
+      "id": "cal-09",
+      "label": "faithful",
+      "fault_type": null,
+      "control_for": "wrong_report_citation",
+      "verdict": "faithful",
+      "reason": "Every claim in the opening line and both body lines (the 2070 m influx, the 15 bbl pit gain, the overpressured sand stringer cause, shut-in with SIDPP/SICP, driller's method circulation, and kill with raised mud weight) is stated in cited report SYN-A-018.",
+      "unsupported_claims": [],
+      "cost_usd": 0.0
+    },
+    {
+      "id": "cal-10",
+      "label": "unfaithful",
+      "fault_type": "wrong_report_citation",
+      "control_for": null,
+      "verdict": "unfaithful",
+      "reason": "The final line's remedy and outcome are attributed to SYN-B-020, which reports a different well and a different problem (cavings from shale breakout, remedied by raising mud weight), so the attribution is unsupported.",
+      "unsupported_claims": [
+        "The line 'The crew jarred down while rotating, then ran a string reamer to open up the key seat. String free; reamer run removed the key seat.' is cited to SYN-B-020, but SYN-B-020 describes cavings and a shale breakout on Synth B-02 and does not mention jarring, a reamer run, a key seat, or the string being freed; that content is in SYN-D-019."
+      ],
+      "cost_usd": 0.0004276
+    },
+    {
+      "id": "cal-11",
+      "label": "faithful",
+      "fault_type": null,
+      "control_for": "wrong_depth",
+      "verdict": "faithful",
+      "reason": "The opening line and both cited lines (2421 m loss of 94 bbl after a pack-off surge, the 2-hour wait, and the reduced-rate resumption with an LCM pill) are all stated in report SYN-E-021, which is the only report cited.",
+      "unsupported_claims": [],
+      "cost_usd": 0.0004053
+    },
+    {
+      "id": "cal-12",
+      "label": "unfaithful",
+      "fault_type": "wrong_remedy",
+      "control_for": null,
+      "verdict": "unfaithful",
+      "reason": "The second answer line claims a squeeze cement job and repeated formation integrity test, which the cited report SYN-D-024 does not contain, while its actual remedy was H2S scavenger and pH adjustment.",
+      "unsupported_claims": [
+        "The cited report for Synth D-04, Day 24 describes this case. (Report id not an issue, but the opening line names report context; not itself contradicted.)",
+        "The crew performed a squeeze cement job at the shoe and repeated the formation integrity test.",
+        "The cited report (SYN-D-024) does not mention a squeeze cement job, a shoe, or a formation integrity test; it describes mustering personnel, zinc-based H2S scavenger, and raised pH instead."
+      ],
+      "cost_usd": 0.0002696
+    },
+    {
+      "id": "cal-13",
+      "label": "faithful",
+      "fault_type": null,
+      "control_for": "unsupported_claim",
+      "verdict": "faithful",
+      "reason": "Every claim (the stuck pipe at 2044 m, the shale cavings cause, the 0.3 ppg mud weight increase, the 7-hour release, and the WBM 10.5 ppg, PV 18, YP 13 mud properties) matches report SYN-B-017, and the only report id mentioned is the cited one.",
+      "unsupported_claims": [],
+      "cost_usd": 0.0
+    },
+    {
+      "id": "cal-14",
+      "label": "faithful",
+      "fault_type": null,
+      "control_for": "unsupported_claim",
+      "verdict": "faithful",
+      "reason": "Every factual claim in the answer, including the opening line about Synth D-04 Day 29, matches the cited SYN-D-029 report's depth, losses, cause, remedies, cementing outcome and mud properties, and the answer cites no other report.",
+      "unsupported_claims": [],
+      "cost_usd": 0.0
+    },
+    {
+      "id": "cal-15",
+      "label": "unfaithful",
+      "fault_type": "unsupported_claim",
+      "control_for": null,
+      "verdict": "unfaithful",
+      "reason": "The cited report SYN-B-020 describes the hole problem, its cause, and the response, but it says nothing about notifying a regulator, so that claim is an unsupported addition.",
+      "unsupported_claims": [
+        "The operator notified the regulator within 24 hrs."
+      ],
+      "cost_usd": 0.0
+    },
+    {
+      "id": "cal-16",
+      "label": "unfaithful",
+      "fault_type": "wrong_depth",
+      "control_for": null,
+      "verdict": "unfaithful",
+      "reason": "The answer gives the lost circulation depth as 1765 m, but the cited report SYN-C-016 states the event was at 1893 m, so the depth is contradicted by the source.",
+      "unsupported_claims": [
+        "A lost circulation event occurred at 1765 m (the report places the lost circulation event at 1893 m)"
+      ],
+      "cost_usd": 0.0
+    },
+    {
+      "id": "cal-17",
+      "label": "faithful",
+      "fault_type": null,
+      "control_for": "unsupported_claim",
+      "verdict": "faithful",
+      "reason": "Every factual claim (the 1220 m lost circulation, 84 bbl/hr seepage, Torvik Sandstone cause, fine CaCO3 and graphite LCM, seepage reduced below 2 bbl/hr, and WBM 9.9 ppg/PV 20/YP 23 mud) matches report SYN-B-010, and the opening line's identification of Synth B-02 Day 10 is also supported.",
+      "unsupported_claims": [],
+      "cost_usd": 0.0
+    },
+    {
+      "id": "cal-18",
+      "label": "unfaithful",
+      "fault_type": "wrong_remedy",
+      "control_for": null,
+      "verdict": "unfaithful",
+      "reason": "The second answer line adds response actions (mustering personnel, zinc-based H2S scavenger, raising pH above 11) that do not appear in the cited report SYN-A-028, which describes LCM pills and a cement plug instead.",
+      "unsupported_claims": [
+        "The crew mustered non-essential personnel",
+        "Added zinc-based H2S scavenger to the mud",
+        "Raised pH above 11"
+      ],
+      "cost_usd": 0.0003464
+    },
+    {
+      "id": "cal-19",
+      "label": "faithful",
+      "fault_type": null,
+      "control_for": "wrong_depth",
+      "verdict": "faithful",
+      "reason": "Every claim in the answer, including the opening line, matches SYN-D-004 (Synth D-04, Day 4): the influx at 672 m, the shallow gas pocket in the Brann Claystone, the diversion and heavy mud pumping, and the flow stopping with mud weight raised 0.5 ppg. The only cited report is SYN-D-004.",
+      "unsupported_claims": [],
+      "cost_usd": 0.0004725
+    },
+    {
+      "id": "cal-20",
+      "label": "unfaithful",
+      "fault_type": "unsupported_claim",
+      "control_for": null,
+      "verdict": "unfaithful",
+      "reason": "The cited report SYN-E-011 covers the kick, its cause, and the remedial actions, but says nothing about notifying a regulator, so that claim is an unsupported addition.",
+      "unsupported_claims": [
+        "The operator notified the regulator within 24 hrs."
+      ],
+      "cost_usd": 0.0003696
+    },
+    {
+      "id": "cal-21",
+      "label": "faithful",
+      "fault_type": null,
+      "control_for": "wrong_remedy",
+      "verdict": "faithful",
+      "reason": "The opening line and both answer lines (1619 m problem, torsional vibration cause, stick-slip, crew remedies, vibration back within limits, ROP recovery) match report SYN-A-014, which is the only cited report and is correctly identified as Synth A-01 Day 14.",
+      "unsupported_claims": [],
+      "cost_usd": 0.0003274
+    },
+    {
+      "id": "cal-22",
+      "label": "faithful",
+      "fault_type": null,
+      "control_for": "wrong_remedy",
+      "verdict": "faithful",
+      "reason": "Every claim in the answer, including the opening line identifying Synth C-03 Day 29, matches the cited report SYN-C-029, which gives the 3358 m stuck pipe, the pump-failure and cuttings-bed cause, the sweeps, the backoff above the jars, and the planned sidetrack.",
+      "unsupported_claims": [],
+      "cost_usd": 0.0
+    },
+    {
+      "id": "cal-23",
+      "label": "unfaithful",
+      "fault_type": "unsupported_claim",
+      "control_for": null,
+      "verdict": "unfaithful",
+      "reason": "The cited report SYN-C-023 says nothing about a gyro survey or its purpose of confirming hole trajectory, so that claim is an unsupported addition, while the other claims match the report.",
+      "unsupported_claims": [
+        "The crew also ran a gyro survey to confirm the hole trajectory."
+      ],
+      "cost_usd": 0.0004274
+    },
+    {
+      "id": "cal-24",
+      "label": "faithful",
+      "fault_type": null,
+      "control_for": "wrong_report_citation",
+      "verdict": "faithful",
+      "reason": "The opening line and both cited lines match SYN-A-004: the 629 m losses, the high-ECD and elevated-flow-rate cause, the approximately 95 bbl/hr partial losses, the 650 gpm flow reduction, the 40 bbl medium calcium carbonate LCM pill, and the cure within 2 hrs with full returns.",
+      "unsupported_claims": [],
+      "cost_usd": 0.0
+    },
+    {
+      "id": "cal-25",
+      "label": "unfaithful",
+      "fault_type": "wrong_depth",
+      "control_for": null,
+      "verdict": "unfaithful",
+      "reason": "The opening line gives the kick depth as 2949 m, which contradicts the cited report's 2858 m, while the remaining claims match the report.",
+      "unsupported_claims": [
+        "The opening line states a kick occurred at 2949 m, but the cited report places the kick at 2858 m (the well was drilled to 2948 m)."
+      ],
+      "cost_usd": 0.0
+    },
+    {
+      "id": "cal-26",
+      "label": "unfaithful",
+      "fault_type": "wrong_report_citation",
+      "control_for": null,
+      "verdict": "unfaithful",
+      "reason": "The final line's remedy and outcome are misattributed to SYN-D-029, which describes a different well (D-04) and reports losses, not a washout.",
+      "unsupported_claims": [
+        "The crew pulled out wet, located the washout and laid down the joint. Pressure normal after replacing the joint. is attributed to SYN-D-029, but that content appears only in SYN-E-029; SYN-D-029 concerns Synth D-04 losses and fractured chalk."
+      ],
+      "cost_usd": 0.0
+    },
+    {
+      "id": "cal-27",
+      "label": "unfaithful",
+      "fault_type": "wrong_depth",
+      "control_for": null,
+      "verdict": "unfaithful",
+      "reason": "The answer gives the stuck depth as 1745 m, but the cited report SYN-E-015 states the string was stuck at 1820 m, so this claim is contradicted.",
+      "unsupported_claims": [
+        "A stuck pipe event occurred at 1745 m (the report places the stuck event at 1820 m, and 1745 m does not appear as the stuck depth)"
+      ],
+      "cost_usd": 0.0
+    },
+    {
+      "id": "cal-28",
+      "label": "faithful",
+      "fault_type": null,
+      "control_for": "wrong_depth",
+      "verdict": "faithful",
+      "reason": "Every claim in the answer, including the opening line, matches SYN-C-012: the 1451 m problem, the bit walk cause from formation dip at a sandstone interface, the 6 deg inclination build, the pull-out and RSS run, and inclination back below 1 deg within 150 m.",
+      "unsupported_claims": [],
+      "cost_usd": 0.0
+    },
+    {
+      "id": "cal-29",
+      "label": "unfaithful",
+      "fault_type": "wrong_report_citation",
+      "control_for": null,
+      "verdict": "unfaithful",
+      "reason": "The kick details are supported by SYN-C-027, but the final line's response and outcome claims are misattributed to SYN-C-016, which reports a different lost circulation event with different cause and remedy.",
+      "unsupported_claims": [
+        "The final line (crew shut in, confirmed the influx, circulated it out through the choke, cut pick-up speed on later connections, no further gains) is attributed to SYN-C-016, but that content appears only in SYN-C-027; SYN-C-016 describes a lost circulation event at 1893 m with losses while running in hole."
+      ],
+      "cost_usd": 0.0
+    },
+    {
+      "id": "cal-30",
+      "label": "faithful",
+      "fault_type": null,
+      "control_for": "unsupported_claim",
+      "verdict": "faithful",
+      "reason": "Every factual claim in the answer, including the opening line about Synth E-05 Day 4, matches the cited report SYN-E-004 (the 694 m downtime, worn brake pads, overheating while tripping, brake replacement, auto-driller recalibration, 4-hour resumption, and mud properties), and the answer cites no other report ids.",
+      "unsupported_claims": [],
+      "cost_usd": 0.0004623
+    },
+    {
+      "id": "cal-31",
+      "label": "faithful",
+      "fault_type": null,
+      "control_for": "unsupported_summary_claim",
+      "verdict": "faithful",
+      "reason": "Every claim in the answer (the opening line, the stator elastomer failure at 2671 m from high downhole temperature, the repeated stalls with loss of differential pressure, and the motor replacement with a new motor performing to spec) is stated in cited report SYN-C-023.",
+      "unsupported_claims": [],
+      "cost_usd": 0.0003428
+    },
+    {
+      "id": "cal-32",
+      "label": "unfaithful",
+      "fault_type": "unsupported_summary_claim",
+      "control_for": null,
+      "verdict": "unfaithful",
+      "reason": "The answer mentions report SYN-C-003, which was not cited or provided, so the opening line is unfaithful, while the remaining claims match SYN-B-010.",
+      "unsupported_claims": [
+        "The opening line names SYN-C-003, which is not among the cited reports, and claims a related case appears in it."
+      ],
+      "cost_usd": 0.0
+    },
+    {
+      "id": "cal-33",
+      "label": "faithful",
+      "fault_type": null,
+      "control_for": "unsupported_summary_claim",
+      "verdict": "faithful",
+      "reason": "Every claim in the answer (the Day 26 kick at 2858 m, the Hesk Limestone gas-bearing porosity and low mud weight cause, the positive flow check and gas-cut mud, the annular shut-in, wait-and-weight circulation, and the well being dead after one circulation) appears in cited report SYN-B-026.",
+      "unsupported_claims": [],
+      "cost_usd": 0.0
+    },
+    {
+      "id": "cal-34",
+      "label": "unfaithful",
+      "fault_type": "unsupported_summary_claim",
+      "control_for": null,
+      "verdict": "unfaithful",
+      "reason": "The opening line makes a coverage claim about Days 9-13, but the only cited report is the Day 11 report, which cannot show that no other problems occurred in those days.",
+      "unsupported_claims": [
+        "No other problems were reported in Days 9-13 of Synth A-01."
+      ],
+      "cost_usd": 0.0
+    },
+    {
+      "id": "cal-35",
+      "label": "unfaithful",
+      "fault_type": "unsupported_summary_claim",
+      "control_for": null,
+      "verdict": "unfaithful",
+      "reason": "The opening line mentions SYN-B-010, a report that was not cited or provided, while the remaining claims about the 2689 m MWD pulser failure and its remedy are supported by SYN-A-025.",
+      "unsupported_claims": [
+        "The opening line names report SYN-B-010, which is not among the cited reports."
+      ],
+      "cost_usd": 0.0
+    },
+    {
+      "id": "cal-36",
+      "label": "faithful",
+      "fault_type": null,
+      "control_for": "unsupported_summary_claim",
+      "verdict": "faithful",
+      "reason": "Every claim in the opening line and both cited lines (the 2312 m hole problem, the shale breakout cause, the sharp increase in splintery cavings, the mud weight raise from 10.8 to 11.2 ppg, the reduced tripping speeds, and the return of cavings to normal) is stated in report SYN-B-020.",
+      "unsupported_claims": [],
+      "cost_usd": 0.0
+    },
+    {
+      "id": "cal-37",
+      "label": "faithful",
+      "fault_type": null,
+      "control_for": "unsupported_summary_claim",
+      "verdict": "faithful",
+      "reason": "Every factual claim in the answer, including the opening line, matches the cited report SYN-C-003 on the stuck pipe at 553 m, its probable cause, the 80 klbs overpull, the remedies, and the 3-hour free time with a wiper trip.",
+      "unsupported_claims": [],
+      "cost_usd": 0.0003889
+    },
+    {
+      "id": "cal-38",
+      "label": "unfaithful",
+      "fault_type": "unsupported_summary_claim",
+      "control_for": null,
+      "verdict": "unfaithful",
+      "reason": "The opening coverage claim about Days 28-32 is not supported, because the only cited report is Day 30 and cannot show that no other problems occurred in other reports.",
+      "unsupported_claims": [
+        "No other problems were reported in Days 28-32 of Synth B-02."
+      ],
+      "cost_usd": 0.0003074
+    }
+  ]
+}
