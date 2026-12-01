@@ -139,13 +139,22 @@ def pick_review_ids(rows: list[dict], seed: int = 42, slots: int = 4) -> dict:
             "n_opus_unfaithful": sum(r["opus_label"] == "unfaithful" for r in pool)}
 
 
+def read_my_labels(path: Path) -> dict[str, str]:
+    """my_label values already in the CSV, so a re-run never erases a person's labels."""
+    if not path.exists():
+        return {}
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        return {r["id"]: r.get("my_label", "") for r in csv.DictReader(f)}
+
+
 def write_csv(rows: list[dict], path: Path) -> None:
+    mine = read_my_labels(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=COLUMNS, extrasaction="ignore", lineterminator="\n")
         w.writeheader()
         for r in rows:
-            w.writerow({**r, "my_label": ""})
+            w.writerow({**r, "my_label": mine.get(r["id"], "")})
 
 
 def main() -> None:
@@ -172,10 +181,12 @@ def main() -> None:
         print("selected answers:")
         for p in picked:
             print(f"  {p['result']['id']:4} {p['source_run']:8} {','.join(p['why']) or 'sampled'}")
-        calls = calibration_calls(load(CAL_PATH), reports) + review_calls(picked, questions, reports)
-        for c in calls[:30]:
-            c.label = "judge on 30 calibration cases"
-        print_estimate(estimate(calls, fetch_prices([JUDGE_MODEL, LABELER_MODEL]), cache))
+        calls = review_calls(picked, questions, reports)
+        for c in calls:
+            c.label = c.label.replace("15 real answers", "11 answered rows")
+        est = estimate(calls, fetch_prices([JUDGE_MODEL, LABELER_MODEL]), cache)
+        print_estimate(est)
+        print(f"DOUBLED (as asked, the figure to approve): ${est['total_usd'] * 2:.4f}")
         print(f"spend cap per run (DRILLLENS_MAX_USD_PER_RUN): ${max_usd_per_run():.2f}")
         return
 

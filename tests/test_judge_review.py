@@ -103,3 +103,17 @@ def test_check_distinct_models_rejects_a_clash(monkeypatch):
     monkeypatch.setattr(config, "LABELER_MODEL", config.ANSWER_MODEL)
     with pytest.raises(ValueError):
         config.check_distinct_models()
+
+
+def test_rewriting_the_csv_keeps_a_persons_my_label(tmp_path):
+    path = tmp_path / "x.csv"
+    base = {"question": "q", "answer": "a", "cited_report_text": "t", "judge_verdict": "faithful",
+            "opus_label": "faithful", "opus_reason": "r"}
+    write_csv([{"id": "q1", **base}, {"id": "q2", **base}], path)
+    text = path.read_text(encoding="utf-8-sig").replace("q1,q,a,t,,", "q1,q,a,t,unfaithful,")
+    path.write_text(text, encoding="utf-8-sig")
+    write_csv([{"id": "q1", **base, "judge_verdict": "unfaithful"}, {"id": "q2", **base}], path)
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        got = {r["id"]: r for r in csv.DictReader(f)}
+    assert got["q1"]["my_label"] == "unfaithful" and got["q1"]["judge_verdict"] == "unfaithful"
+    assert got["q2"]["my_label"] == ""
