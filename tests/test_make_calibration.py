@@ -2,15 +2,16 @@ import json
 from collections import Counter
 
 from src.config import REPORTS_PATH
-from src.eval.make_calibration import COUNTS, FAULT_TYPES, build
+from src.eval.make_calibration import BASE_TYPES, COUNTS, FAULT_TYPES, SUMMARY_TYPE, build, build_base
 
-CASES = build(42)
+ALL = build(42)
+CASES = build_base(42)
 REPORTS = {r["report_id"]: r["text"] for r in map(json.loads, REPORTS_PATH.read_text(encoding="utf-8").splitlines())}
 
 
 def test_is_deterministic_and_seed_dependent():
-    assert build(42) == CASES
-    assert build(7) != CASES
+    assert build(42) == ALL and build_base(42) == ALL[:30]
+    assert build(7) != ALL
 
 
 def test_30_cases_15_faithful_15_planted_each_incident_once():
@@ -23,7 +24,7 @@ def test_30_cases_15_faithful_15_planted_each_incident_once():
 def test_all_four_fault_types_and_matching_controls():
     faults = Counter(c["fault_type"] for c in CASES if c["fault_type"])
     controls = Counter(c["control_for"] for c in CASES if c["control_for"])
-    assert faults == controls == COUNTS and set(faults) == set(FAULT_TYPES)
+    assert faults == controls == {t: COUNTS[t] for t in BASE_TYPES} and set(faults) == set(BASE_TYPES)
 
 
 def test_each_case_has_exactly_one_recorded_fault_or_none():
@@ -73,3 +74,26 @@ def test_wrong_depth_differs_and_wrong_citation_report_lacks_the_remedy():
             remedy = c["findings"][1]["statement"].removeprefix("The crew ").rstrip(".")
             assert remedy in REPORTS[c["report_id"]]
             assert remedy not in REPORTS[p["planted"]] and p["planted"] != c["report_id"]
+
+
+def test_summary_type_added_with_4_faulty_and_4_controls_and_first_30_unchanged():
+    assert FAULT_TYPES == BASE_TYPES + [SUMMARY_TYPE] and len(ALL) == 38
+    new = ALL[30:]
+    assert [c["id"] for c in new] == [f"cal-{i}" for i in range(31, 39)]
+    assert Counter((c["label"], c["fault_type"] or c["control_for"]) for c in new) ==         {("unfaithful", SUMMARY_TYPE): 4, ("faithful", SUMMARY_TYPE): 4}
+
+
+def test_summary_faults_live_in_the_opening_line_only():
+    for c in ALL[30:]:
+        opening, *rest = c["answer_text"].split(chr(10))
+        text = REPORTS[c["report_id"]]
+        assert set(c["cited_report_ids"]) == {c["report_id"]}
+        assert all(f["quote"] in text for f in c["findings"])           # findings are faithful
+        p = c["planted_fault"]
+        if c["label"] == "unfaithful":
+            assert p["where"] == "opening line" and p["planted"] in opening
+            if p["planted"].startswith("SYN-"):
+                assert p["planted"] not in c["cited_report_ids"] and p["planted"] != c["report_id"]
+        else:
+            assert p is None and opening.count("SYN-") in (0, 1)
+            assert "SYN-" not in opening or c["report_id"] in opening

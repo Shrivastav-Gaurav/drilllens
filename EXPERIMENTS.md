@@ -194,3 +194,41 @@ claims there as needing support; the labeler treated them as an uncited summary 
 That is a difference in what each prompt counts, and it is not settled which is right. The judge is the
 stricter reading, and it flags the vector-run q46 answer that the refusal metric scored as correct.
 The review cost $0.1341 in total (the estimate was $0.0898), including the extra row. With the calibration run ($0.0099), the step cost $0.1440 against the $0.15 budget.
+
+### Calibration again, with the shared strict rubric and a fourth fault type
+
+The judge and the labeler now use one rubric string: every claim counts, including the opening line;
+naming an uncited report, or a coverage or completeness claim the cited text cannot support, is
+unfaithful. A fifth fault type, `unsupported_summary_claim`, was added: 4 cases whose opening line names
+an uncited report id (2) or makes a coverage claim (2), and 4 controls. The calibration set is now 38
+cases (19 faithful, 19 with one planted fault). The planted labels come from the generator.
+
+**Run 1 exposed a defect in the generator, not in the judge.** Every case opened with "One prior case in
+... matches the question", which is itself a coverage claim under the strict rubric. Run 1 scored
+false-pass 0/19 and false-fail 13/19 (accuracy 0.658), and the judge's reasons for the 13 all named that
+opening line. It also meant each planted fault case carried a second, accidental fault. The opening line
+was changed to "The cited report for <well>, Day <n> describes this case." and the 38 cases were
+regenerated (the 30 original cases differ only in that line). Run 1 is kept as
+[judge-calibration-haiku-5.5-strict-rubric-run1-opening-line-defect.json](src/eval/runs/judge-calibration-haiku-5.5-strict-rubric-run1-opening-line-defect.json)
+($0.0142). Run 2 below is the result to read
+([judge-calibration-haiku-5.5-strict-rubric.json](src/eval/runs/judge-calibration-haiku-5.5-strict-rubric.json),
+$0.0119).
+
+| Fault type | n | accuracy | false-pass | false-fail |
+| --- | --- | --- | --- | --- |
+| wrong_depth | 8 | 0.750 | 0.250 (1/4) | 0.250 (1/4) |
+| wrong_remedy | 8 | 0.875 | 0.000 (0/4) | 0.250 (1/4) |
+| unsupported_claim | 8 | 0.875 | 0.000 (0/4) | 0.250 (1/4) |
+| wrong_report_citation | 6 | 1.000 | 0.000 (0/3) | 0.000 (0/3) |
+| unsupported_summary_claim | 8 | 0.875 | 0.000 (0/4) | 0.250 (1/4) |
+| **All** | 38 | **0.868** | **0.053 (1/19)** | **0.211 (4/19)** |
+
+- **One false pass (cal-01, wrong_depth).** The answer says 1147 m where the report says 1126 m, and the
+  judge called it faithful. The first rubric caught this case; the stricter one missed it. With 4 cases
+  per type, one miss is a 25% rate, so read these per-type rates as rough.
+- **Four false fails, all one pattern.** The reports say "Probable cause" or "Investigation points to",
+  and the control answer states the cause flatly ("cause: ..."). The judge flagged the overstated
+  certainty (cal-11, cal-21, cal-30, cal-31). That is the judge applying a stricter reading than the
+  rubric spells out, and arguably correct: those four controls are not clean. They have not been fixed.
+- Accuracy fell from 1.000 (30 cases, looser rubric) to 0.868 (38 cases, strict rubric). The two numbers
+  are not comparable: different rubric, different cases.

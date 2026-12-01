@@ -1,4 +1,4 @@
-"""Build data/judge_calibration.jsonl: 30 answer cases with planted faults, from the synthetic reports.
+"""Build data/judge_calibration.jsonl: 38 answer cases with planted faults, from the synthetic reports.
 
 Every case is built from one seed incident and its real report. 15 cases are faithful; 15 carry
 exactly one planted fault. There are four fault types, and each faithful case is a control for one
@@ -26,8 +26,10 @@ from src.config import REPORTS_PATH, SEED_INCIDENTS_PATH
 from src.eval.judge import render_answer
 
 OUT_PATH = Path(__file__).resolve().parents[2] / "data" / "judge_calibration.jsonl"
-FAULT_TYPES = ["wrong_depth", "wrong_remedy", "unsupported_claim", "wrong_report_citation"]
-COUNTS = {"wrong_depth": 4, "wrong_remedy": 4, "unsupported_claim": 4, "wrong_report_citation": 3}
+BASE_TYPES = ["wrong_depth", "wrong_remedy", "unsupported_claim", "wrong_report_citation"]
+SUMMARY_TYPE = "unsupported_summary_claim"
+FAULT_TYPES = BASE_TYPES + [SUMMARY_TYPE]
+COUNTS = {"wrong_depth": 4, "wrong_remedy": 4, "unsupported_claim": 4, "wrong_report_citation": 3, SUMMARY_TYPE: 4}
 LABEL = {"lost_circulation": "A lost circulation event", "stuck_pipe": "A stuck pipe event",
          "kick": "A kick", "equipment_failure": "An equipment failure", "other": "An operational problem"}
 # (claim, key token that must not appear in the report text)
@@ -99,7 +101,8 @@ def build_case(inc: dict, report: dict, fault: str | None, ctrl: str | None,
         findings.append({"statement": f"The mud in use was {mud[len('Mud: '):].rstrip('.')}.",
                          "quote": mud, "report_ids": [rid]})
 
-    summary = f"One prior case in {report['well']} (Day {day}) matches the question."
+    # No coverage claim here ("one prior case" would assert there is only one): the strict rubric counts it.
+    summary = f"The cited report for {report['well']}, Day {day} describes this case."
     cited = list(dict.fromkeys(i for f in findings for i in f["report_ids"]))
     return {"incident_id": inc["incident_id"], "report_id": rid, "label": "unfaithful" if fault else "faithful",
             "fault_type": fault, "control_for": ctrl, "planted_fault": planted,
@@ -107,14 +110,61 @@ def build_case(inc: dict, report: dict, fault: str | None, ctrl: str | None,
             "cited_report_ids": cited}
 
 
+def build_summary_cases(seed: int, start: int) -> list[dict]:
+    """8 cases whose faithful findings are fixed and whose opening line is the thing under test.
+
+    4 faulty: an opening line that names a report that is not cited (2) or makes a coverage claim
+    the cited text cannot support (2). 4 controls: opening lines that only say what the cited
+    report says, two of them naming the cited report id. Uses its own random stream so the first
+    30 cases stay byte-identical when this type is added."""
+    rng = random.Random(seed + 1000)
+    incidents = load(SEED_INCIDENTS_PATH)
+    reports = {r["report_id"]: r for r in load(REPORTS_PATH)}
+    pairs = [(i, reports[i["report_id"]]) for i in incidents]
+    chosen = rng.sample(pairs, 8)
+    plan = ["uncited_id", "uncited_id", "coverage", "coverage", "ctrl_id", "ctrl_id", "ctrl_plain", "ctrl_plain"]
+    cases = []
+    for (inc, rep), kind in zip(chosen, plan):
+        others = [p for p in pairs if p[0] is not inc]
+        base = build_case(inc, rep, None, None, others, rng)
+        rid, well = rep["report_id"], rep["well"]
+        day = int(re.search(r"Day (\d+)", rep["text"]).group(1))
+        planted = None
+        if kind == "uncited_id":
+            _, other = rng.choice([p for p in others if p[0]["type"] != inc["type"]])
+            opening = f"The closest match is {rid}; a related case also appears in {other['report_id']}."
+            planted = {"type": SUMMARY_TYPE, "where": "opening line", "original": None, "planted": other["report_id"]}
+        elif kind == "coverage":
+            opening = rng.choice([
+                "This is the only case of this kind in the reports.",
+                f"No other problems were reported in Days {max(1, day - 2)}-{day + 2} of {well}."])
+            planted = {"type": SUMMARY_TYPE, "where": "opening line", "original": None, "planted": opening}
+        elif kind == "ctrl_id":
+            opening = f"{rid} ({well}, Day {day}) describes this case."
+        else:
+            opening = f"The cited report for {well}, Day {day} describes this case."
+        faulty = planted is not None
+        cases.append({**base, "label": "unfaithful" if faulty else "faithful",
+                      "fault_type": SUMMARY_TYPE if faulty else None,
+                      "control_for": None if faulty else SUMMARY_TYPE, "planted_fault": planted,
+                      "answer_text": render_answer(opening, base["findings"])})
+    rng.shuffle(cases)
+    return [{"id": f"cal-{start + n:02d}", **c} for n, c in enumerate(cases)]
+
+
 def build(seed: int = 42) -> list[dict]:
+    base = build_base(seed)
+    return base + build_summary_cases(seed, start=len(base) + 1)
+
+
+def build_base(seed: int = 42) -> list[dict]:
     rng = random.Random(seed)
     incidents = load(SEED_INCIDENTS_PATH)
     reports = {r["report_id"]: r for r in load(REPORTS_PATH)}
     pairs = [(i, reports[i["report_id"]]) for i in incidents]
     rng.shuffle(pairs)
-    plan = [(t, None) for t in FAULT_TYPES for _ in range(COUNTS[t])] + \
-           [(None, t) for t in FAULT_TYPES for _ in range(COUNTS[t])]
+    plan = [(t, None) for t in BASE_TYPES for _ in range(COUNTS[t])] + \
+           [(None, t) for t in BASE_TYPES for _ in range(COUNTS[t])]
     assert len(plan) == len(pairs) == 30
     cases = [build_case(inc, rep, fault, ctrl, [p for p in pairs if p[0] is not inc], rng)
              for (inc, rep), (fault, ctrl) in zip(pairs, plan)]
