@@ -114,3 +114,11 @@ reports only, never the other retrieved reports. A refusal has no claims, so cod
 A judge verdict is a model label. How well it matches a person is not measured yet: the judge is
 scored on planted-fault cases (`data/judge_calibration.jsonl`), and a 5-answer human spot-check is
 still open. Treat faithfulness numbers as model-labelled until that check is done.
+
+Judge calibration: `python -m src.eval.make_calibration` (seed 42) writes
+[data/judge_calibration.jsonl](data/judge_calibration.jsonl), 30 answers built from real synthetic
+reports. 15 are faithful and 15 carry exactly one planted fault (`wrong_depth`, `wrong_remedy`,
+`unsupported_claim`, `wrong_report_citation`); each fault is recorded in the case. Every faithful case
+is a control for one fault type. `python -m src.eval.calibrate_judge --estimate` prints the cost
+first; without `--estimate` it runs the judge and prints accuracy, false-pass and false-fail rate per
+fault type. These planted labels come from the generator, so they are not model-labelled.
