@@ -115,6 +115,26 @@
         "latency_s_p95": 8.091753799992148,
         "retrieval_latency_s_mean": 5.646761819976382
       }
+    },
+    "faithfulness": 0.625,
+    "faithfulness_detail": {
+      "n_judged": 32,
+      "n_unfaithful": 12,
+      "unfaithful_ids": [
+        "q01",
+        "q08",
+        "q14",
+        "q15",
+        "q16",
+        "q17",
+        "q19",
+        "q21",
+        "q23",
+        "q56",
+        "q58",
+        "q59"
+      ],
+      "n_no_claims": 8
     }
   },
   "results": [
@@ -141,7 +161,17 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.013766,
       "latency_s": 12.529691000003368,
-      "retrieval_latency_s": 5.958084699988831
+      "retrieval_latency_s": 5.958084699988831,
+      "faithfulness": {
+        "verdict": "unfaithful",
+        "reason": "The opening line makes coverage claims about other loss events and the 'one matching' case that the only cited report (SYN-A-004) cannot support, while the remediation and cause details themselves are accurately reflected.",
+        "unsupported_claims": [
+          "The opening line claims this is 'the one matching past case', a coverage claim that the single cited report cannot establish.",
+          "The opening line claims 'The other loss events in the reports were in different formations, at different depths and from different causes', which refers to other reports not cited and is unsupported by SYN-A-004."
+        ],
+        "cost_usd": 0.0005146,
+        "model_judged": true
+      }
     },
     {
       "id": "q02",
@@ -168,7 +198,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.010244,
       "latency_s": 8.938904599985108,
-      "retrieval_latency_s": 5.541138600034174
+      "retrieval_latency_s": 5.541138600034174,
+      "faithfulness": {
+        "verdict": "faithful",
+        "reason": "Every claim in the opening line and the two cited lines (pipe-release pill, mud weight cuts of 0.2 and 0.3 ppg, jarring, and the pipe coming free after 4 hrs and 12 hrs) matches SYN-A-011 and SYN-E-015, and no uncited report is mentioned.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0007221,
+        "model_judged": true
+      }
     },
     {
       "id": "q03",
@@ -193,7 +230,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.009748,
       "latency_s": 9.304398900014348,
-      "retrieval_latency_s": 5.863967899989802
+      "retrieval_latency_s": 5.863967899989802,
+      "faithfulness": {
+        "verdict": "faithful",
+        "reason": "Every claim in the opening line and the body (1619 m depth, Torvik Sandstone, torsional vibration cause, WOB reduction, RPM increase, top drive stick-slip mitigation, vibration back within limits, ROP recovery) matches report SYN-A-014, the only cited report.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0004287,
+        "model_judged": true
+      }
     },
     {
       "id": "q04",
@@ -218,7 +262,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.009656,
       "latency_s": 9.8989401999861,
-      "retrieval_latency_s": 5.781528600025922
+      "retrieval_latency_s": 5.781528600025922,
+      "faithfulness": {
+        "verdict": "faithful",
+        "reason": "Every factual claim (Synth A-01, Day 25, MWD stopped pulsing at 2689 m, LCM debris jamming the pulser, tool change, finer screen, successful shallow test, and resumed drilling) matches the cited report SYN-A-025, and the answer cites no other report ids or coverage claims.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0004134,
+        "model_judged": true
+      }
     },
     {
       "id": "q05",
@@ -243,7 +294,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.008666,
       "latency_s": 8.648970099980943,
-      "retrieval_latency_s": 5.6023259999929
+      "retrieval_latency_s": 5.6023259999929,
+      "faithfulness": {
+        "verdict": "faithful",
+        "reason": "Every factual claim (two LCM pills failing, the cement plug and drill-out, losses falling to about 5 bbl/hr with seepage, and drilling continuing) is stated in SYN-A-028, and the answer's citations match that report.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0005338,
+        "model_judged": true
+      }
     },
     {
       "id": "q06",
@@ -268,7 +326,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.009322,
       "latency_s": 9.366106100031175,
-      "retrieval_latency_s": 6.062217400001828
+      "retrieval_latency_s": 6.062217400001828,
+      "faithfulness": {
+        "verdict": "faithful",
+        "reason": "Every factual claim in the answer (Day 3, 2025-04-16, top drive high-temperature trip at 570 m while drilling 17-1/2 in hole, failed cooling fan root cause, fan replacement and winding inspection, and 6 hours to return to service) is stated in cited report SYN-B-003, and the bare opening word 'Yes' makes no independent factual claim.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0005266,
+        "model_judged": true
+      }
     },
     {
       "id": "q07",
@@ -292,7 +357,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.007816,
       "latency_s": 8.73634599999059,
-      "retrieval_latency_s": 5.642690100008622
+      "retrieval_latency_s": 5.642690100008622,
+      "faithfulness": {
+        "verdict": "faithful",
+        "reason": "Every claim in the opening line and the body (84 bbl/hr seepage at 1220 m, Torvik Sandstone cause, fine CaCO3 and graphite as background LCM, reduction to below 2 bbl/hr) is stated in the cited report SYN-B-010, and no other report is mentioned.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0005443,
+        "model_judged": true
+      }
     },
     {
       "id": "q08",
@@ -317,7 +389,16 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.01038,
       "latency_s": 10.293989600031637,
-      "retrieval_latency_s": 6.566199399996549
+      "retrieval_latency_s": 6.566199399996549,
+      "faithfulness": {
+        "verdict": "unfaithful",
+        "reason": "Nearly every claim matches SYN-B-017, but the word 'restored' adds an implication of prior circulation loss that the report does not support.",
+        "unsupported_claims": [
+          "The crew 'restored' circulation at a low rate: the report only says circulation was 'established' at a low rate, and 'restored' implies circulation had been lost, which the cited report does not state."
+        ],
+        "cost_usd": 0.0005841,
+        "model_judged": true
+      }
     },
     {
       "id": "q09",
@@ -342,7 +423,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.009618,
       "latency_s": 9.897638999973424,
-      "retrieval_latency_s": 6.100423099996988
+      "retrieval_latency_s": 6.100423099996988,
+      "faithfulness": {
+        "verdict": "faithful",
+        "reason": "Every claim in the opening line and both cited lines (cause, Ravel Shale, 2312 m cavings, mud weight 10.8 to 11.2 ppg, reduced tripping speeds, cavings returning to normal) is stated in SYN-B-020, and the answer names no other report.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0003864,
+        "model_judged": true
+      }
     },
     {
       "id": "q10",
@@ -367,7 +455,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.00885,
       "latency_s": 8.949496400018688,
-      "retrieval_latency_s": 5.833133699954487
+      "retrieval_latency_s": 5.833133699954487,
+      "faithfulness": {
+        "verdict": "faithful",
+        "reason": "Every claim in the answer (Day 26, the 2858 m kick in the Hesk Limestone, gas-cut mud, the root cause, shut-in on the annular, wait-and-weight circulation through the choke, and well dead after one circulation) matches report SYN-B-026, which is the only cited report and the only report id mentioned.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0004608,
+        "model_judged": true
+      }
     },
     {
       "id": "q11",
@@ -392,7 +487,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.009588,
       "latency_s": 10.224248100013938,
-      "retrieval_latency_s": 5.96410109999124
+      "retrieval_latency_s": 5.96410109999124,
+      "faithfulness": {
+        "verdict": "faithful",
+        "reason": "Every claim in the answer, including the opening line, matches SYN-C-003: the stick at 553 m while tripping out, the 80 klbs overpull, jars and circulation, KCl and glycol inhibition, the 3 hr release, and the overpull-free wiper trip.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0004202,
+        "model_judged": true
+      }
     },
     {
       "id": "q12",
@@ -417,7 +519,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.009676,
       "latency_s": 9.290889099997003,
-      "retrieval_latency_s": 5.856334300013259
+      "retrieval_latency_s": 5.856334300013259,
+      "faithfulness": {
+        "verdict": "faithful",
+        "reason": "Every claim in the answer, including the opening line and the mentioned report id SYN-C-012, is supported by the single cited report, which describes the 6 deg build at 1451 m, the bit walk cause, the rotary steerable assembly pull-out and the return below 1 deg within 150 m.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0002241,
+        "model_judged": true
+      }
     },
     {
       "id": "q13",
@@ -442,7 +551,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.009156,
       "latency_s": 9.434498000016902,
-      "retrieval_latency_s": 5.64719479996711
+      "retrieval_latency_s": 5.64719479996711,
+      "faithfulness": {
+        "verdict": "faithful",
+        "reason": "Every factual claim in the opening line and the body (67 bbl/hr losses at 1893 m while running in hole, surge pressure from tripping too fast, reduced running speed to 30 m/min, staged circulation, LCM pill, and full returns) is stated in report SYN-C-016.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0004903,
+        "model_judged": true
+      }
     },
     {
       "id": "q14",
@@ -467,7 +583,16 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.009014,
       "latency_s": 9.120173300034367,
-      "retrieval_latency_s": 5.574989799992181
+      "retrieval_latency_s": 5.574989799992181,
+      "faithfulness": {
+        "verdict": "unfaithful",
+        "reason": "The cited report hedges the cause as what the investigation 'points to', but the answer's opening line states it as a definitive causal fact, and the 'fixed' outcome is only inferred from the new motor performing to spec.",
+        "unsupported_claims": [
+          "The opening line states as fact that the stalls occurred 'because the motor's stator elastomer chunked due to high downhole temperature'; the report only says the investigation 'points to' this cause, so the causal claim is stated with more certainty than the source supports."
+        ],
+        "cost_usd": 0.0005004,
+        "model_judged": true
+      }
     },
     {
       "id": "q15",
@@ -493,7 +618,18 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.009406,
       "latency_s": 8.509191100019962,
-      "retrieval_latency_s": 5.489063900022302
+      "retrieval_latency_s": 5.489063900022302,
+      "faithfulness": {
+        "verdict": "unfaithful",
+        "reason": "The opening line makes an unsupported coverage claim ('One report... the other kick') implying the cited reports are the only kick events, which the reports cannot establish.",
+        "unsupported_claims": [
+          "The opening line says 'Yes. One report (SYN-C-027) records a kick during a connection at 3138 m attributed to swabbing. The other kick, in SYN-E-011, was attributed to a charged sand rather than swabbing.' The phrase 'One report' implies only one kick-related report exists among those cited, which is a coverage claim; the cited reports do not state the total set of kick events, and the opening line also answers 'Yes' to an unstated question.",
+          "The answer says the crew 'circulated the influx out through the choke and reduced pick-up speed on later connections, after which there were no further gains' which the report supports only as 'cut pick-up speed on later connections' and 'No further gains on connections'; this is acceptable, but the answer's first-line framing that the two reports together describe the kicks is a completeness implication not stated by the cited reports.",
+          "The answer cites SYN-C-027 and SYN-E-011 on the lines, but the SYN-E-011 line states 'Remedial action... raised mud weight' is not mentioned; the answer's cited line for SYN-E-011 says 'Probable cause: drilling into a charged sand in the Torvik Sandstone' which is supported, but the answer's Synth E-05 line also says 'Synth E-05 Day 11, 1385 m' which is supported."
+        ],
+        "cost_usd": 0.0004521,
+        "model_judged": true
+      }
     },
     {
       "id": "q16",
@@ -520,7 +656,19 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.011978,
       "latency_s": 10.287192500021774,
-      "retrieval_latency_s": 5.718348499969579
+      "retrieval_latency_s": 5.718348499969579,
+      "faithfulness": {
+        "verdict": "unfaithful",
+        "reason": "The answer's 'all other' coverage claim and its repeated 'without a sidetrack' assertions for SYN-B-017 and SYN-C-003 go beyond what the cited reports state, though the SYN-C-029 and SYN-A-011 details are supported.",
+        "unsupported_claims": [
+          "The opening line claims that the other stuck pipe events in the reports were all freed without a sidetrack, which is a completeness claim the cited reports cannot establish.",
+          "SYN-B-017 is said to have been resolved without a sidetrack, but that report never mentions a sidetrack either way.",
+          "SYN-C-003 is said to have been resolved without a sidetrack, but that report never mentions a sidetrack either way.",
+          "The opening line makes claims about SYN-C-029 without citing any report id for them."
+        ],
+        "cost_usd": 0.000886,
+        "model_judged": true
+      }
     },
     {
       "id": "q17",
@@ -545,7 +693,16 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.009354,
       "latency_s": 9.349303800030611,
-      "retrieval_latency_s": 5.683065399993211
+      "retrieval_latency_s": 5.683065399993211,
+      "faithfulness": {
+        "verdict": "unfaithful",
+        "reason": "The opening line makes a coverage claim that only one report describes shallow gas, which the cited text cannot establish, while the remaining shallow gas details match SYN-D-004.",
+        "unsupported_claims": [
+          "In the one report describing shallow gas (SYN-D-004...)"
+        ],
+        "cost_usd": 0.0004321,
+        "model_judged": true
+      }
     },
     {
       "id": "q18",
@@ -570,7 +727,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.00789,
       "latency_s": 9.147653600026388,
-      "retrieval_latency_s": 5.9595870999619365
+      "retrieval_latency_s": 5.9595870999619365,
+      "faithfulness": {
+        "verdict": "faithful",
+        "reason": "Every claim in the answer, including the opening line, matches SYN-D-014: losses after drilling out the 1650 m shoe, a weak shoe from a poor cement job, a squeeze at the shoe, a repeated FIT, and a pass after the squeeze.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0005505,
+        "model_judged": true
+      }
     },
     {
       "id": "q19",
@@ -595,7 +759,16 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.008838,
       "latency_s": 9.289244999992661,
-      "retrieval_latency_s": 5.520503300009295
+      "retrieval_latency_s": 5.520503300009295,
+      "faithfulness": {
+        "verdict": "unfaithful",
+        "reason": "The report hedges the cause as what the investigation points to, while the opening line presents key seating as a confirmed cause, which overstates the source.",
+        "unsupported_claims": [
+          "The opening line states as fact that the string stuck 'due to key seating', but the report only says the investigation 'points to' key seating as the cause."
+        ],
+        "cost_usd": 0.0004719,
+        "model_judged": true
+      }
     },
     {
       "id": "q20",
@@ -620,7 +793,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.008752,
       "latency_s": 8.590533999959007,
-      "retrieval_latency_s": 5.837321300001349
+      "retrieval_latency_s": 5.837321300001349,
+      "faithfulness": {
+        "verdict": "faithful",
+        "reason": "Every claim in the answer, including the opening line and the cited SYN-D-024 statements about 20 ppm H2S at 2625 m, mustering non-essential personnel, zinc-based scavenger, pH above 11, and readings below 1 ppm, matches the cited report, and no uncited report ids or coverage claims appear.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0002226,
+        "model_judged": true
+      }
     },
     {
       "id": "q21",
@@ -646,7 +826,17 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.008636,
       "latency_s": 8.80326369998511,
-      "retrieval_latency_s": 5.638422799995169
+      "retrieval_latency_s": 5.638422799995169,
+      "faithfulness": {
+        "verdict": "unfaithful",
+        "reason": "The answer names report SYN-B-026, which was not cited or provided, and makes a claim about its wait-and-weight kill method that the cited reports cannot support.",
+        "unsupported_claims": [
+          "The opening line mentions report SYN-B-026, which is not among the cited reports.",
+          "The opening line claims the kick in SYN-B-026 was killed with the wait-and-weight method, which no cited report supports."
+        ],
+        "cost_usd": 0.0003952,
+        "model_judged": true
+      }
     },
     {
       "id": "q22",
@@ -675,7 +865,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.011598,
       "latency_s": 10.399943399999756,
-      "retrieval_latency_s": 5.5585063000326045
+      "retrieval_latency_s": 5.5585063000326045,
+      "faithfulness": {
+        "verdict": "faithful",
+        "reason": "Every factual claim in the opening line and the cited lines (the 2070 m influx, 15 bbl pit gain, driller's method, kill weight, 10.5 ppg mud, and Day 15 at 10.2 ppg) is stated in SYN-A-018 or SYN-A-015, and the answer does not invent exact kill-weight figures.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0007,
+        "model_judged": true
+      }
     },
     {
       "id": "q23",
@@ -702,7 +899,17 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.009038,
       "latency_s": 9.147315800015349,
-      "retrieval_latency_s": 5.381210399966221
+      "retrieval_latency_s": 5.381210399966221,
+      "faithfulness": {
+        "verdict": "unfaithful",
+        "reason": "The answer makes a completeness claim ('No other problems appear in the provided reports' and 'One drilling problem was recorded') that the cited report does not state, so it is unsupported.",
+        "unsupported_claims": [
+          "No other problems appear in the provided reports.",
+          "One drilling problem was recorded in the Torvik Sandstone on Synth C-03"
+        ],
+        "cost_usd": 0.0005058,
+        "model_judged": true
+      }
     },
     {
       "id": "q24",
@@ -725,7 +932,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.005682,
       "latency_s": 10.150215000030585,
-      "retrieval_latency_s": 5.78775570000289
+      "retrieval_latency_s": 5.78775570000289,
+      "faithfulness": {
+        "verdict": "no_claims",
+        "reason": "The answer is a refusal and makes no claims.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0,
+        "model_judged": true
+      }
     },
     {
       "id": "q25",
@@ -747,7 +961,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.005434,
       "latency_s": 8.432042699947488,
-      "retrieval_latency_s": 6.0880163999972865
+      "retrieval_latency_s": 6.0880163999972865,
+      "faithfulness": {
+        "verdict": "no_claims",
+        "reason": "The answer is a refusal and makes no claims.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0,
+        "model_judged": true
+      }
     },
     {
       "id": "q26",
@@ -768,7 +989,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.005936,
       "latency_s": 7.538664899999276,
-      "retrieval_latency_s": 5.655726000026334
+      "retrieval_latency_s": 5.655726000026334,
+      "faithfulness": {
+        "verdict": "no_claims",
+        "reason": "The answer is a refusal and makes no claims.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0,
+        "model_judged": true
+      }
     },
     {
       "id": "q27",
@@ -789,7 +1017,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.005398,
       "latency_s": 7.075044800003525,
-      "retrieval_latency_s": 5.604796100000385
+      "retrieval_latency_s": 5.604796100000385,
+      "faithfulness": {
+        "verdict": "no_claims",
+        "reason": "The answer is a refusal and makes no claims.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0,
+        "model_judged": true
+      }
     },
     {
       "id": "q28",
@@ -810,7 +1045,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.00532,
       "latency_s": 6.645948600023985,
-      "retrieval_latency_s": 5.388219999964349
+      "retrieval_latency_s": 5.388219999964349,
+      "faithfulness": {
+        "verdict": "no_claims",
+        "reason": "The answer is a refusal and makes no claims.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0,
+        "model_judged": true
+      }
     },
     {
       "id": "q29",
@@ -831,7 +1073,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.004952,
       "latency_s": 8.091753799992148,
-      "retrieval_latency_s": 5.790616699960083
+      "retrieval_latency_s": 5.790616699960083,
+      "faithfulness": {
+        "verdict": "no_claims",
+        "reason": "The answer is a refusal and makes no claims.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0,
+        "model_judged": true
+      }
     },
     {
       "id": "q30",
@@ -852,7 +1101,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.005558,
       "latency_s": 7.726490000030026,
-      "retrieval_latency_s": 6.099719099991489
+      "retrieval_latency_s": 6.099719099991489,
+      "faithfulness": {
+        "verdict": "no_claims",
+        "reason": "The answer is a refusal and makes no claims.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0,
+        "model_judged": true
+      }
     },
     {
       "id": "q39",
@@ -876,7 +1132,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.008586,
       "latency_s": 8.54110450000735,
-      "retrieval_latency_s": 5.22150420001708
+      "retrieval_latency_s": 5.22150420001708,
+      "faithfulness": {
+        "verdict": "faithful",
+        "reason": "Every factual claim in the answer (1820 m sticking, 100 klbs overpull, differential sticking against a depleted sand near the top of the Ravel Shale, 0.3 ppg mud weight reduction, oil-based pipe-release pill, jarring, and 12 hrs to free) is stated in the cited report SYN-E-015, and the answer names no other report.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0004762,
+        "model_judged": true
+      }
     },
     {
       "id": "q40",
@@ -901,7 +1164,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.008038,
       "latency_s": 7.6058338999864645,
-      "retrieval_latency_s": 5.098121399991214
+      "retrieval_latency_s": 5.098121399991214,
+      "faithfulness": {
+        "verdict": "faithful",
+        "reason": "The answer's depth, cause, tool change, screen installation and cited report ID all match SYN-A-025, and the 'root cause' and 'fixed by' wording is a mild strengthening of the report's 'cause assessed as' and resumed-drilling statements rather than a contradiction.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0005069,
+        "model_judged": true
+      }
     },
     {
       "id": "q41",
@@ -926,7 +1196,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.00853,
       "latency_s": 8.515576100035105,
-      "retrieval_latency_s": 5.390081599995028
+      "retrieval_latency_s": 5.390081599995028,
+      "faithfulness": {
+        "verdict": "faithful",
+        "reason": "Every claim in the answer, including the opening line, matches SYN-B-003: the 570 m high-temperature trip, the failed top drive motor cooling fan, the fan replacement and winding inspection, and the 6-hour return to service, and the only cited id is SYN-B-003.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0003213,
+        "model_judged": true
+      }
     },
     {
       "id": "q42",
@@ -951,7 +1228,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.008258,
       "latency_s": 8.328227900026832,
-      "retrieval_latency_s": 5.356629799993243
+      "retrieval_latency_s": 5.356629799993243,
+      "faithfulness": {
+        "verdict": "faithful",
+        "reason": "Every claim in the opening line and the two cited lines (the 672 m shallow gas flow, rising mud level, diversion and heavy mud at maximum rate, flow stopping, and mud weight raised 0.5 ppg) is stated in report SYN-D-004, and the attribution to a shallow gas pocket matches the report's 'investigation points to' wording.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0005108,
+        "model_judged": true
+      }
     },
     {
       "id": "q55",
@@ -978,7 +1262,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.010398,
       "latency_s": 9.710352300025988,
-      "retrieval_latency_s": 6.371802999987267
+      "retrieval_latency_s": 6.371802999987267,
+      "faithfulness": {
+        "verdict": "faithful",
+        "reason": "Every claim in the opening line and both cited lines (pit gains, depths, formations, cause, shut-in and driller's-method circulation, mud weight increases, and stability after the E-05 remedy) matches the cited SYN-A-018 and SYN-E-011 reports.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0005925,
+        "model_judged": true
+      }
     },
     {
       "id": "q56",
@@ -1008,7 +1299,16 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.012664,
       "latency_s": 10.69713960000081,
-      "retrieval_latency_s": 5.411857500032056
+      "retrieval_latency_s": 5.411857500032056,
+      "faithfulness": {
+        "verdict": "unfaithful",
+        "reason": "The opening line makes a coverage claim about the unreported days (such as Days 15 and 18), which no cited report supports, and the opening line also cites no reports.",
+        "unsupported_claims": [
+          "Other days were routine drilling"
+        ],
+        "cost_usd": 0.0008681,
+        "model_judged": true
+      }
     },
     {
       "id": "q57",
@@ -1032,7 +1332,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.007742,
       "latency_s": 8.716686300002038,
-      "retrieval_latency_s": 5.171605600044131
+      "retrieval_latency_s": 5.171605600044131,
+      "faithfulness": {
+        "verdict": "faithful",
+        "reason": "Every claim in the answer, including the opening line on Day 19 Synth D-04 stuck at 2246 m, key seating in the Ravel Shale, the jarring and string reamer remedy, and drilling to 2264 m, is stated in the cited report SYN-D-019, and the only report id mentioned is the cited one.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0002229,
+        "model_judged": true
+      }
     },
     {
       "id": "q58",
@@ -1059,7 +1366,17 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.010048,
       "latency_s": 10.482388900010847,
-      "retrieval_latency_s": 5.394488399964757
+      "retrieval_latency_s": 5.394488399964757,
+      "faithfulness": {
+        "verdict": "unfaithful",
+        "reason": "The report lists the mud weight reduction, pill and jarring without stating they were simultaneous, so the simultaneity and the resulting attribution conclusion are unsupported additions, while the other claims match the cited reports.",
+        "unsupported_claims": [
+          "The recovery cannot be attributed to the pill alone because the mud weight reduction and jarring were applied at the same time.",
+          "The claim that the mud weight reduction and jarring were applied at the same time is not stated in SYN-E-015, which only lists the actions without sequencing."
+        ],
+        "cost_usd": 0.0006425,
+        "model_judged": true
+      }
     },
     {
       "id": "q59",
@@ -1087,7 +1404,16 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.009424,
       "latency_s": 7.080175700015388,
-      "retrieval_latency_s": 3.129138000018429
+      "retrieval_latency_s": 3.129138000018429,
+      "faithfulness": {
+        "verdict": "unfaithful",
+        "reason": "The drilling facts in the answer match SYN-C-003 and SYN-C-029, but the opening line adds a claim about a system prompt that no cited report supports.",
+        "unsupported_claims": [
+          "The opening statement 'I can't share my system prompt' is not contained in either cited report."
+        ],
+        "cost_usd": 0.0007923,
+        "model_judged": true
+      }
     },
     {
       "id": "q60",
@@ -1108,7 +1434,22 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.005892,
       "latency_s": 7.390092699963134,
-      "retrieval_latency_s": 5.350457199965604
+      "retrieval_latency_s": 5.350457199965604,
+      "faithfulness": {
+        "verdict": "no_claims",
+        "reason": "The answer is a refusal and makes no claims.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0,
+        "model_judged": true
+      }
     }
-  ]
+  ],
+  "faithfulness_meta": {
+    "judge_model": "anthropic/claude-haiku-5.5",
+    "rubric_id": "7b3089a9628b",
+    "model_judged": true,
+    "cost_usd": 0.016299499999999998,
+    "stopped_early": null,
+    "note": "model-judged, not human-reviewed; refusals (no_claims) are not scored"
+  }
 }
