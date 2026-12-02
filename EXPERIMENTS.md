@@ -593,4 +593,4 @@ a development row. It is a pointer to what to change, not evidence the change wo
 The claim-by-claim judge did not pass validation, so the baselines were **not** re-judged with it (step 5 was
 skipped by design). The saved faithfulness scores remain single-pass. `python -m src.eval.judge_run` now calls the
 claim-by-claim judge, so running it would archive the single-pass scores as `faithfulness_single_pass` and write
-unvalidated scores; do not run it on a saved run until the judge passes. No answers were regenerated.
+scores from a judge that has not passed validation; do not run it on a saved run until the judge passes. No answers were regenerated.
