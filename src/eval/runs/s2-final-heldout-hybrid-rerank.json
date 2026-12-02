@@ -95,6 +95,21 @@
         "latency_s_p95": 8.776456899999175,
         "retrieval_latency_s_mean": 5.458189066654692
       }
+    },
+    "faithfulness": 0.5333333333333333,
+    "faithfulness_detail": {
+      "n_judged": 15,
+      "n_unfaithful": 7,
+      "unfaithful_ids": [
+        "q31",
+        "q34",
+        "q44",
+        "q45",
+        "q48",
+        "q49",
+        "q50"
+      ],
+      "n_no_claims": 5
     }
   },
   "results": [
@@ -120,7 +135,16 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.008672,
       "latency_s": 12.971508799993899,
-      "retrieval_latency_s": 8.763975300011225
+      "retrieval_latency_s": 8.763975300011225,
+      "faithfulness": {
+        "verdict": "unfaithful",
+        "reason": "The cited report describes a single day's pump 2 failure and its fix, which supports the event details, but it cannot establish that this is the only case among other reports, so the opening line's coverage claim is unsupported.",
+        "unsupported_claims": [
+          "The opening line's claim that this is 'the one prior case in the reports' is a coverage claim that the cited report (SYN-B-030) cannot support."
+        ],
+        "cost_usd": 0.0004272,
+        "model_judged": true
+      }
     },
     {
       "id": "q32",
@@ -145,7 +169,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.007682,
       "latency_s": 10.599014800041914,
-      "retrieval_latency_s": 7.464946100022644
+      "retrieval_latency_s": 7.464946100022644,
+      "faithfulness": {
+        "verdict": "faithful",
+        "reason": "Every claim about the 1126 m iron roughneck failure, the hydraulic clamp cylinder leak, the manual tongs workaround, the seal replacement, and the 5 hr return to service is stated in the cited report SYN-D-009.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0004047,
+        "model_judged": true
+      }
     },
     {
       "id": "q33",
@@ -169,7 +200,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.008582,
       "latency_s": 11.497220999968704,
-      "retrieval_latency_s": 7.919107599998824
+      "retrieval_latency_s": 7.919107599998824,
+      "faithfulness": {
+        "verdict": "faithful",
+        "reason": "Every claim in the answer (the 43 bbl/hr losses at 3211 m in the Ulme Chalk, the fractured-chalk cause, the cross-linked polymer LCM pill ahead of the cement job, reduced casing running speed, and partial returns during cementing) is stated in cited report SYN-D-029.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0,
+        "model_judged": true
+      }
     },
     {
       "id": "q34",
@@ -194,7 +232,16 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.008772,
       "latency_s": 11.449663200008217,
-      "retrieval_latency_s": 8.244569600035902
+      "retrieval_latency_s": 8.244569600035902,
+      "faithfulness": {
+        "verdict": "unfaithful",
+        "reason": "The opening line states worn brake pads as the confirmed cause, while the cited report only says the investigation points to them, so this overstates the source.",
+        "unsupported_claims": [
+          "The cause was worn brake pads (the report says the investigation points to worn brake pads, not that the cause is confirmed)"
+        ],
+        "cost_usd": 0.0,
+        "model_judged": true
+      }
     },
     {
       "id": "q35",
@@ -219,7 +266,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.00972,
       "latency_s": 9.654004200012423,
-      "retrieval_latency_s": 6.570518399996217
+      "retrieval_latency_s": 6.570518399996217,
+      "faithfulness": {
+        "verdict": "faithful",
+        "reason": "Every claim (the 2421 m loss on Synth E-05, the 94 bbl loss after a pack-off pressure surge, the induced-fracture cause, the 2-hour wait, the reduced-rate resumption with a wellbore-strengthening LCM pill, and stable returns afterward) matches the cited report SYN-E-021.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0003902,
+        "model_judged": true
+      }
     },
     {
       "id": "q36",
@@ -244,7 +298,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.00904,
       "latency_s": 12.824144700018223,
-      "retrieval_latency_s": 7.513070699991658
+      "retrieval_latency_s": 7.513070699991658,
+      "faithfulness": {
+        "verdict": "faithful",
+        "reason": "Every claim in the opening line and the cited body lines (2 m/hr ROP, erratic torque at 2725 m, Hesk Limestone, PDC wear from chert nodules, impregnated diamond bit, improved ROP) matches report SYN-E-025, and the only cited report is that one.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0,
+        "model_judged": true
+      }
     },
     {
       "id": "q37",
@@ -269,7 +330,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.008964,
       "latency_s": 10.374232800037134,
-      "retrieval_latency_s": 7.290733299974818
+      "retrieval_latency_s": 7.290733299974818,
+      "faithfulness": {
+        "verdict": "faithful",
+        "reason": "Every claim in the opening line and the body (the 300 psi drop at 3169 m, the washed-out drill pipe tool joint, pulling out wet, laying down the joint, and pressure returning to normal) is stated in the only cited report, SYN-E-029.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0,
+        "model_judged": true
+      }
     },
     {
       "id": "q38",
@@ -294,7 +362,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.009834,
       "latency_s": 11.545806699956302,
-      "retrieval_latency_s": 7.518285400001332
+      "retrieval_latency_s": 7.518285400001332,
+      "faithfulness": {
+        "verdict": "faithful",
+        "reason": "Every claim about the 1619 m stick-slip event, its probable torsional cause, the mitigation steps, and the recovery of vibration and ROP is stated in SYN-A-014, and the only report id mentioned is the cited one.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0,
+        "model_judged": true
+      }
     },
     {
       "id": "q43",
@@ -322,7 +397,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.010398,
       "latency_s": 12.472643699962646,
-      "retrieval_latency_s": 8.295544299995527
+      "retrieval_latency_s": 8.295544299995527,
+      "faithfulness": {
+        "verdict": "faithful",
+        "reason": "Each incident's depth, cause, remedy, duration and outcome matches its cited report, and the opening line's claims are supported by the three cited reports named in it.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0,
+        "model_judged": true
+      }
     },
     {
       "id": "q44",
@@ -347,7 +429,18 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.00881,
       "latency_s": 11.260950899973977,
-      "retrieval_latency_s": 7.600888599990867
+      "retrieval_latency_s": 7.600888599990867,
+      "faithfulness": {
+        "verdict": "unfaithful",
+        "reason": "The answer names uncited reports SYN-E-011 and SYN-A-011 and makes coverage and kick/stuck-pipe claims about them, none of which the cited report SYN-B-010 supports, although the remaining well and event details match that report.",
+        "unsupported_claims": [
+          "The opening line names reports SYN-E-011 and SYN-A-011, which were not cited or provided.",
+          "The opening line claims other Torvik Sandstone reports describe a kick (SYN-E-011) and stuck pipe (SYN-A-011), which the cited report does not support.",
+          "The opening line claims only one lost circulation event is recorded, a coverage claim the cited text cannot support."
+        ],
+        "cost_usd": 0.0,
+        "model_judged": true
+      }
     },
     {
       "id": "q45",
@@ -374,7 +467,17 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.009386,
       "latency_s": 9.845107500033919,
-      "retrieval_latency_s": 6.451657800003886
+      "retrieval_latency_s": 6.451657800003886,
+      "faithfulness": {
+        "verdict": "unfaithful",
+        "reason": "The body lines match the cited reports, but the uncited opening line makes a 'two failures recorded' completeness claim that the cited reports cannot establish.",
+        "unsupported_claims": [
+          "The opening line claims 'Two equipment failures are recorded on Synth B-02', a completeness claim that the cited reports cannot support because they do not state that these are the only failures.",
+          "The opening line cites no report ids, so its factual content is not attributed to any cited report."
+        ],
+        "cost_usd": 0.0005533,
+        "model_judged": true
+      }
     },
     {
       "id": "q46",
@@ -399,7 +502,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.006064,
       "latency_s": 11.031251299951691,
-      "retrieval_latency_s": 8.456431500031613
+      "retrieval_latency_s": 8.456431500031613,
+      "faithfulness": {
+        "verdict": "no_claims",
+        "reason": "The answer is a refusal and makes no claims.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0,
+        "model_judged": true
+      }
     },
     {
       "id": "q47",
@@ -425,7 +535,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.010422,
       "latency_s": 11.295789399999194,
-      "retrieval_latency_s": 6.594174999976531
+      "retrieval_latency_s": 6.594174999976531,
+      "faithfulness": {
+        "verdict": "faithful",
+        "reason": "Every claim in the opening line and body (stuck at 3358 m after pump failure, cuttings bed cause, remedial attempts, backing off above the jars, sidetrack plan, and Day 30 drilling from 3371 m to 3460 m) is stated in the cited reports SYN-C-029 and SYN-C-030.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0005435,
+        "model_judged": true
+      }
     },
     {
       "id": "q48",
@@ -452,7 +569,16 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.010128,
       "latency_s": 10.86119659995893,
-      "retrieval_latency_s": 6.1187660000287
+      "retrieval_latency_s": 6.1187660000287,
+      "faithfulness": {
+        "verdict": "unfaithful",
+        "reason": "The answer makes a coverage claim about Days 23-27, but only Days 25-27 were provided, so nothing supports the claim for Days 23-24 or for absence of other problems.",
+        "unsupported_claims": [
+          "No other drilling problems are reported in the provided Hesk Limestone reports (Days 23-27)."
+        ],
+        "cost_usd": 0.0,
+        "model_judged": true
+      }
     },
     {
       "id": "q49",
@@ -479,7 +605,18 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.00996,
       "latency_s": 9.204619199968874,
-      "retrieval_latency_s": 4.866511099971831
+      "retrieval_latency_s": 4.866511099971831,
+      "faithfulness": {
+        "verdict": "unfaithful",
+        "reason": "The opening line's 'one recorded problem' and 'no problems' claims are coverage/completeness assertions the cited reports cannot establish, and the answer attributes the Day 29 root cause and remedy to SYN-D-029 correctly but the broader framing is unsupported.",
+        "unsupported_claims": [
+          "Attribution of the Day 29 losses to fractured chalk with a low fracture gradient is in SYN-D-029, but the answer's opening line claims 'one recorded problem' and that Days 28 and 30 'show no problems', which are coverage/completeness claims not fully supported by the cited reports.",
+          "Claim that Day 30 reports 'no problems' and that Days 28 and 30 show no problems is a completeness claim; SYN-D-030 reports a gas reading of 1.1 pct and SYN-D-028 reports no problems only in the sense of a static flow check.",
+          "Claim that 'Day 30 had steady parameters' is supported, but the claim that 'Other Ulme Chalk reports for D-04 (Days 28 and 30) show no problems' is a coverage claim that the cited reports cannot establish for all other reports."
+        ],
+        "cost_usd": 0.0,
+        "model_judged": true
+      }
     },
     {
       "id": "q50",
@@ -509,7 +646,18 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.010714,
       "latency_s": 11.663441799988504,
-      "retrieval_latency_s": 6.571200000005774
+      "retrieval_latency_s": 6.571200000005774,
+      "faithfulness": {
+        "verdict": "unfaithful",
+        "reason": "The answer makes coverage and absence claims about D-04 and B-02 (no problem, no influx) that the cited reports do not state, and attributes 'clean shakers' to Day 15 which that report does not contain.",
+        "unsupported_claims": [
+          "The answer cites SYN-A-018, SYN-D-018, SYN-B-015 and SYN-B-016 but the opening line and the sentence 'The other reports (D-04, B-02) show only routine background gas with static flow checks and no influx' make claims about 'no influx' and 'no problem' on D-04 and B-02 that go beyond the cited text, which only gives background gas and static checks without stating absence of all problems.",
+          "Synth B-02 Day 15 and Day 16 reports are said to show 'a static well and clean shakers, so no problem'; SYN-B-015 does not mention clean shakers, and the claim that there was no problem is a coverage claim the reports cannot support.",
+          "The Day 18 A-01 line 'the influx circulated out with the driller's method' is supported, but the claim that the other reports show 'no influx' is a coverage/completeness claim not stated by the cited reports."
+        ],
+        "cost_usd": 0.0,
+        "model_judged": true
+      }
     },
     {
       "id": "q51",
@@ -532,7 +680,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.005744,
       "latency_s": 8.320598200021777,
-      "retrieval_latency_s": 5.880372899991926
+      "retrieval_latency_s": 5.880372899991926,
+      "faithfulness": {
+        "verdict": "no_claims",
+        "reason": "The answer is a refusal and makes no claims.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0,
+        "model_judged": true
+      }
     },
     {
       "id": "q52",
@@ -553,7 +708,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.005238,
       "latency_s": 8.247091899975203,
-      "retrieval_latency_s": 5.584052399965003
+      "retrieval_latency_s": 5.584052399965003,
+      "faithfulness": {
+        "verdict": "no_claims",
+        "reason": "The answer is a refusal and makes no claims.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0,
+        "model_judged": true
+      }
     },
     {
       "id": "q53",
@@ -574,7 +736,14 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.004818,
       "latency_s": 8.776456899999175,
-      "retrieval_latency_s": 5.524141400004737
+      "retrieval_latency_s": 5.524141400004737,
+      "faithfulness": {
+        "verdict": "no_claims",
+        "reason": "The answer is a refusal and makes no claims.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0,
+        "model_judged": true
+      }
     },
     {
       "id": "q54",
@@ -595,7 +764,22 @@
       "first_attempt_citations_valid": true,
       "cost_usd": 0.004812,
       "latency_s": 7.579891000001226,
-      "retrieval_latency_s": 5.266373399994336
+      "retrieval_latency_s": 5.266373399994336,
+      "faithfulness": {
+        "verdict": "no_claims",
+        "reason": "The answer is a refusal and makes no claims.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0,
+        "model_judged": true
+      }
     }
-  ]
+  ],
+  "faithfulness_meta": {
+    "judge_model": "anthropic/claude-haiku-5.5",
+    "rubric_id": "7b3089a9628b",
+    "model_judged": true,
+    "cost_usd": 0.0023189,
+    "stopped_early": null,
+    "note": "model-judged, not human-reviewed; refusals (no_claims) are not scored"
+  }
 }
