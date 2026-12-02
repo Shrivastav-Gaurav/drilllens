@@ -643,3 +643,7 @@ Pass rule, written before any run of the revised judge:
 - If the judge passes, `DRILLLENS_JUDGE_METHOD` can default to `claim_by_claim`. If it fails, `single_pass` stays
   the default and the verbatim-quote and code hedge checks are added to it.
 - Baselines are not re-judged and no answers are generated until this is settled.
+
+**Accepted before the validation run.** The person accepted the claim-side allowance exactly as written above:
+a claim keeps a hedge if it says probable, probably, possible, possibly, suspected, likely, "points to", "pointed
+to", or "attributed to". This is on record before the fresh set is run.
