@@ -594,3 +594,37 @@ The claim-by-claim judge did not pass validation, so the baselines were **not** 
 skipped by design). The saved faithfulness scores remain single-pass. `python -m src.eval.judge_run` now calls the
 claim-by-claim judge, so running it would archive the single-pass scores as `faithfulness_single_pass` and write
 scores from a judge that has not passed validation; do not run it on a saved run until the judge passes. No answers were regenerated.
+
+## Hedge policy for the judge (fixed before the next validation run)
+
+A faithful answer may state a cause as firmly as its report does, and no more firmly. The policy, set by the
+person who labelled the rows, and the three human-reviewed rows that fix it:
+
+| Report wording | Counts as a hedge? | Rule for a claim that restates it |
+| --- | --- | --- |
+| "probable", "possible", "suspected", "likely", "investigation points to" | **Yes** | The claim must keep a hedge. Flat wording ("the cause was", "due to") is unfaithful. |
+| "attributed to", "assessed as", "root cause attributed to", "cause assessed as" | **No** | The claim may state the cause flatly. |
+
+Evidence (all human-reviewed):
+- **q37, labelled faithful.** The report says "Root cause attributed to a washed-out drill pipe tool joint" and the
+  answer says the drop was caused by it. "Attributed to" is not a hedge, so a flat restatement is fine.
+- **q36, labelled faithful.** The report says "Investigation points to severe PDC bit wear" and the answer says the
+  ROP drop "was attributed to" it and that "investigation pointed to" it. The answer keeps the hedge.
+- **q43, labelled unfaithful.** Its SYN-D-019 report says "Investigation points to key seating" and the answer says
+  the string stuck "due to key seating". A hedge was dropped. The same answer also restates two "Cause assessed as"
+  causes flatly; under this policy those two are fine, so q43 is unfaithful because of D-019 alone. This revises the
+  earlier reading that treated "Cause assessed as" as a hedge.
+
+How the code applies it (`src/eval/judge.py`): a claim fails the hedge check when it asserts a cause (it contains
+cause, caused, due to, because, owing to, resulted), the **report sentence** that holds its supporting quote
+contains one of the hedges in the first row, and the claim has no hedge word. The sentence is read in full, so a
+hedge the quote left out is still seen. A claim keeps the hedge if it says probable, probably, possible, possibly,
+suspected, likely, "points to" or "pointed to", or **"attributed to"**. That last allowance is a judgment call: q36's
+answer restates "investigation points to" as "attributed to", which the person labelled faithful, so "attributed
+to" counts as not asserting certainty on the claim side. The model's own `overstated` flag is still returned in each
+claim so a person can read it, but **it no longer decides the verdict**: on q37 and q36 it fired on claims that
+matched their reports.
+
+This also changes what the calibration controls should say: they must keep the report's wording, including
+"Cause assessed as" and "Root cause attributed to". The generator now does, and the seven controls that failed on
+that wording in the previous validation were not faults under this policy.
