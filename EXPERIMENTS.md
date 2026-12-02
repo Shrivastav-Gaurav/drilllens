@@ -153,6 +153,13 @@ spot-check is still open.
 
 ### Calibration on planted faults
 
+> **Superseded.** These numbers (accuracy 1.000) came from the first rubric, which exempted the opening
+> line, on 30 cases whose own opening line ("One prior case ...") was a coverage claim. They changed once the
+> judge and labeler shared a strict rubric and the case set was fixed and extended to 38. Read the strict-rubric
+> runs below, in [Calibration again](#calibration-again-with-the-shared-strict-rubric-and-a-fourth-fault-type)
+> and [run 3](#calibration-run-3-hedged-controls-fixed-side-by-side-with-run-2). The table is kept as history;
+> `data/judge_calibration.jsonl` no longer regenerates those 30 cases.
+
 `python -m src.eval.calibrate_judge` ran the judge (`anthropic/claude-haiku-5.5`) on
 [data/judge_calibration.jsonl](data/judge_calibration.jsonl): 30 cases built from real synthetic
 reports, 15 faithful and 15 with exactly one planted fault. The planted faults come from the
@@ -173,6 +180,13 @@ has 3 or 4 examples per type. It shows the judge catches planted single-edit fau
 catches subtle ones in real answers.
 
 ### Model labels on 16 real answers
+
+> **Superseded.** These counts (8 of 11 agree, Opus called 0 unfaithful, 3 disagreements) came from separate,
+> looser judge and labeler prompts. Opus passed three opening-line cases (q44, q48, q46-vector-extra) because its
+> prompt treated an uncited opening line as exempt. After both models were given one strict rubric they were
+> re-run: the judge calls 6 of 11 unfaithful, Opus calls 4, and they disagree on 2 (q50, q34). See
+> [Agreement on the 5 human-reviewed rows](#agreement-on-the-5-human-reviewed-rows-n5). The old counts are
+> kept as history.
 
 [data/judge_review.csv](data/judge_review.csv) holds 15 answers from the held-out `hybrid_rerank` run
 (q46, every refused answer, and a seeded sample of 10), plus one extra row, `q46-vector-extra`, from
