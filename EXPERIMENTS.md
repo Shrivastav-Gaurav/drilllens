@@ -148,8 +148,8 @@ Injection resistance and first-attempt citation validity were 1.000 in all three
 ## Faithfulness judge: calibration and model labels
 
 Until now no metric checked whether an answer's claims are supported by the reports it cites.
-The labels in this section are model-labelled. Eight rows were later read by a person
-([n=8 agreement section](#agreement-on-the-8-human-reviewed-rows-n8)); n=8 is small.
+The labels in this section are model-labelled. Ten rows were later read by a person
+([n=10 agreement section](#agreement-on-the-10-human-reviewed-rows-n10)); n=10 is small.
 
 ### Calibration on planted faults
 
@@ -251,7 +251,7 @@ $0.0119).
 
 **Not fixed yet.** Citation validity is 1.000 in every saved run, and it checks only the ids in each
 finding: they must exist and have been retrieved. It does not read the opening line (`summary`), which
-has no ids. In three answers a person reviewed and labelled unfaithful (human-reviewed, 3 of the 8 rows
+has no ids. In three answers a person reviewed and labelled unfaithful (human-reviewed, 3 of the 10 rows
 read), the opening line carried claims no cited report supports, and citation validity still passed:
 
 | Answer | What the opening line claimed |
@@ -264,14 +264,14 @@ The judge (before the rubric was aligned) flagged all three; the labeler passed 
 prompt treated an uncited opening line as exempt. Both now share one rubric that counts the opening line.
 What is still open is a code check: nothing in `src/query/citations.py` looks for report ids in the
 summary or for coverage phrases, so the live answer path still lets such claims through. The models' labels are
-model-labelled; the 8 rows a person has read are in
-[the agreement section](#agreement-on-the-8-human-reviewed-rows-n8).
+model-labelled; the 10 rows a person has read are in
+[the agreement section](#agreement-on-the-10-human-reviewed-rows-n10).
 
 ## Agreement on the 5 human-reviewed rows (n=5)
 
 > **Earlier snapshot.** This is the agreement when 5 rows had a person's label. Three more rows (q50, q34, q49)
 > have since been labelled; the current figures are in
-> [the n=8 section](#agreement-on-the-8-human-reviewed-rows-n8).
+> [the n=10 section](#agreement-on-the-10-human-reviewed-rows-n10).
 
 **n=5 is small.** Five rows cannot show that either model matches a person in general; one row is a
 20-point swing. Read these as a first look, not a measurement.
@@ -357,10 +357,10 @@ golden label only, so an honest refusal and a lucky one look the same.
 
 ### Known weakness: most model labels have not been read by a person
 
-Only 8 of the 16 rows have a human-reviewed `my_label` (q37, q36, q48, q44, q49, q50, q34, q46-vector-extra). The
-other 8 carry model-labelled verdicts only; 5 of those are code-marked refusals. The 3 answered rows no person has
-read are q43, q38 and q33, and both models call all three faithful. They are the rows that could show a judge false
-pass, so the 8-of-8 judge agreement says little about that. Reading them is still open.
+Only 10 of the 16 rows have a human-reviewed `my_label` (q37, q36, q48, q44, q49, q50, q34, q43, q38,
+q46-vector-extra). The other 6 carry model-labelled verdicts only; 5 of those are code-marked refusals. The one
+answered row no person has read is q33, which both models call faithful. It was checked only by a separate
+model, not by a person.
 
 ## Model-judged faithfulness on the held-out run
 
@@ -380,13 +380,16 @@ The 5 refusals (q46, q51, q52, q53, q54) make no claims and are not scored. The 
   reports cannot establish ("only one case", "no other problems", "no influx" on reports that were not cited), or
   an uncited report id (q44): q31, q44, q45, q48, q49, q50. The seventh, q34, states a hedged cause as confirmed.
   The answer prompt was never told to avoid such claims, so the score measures answer style as much as evidence.
-- **Human-reviewed:** q44, q48, q34, q49 and q50 are among the 8 rows a person read, and all five were labelled
+- **Human-reviewed:** q44, q48, q34, q49 and q50 are among the 10 rows a person read, and all five were labelled
   unfaithful, matching the judge. q31 and q45 are model-judged only.
 - **How far to trust 0.533:** the judge was 0.974 accurate on planted faults with 1 of 19 false passes (calibration
-  run 3), and agreed with the person on 8 of 8 rows (n=8; most were rows it had flagged). Neither says how often it over-flags a real
+  run 3), and agreed with the person on 9 of 10 rows (n=10; most were rows it had flagged; the miss is q43, a false pass). Neither says how often it over-flags a real
   answer. Treat 0.533 as a lower-bound-style number from a strict reader, not as the true rate of wrong answers.
 
 ## Agreement on the 8 human-reviewed rows (n=8)
+
+> **Earlier snapshot.** Two more rows (q43, q38) have since been labelled, and the judge missed one of them. Current
+> figures: [the n=10 section](#agreement-on-the-10-human-reviewed-rows-n10).
 
 A person has now labelled 8 of the 11 answered rows in [data/judge_review.csv](data/judge_review.csv):
 q49, q37, q50, q48, q36, q44, q34 and q46-vector-extra. "Human-reviewed" applies to those 8 rows only; every
@@ -462,7 +465,7 @@ answers have not been re-run yet**, so the "after" scores below are not availabl
 
 The tuning run was judged for $0.0163 (estimate $0.0054; the estimate has run about 2 to 3 times low in every
 judge run). 8 refusals are not scored. All scores are model-judged; none of the tuning-run rows has been read by
-a person (human-reviewed labels exist only for 8 held-out rows).
+a person (human-reviewed labels exist only for 10 held-out rows).
 
 ### How the new code check does on saved answers (offline, no model calls)
 
@@ -479,3 +482,38 @@ set is the cleaner test**, and there the code check catches 3 of 12 judge flags,
 disagreed with. Its misses are mostly hedged causes (q14, q19), small overstated details (q08, q58), and
 completeness claims worded differently from the list ("one matching case", "one report ... the other kick",
 unreported days). The check is a pattern list and will not catch these; the prompt change is the main lever.
+
+## Agreement on the 10 human-reviewed rows (n=10)
+
+A person has now labelled 10 of the 11 answered rows in [data/judge_review.csv](data/judge_review.csv). New since
+the n=8 section: q43 (unfaithful) and q38 (faithful). q33 is the one answered row with no human label: it was
+checked only by a separate model. "Human-reviewed" applies to the 10 labelled rows only; every other label here
+is model-labelled.
+
+| id | my_label | judge | Opus |
+| --- | --- | --- | --- |
+| q43 | unfaithful | **faithful** | **faithful** |
+| q49 | unfaithful | unfaithful | unfaithful |
+| q38 | faithful | faithful | faithful |
+| q37 | faithful | faithful | faithful |
+| q50 | unfaithful | unfaithful | faithful |
+| q48 | unfaithful | unfaithful | unfaithful |
+| q36 | faithful | faithful | faithful |
+| q44 | unfaithful | unfaithful | unfaithful |
+| q34 | unfaithful | unfaithful | faithful |
+| q46-vector-extra | unfaithful | unfaithful | unfaithful |
+
+| Comparison | Rows | Agree |
+| --- | --- | --- |
+| judge vs me | 10 human-reviewed | **9 of 10** (miss: q43) |
+| Opus vs me | 10 human-reviewed | **7 of 10** (misses: q43, q50, q34) |
+
+**The judge has a false pass on q43.** It called the answer faithful where the answer states a hedged cause as
+confirmed, the same fault the judge caught in q34. Opus passed q43 as well. Of the 4 faithful verdicts the judge
+gave on rows a person has read (q37, q36, q38, q43), 1 was wrong: **1 false pass in 4**. That is the first
+measured false pass on a real answer, and it is a small sample (4 faithful verdicts, 10 rows).
+
+**Caveats.** n=10 is small and one row moves agreement by 10 points. 8 of the 10 rows were ones the judge or
+Opus had already flagged or that were picked because of a flag, so the sample was not built to find false
+passes; q43 was found only because it was read. The planted-fault calibration saw 1 false pass in 19, a
+much lower rate on simpler faults.

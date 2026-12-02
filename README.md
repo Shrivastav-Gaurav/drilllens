@@ -112,8 +112,9 @@ reports only, never the other retrieved reports. A refusal has no claims, so cod
 `no_claims` without a model call; an answer that cites nothing is `unfaithful` without a call.
 
 A judge verdict is a model label. The judge is scored on planted-fault cases
-(`data/judge_calibration.jsonl`), and a person read 8 answers (human-reviewed: the judge agreed on 8 of 8 and Opus on 6 of 8; n=8 is small, and
-most of the 8 were rows the judge had flagged, so false passes are not yet well tested). Treat faithfulness
+(`data/judge_calibration.jsonl`), and a person read 10 answers (human-reviewed: the judge agreed on 9 of 10 and Opus on 7 of 10; n=10 is small,
+most of the 10 were rows the judge had flagged, and the judge's one miss was a false pass on q43, a hedged cause
+stated as confirmed). Treat faithfulness
 numbers as model-labelled.
 
 Judge calibration: `python -m src.eval.make_calibration` (seed 42) writes
