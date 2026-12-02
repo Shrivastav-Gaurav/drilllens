@@ -59,3 +59,18 @@ def test_compare_shows_the_faithfulness_column_and_n_a_for_older_runs():
 
 def test_summarize_ignores_results_without_a_verdict():
     assert summarize([{"id": "q1"}])["faithfulness"] is None
+
+
+def test_rejudging_keeps_the_single_pass_scores_aside():
+    from src.eval.judge_run import archive_single_pass
+    run = {"results": [{**result("q1"), "faithfulness": {"verdict": "faithful"}}],
+           "summary": {"faithfulness": 0.5, "faithfulness_detail": {"n_judged": 2}},
+           "faithfulness_meta": {"judge_model": "m", "rubric_id": "abc"}}
+    assert archive_single_pass(run)
+    assert "faithfulness" not in run["results"][0] and run["results"][0]["faithfulness_single_pass"]["verdict"] == "faithful"
+    assert run["summary"]["faithfulness_single_pass"] == {"faithfulness": 0.5, "detail": {"n_judged": 2}}
+    assert run["faithfulness_meta_single_pass"]["judge_method"] == "single_pass"
+    assert not archive_single_pass(run)          # a second call does not overwrite the archive
+    judge_run(run, {}, Budget(max_usd=1), judge=fake_judge(["faithful"]))
+    assert run["faithfulness_meta"]["judge_method"] == "claim_by_claim"
+    assert run["summary"]["faithfulness_single_pass"]["faithfulness"] == 0.5

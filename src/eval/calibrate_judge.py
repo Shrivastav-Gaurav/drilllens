@@ -17,11 +17,11 @@ from pathlib import Path
 
 from src.config import JUDGE_MODEL, REPORTS_PATH, max_usd_per_run
 from src.eval.estimate import Call, estimate, fetch_prices, print_estimate
-from src.eval.judge import JudgeOutput, build_prompt, judge_answer, score_calibration
+from src.eval.judge import ClaimJudgeOutput, judge_answer, judge_prompt, score_calibration
 from src.eval.make_calibration import OUT_PATH, load
 from src.eval.run_eval import RUNS_DIR, Budget
 
-JUDGE_OUT_TOKENS = 150   # assumed output length for the estimate
+JUDGE_OUT_TOKENS = 700   # assumed output length for the estimate (a claim list, about 10 claims)
 
 
 def reports_by_id() -> dict[str, str]:
@@ -31,8 +31,8 @@ def reports_by_id() -> dict[str, str]:
 def calibration_calls(cases: list[dict], reports: dict[str, str]) -> list[Call]:
     out = []
     for c in cases:
-        system, user = build_prompt(c["answer_text"], c["cited_report_ids"], reports)
-        out.append(Call("judge on calibration cases", JUDGE_MODEL, system, user, JudgeOutput, JUDGE_OUT_TOKENS))
+        system, user = judge_prompt(c["answer_text"], c["cited_report_ids"], reports)
+        out.append(Call("judge on calibration cases", JUDGE_MODEL, system, user, ClaimJudgeOutput, JUDGE_OUT_TOKENS))
     return out
 
 
@@ -74,14 +74,14 @@ def main() -> None:
         verdicts[c["id"]] = r.verdict
         rows.append({"id": c["id"], "label": c["label"], "fault_type": c["fault_type"],
                      "control_for": c["control_for"], "verdict": r.verdict, "reason": r.reason,
-                     "unsupported_claims": r.unsupported_claims, "cost_usd": r.cost_usd})
+                     "unsupported_claims": r.unsupported_claims, "claims": r.claims, "cost_usd": r.cost_usd})
     done = [c for c in cases if c["id"] in verdicts]
     scores = score_calibration(done, verdicts)
     print_scores(scores)
     print(f"\njudge {JUDGE_MODEL}  cases {len(done)}/{len(cases)}  spent ${budget.spent_usd:.4f}"
           f"  cache {cache.hits if cache else 0} hits / {cache.misses if cache else 0} misses")
     payload = {"timestamp": dt.datetime.now().strftime("%Y%m%d-%H%M%S"), "kind": "judge-calibration",
-               "judge_model": JUDGE_MODEL, "labels": "planted faults, set by the generator (not model-labelled)",
+               "judge_model": JUDGE_MODEL, "judge_method": "claim_by_claim", "labels": "planted faults, set by the generator (not model-labelled)",
                "budget": {"max_usd": budget.max_usd, "spent_usd": budget.spent_usd, "stopped_early": stopped},
                "scores": scores, "results": rows}
     if a.save_as:

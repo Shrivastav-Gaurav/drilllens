@@ -21,12 +21,12 @@ from pathlib import Path
 from src.config import JUDGE_MODEL, max_usd_per_run
 from src.eval.calibrate_judge import JUDGE_OUT_TOKENS, reports_by_id
 from src.eval.estimate import Call, estimate, fetch_prices, print_estimate
-from src.eval.judge import RUBRIC, JudgeOutput, build_prompt, judge_answer
+from src.eval.judge import CLAIM_SYSTEM, ClaimJudgeOutput, judge_answer, judge_prompt
 from src.eval.run_eval import Budget
 
 
 def rubric_id() -> str:
-    return hashlib.sha256(RUBRIC.encode("utf-8")).hexdigest()[:12]
+    return hashlib.sha256(CLAIM_SYSTEM.encode("utf-8")).hexdigest()[:12]
 
 
 def judge_calls(run: dict, reports: dict[str, str]) -> list[Call]:
@@ -34,8 +34,8 @@ def judge_calls(run: dict, reports: dict[str, str]) -> list[Call]:
     for r in run["results"]:
         if r["refused"] or not r["cited_report_ids"]:
             continue
-        system, user = build_prompt(r["answer_text"], r["cited_report_ids"], reports)
-        out.append(Call("faithfulness judge on the run's answers", JUDGE_MODEL, system, user, JudgeOutput,
+        system, user = judge_prompt(r["answer_text"], r["cited_report_ids"], reports)
+        out.append(Call("faithfulness judge on the run's answers", JUDGE_MODEL, system, user, ClaimJudgeOutput,
                         JUDGE_OUT_TOKENS))
     return out
 
@@ -49,8 +49,24 @@ def summarize(results: list[dict]) -> dict:
                                                        for r in results)}}
 
 
+def archive_single_pass(run: dict) -> bool:
+    """Move scores from the earlier single-pass judge aside, so re-judging keeps them. True if anything moved."""
+    meta = run.get("faithfulness_meta")
+    if not meta or meta.get("judge_method") == "claim_by_claim" or "faithfulness_single_pass" in run["summary"]:
+        return False
+    for r in run["results"]:
+        if "faithfulness" in r:
+            r["faithfulness_single_pass"] = r.pop("faithfulness")
+    s = run["summary"]
+    s["faithfulness_single_pass"] = {"faithfulness": s.pop("faithfulness", None),
+                                     "detail": s.pop("faithfulness_detail", None)}
+    run["faithfulness_meta_single_pass"] = {**run.pop("faithfulness_meta"), "judge_method": "single_pass"}
+    return True
+
+
 def judge_run(run: dict, reports: dict[str, str], budget: Budget, cache=None, judge=judge_answer) -> str | None:
     """Judge every result in `run` in place. Returns a stop reason if the spend cap ended it early."""
+    archive_single_pass(run)
     stopped, last, done = None, 0.0, 0
     for r in run["results"]:
         if not budget.allows(last):
@@ -61,10 +77,11 @@ def judge_run(run: dict, reports: dict[str, str], budget: Budget, cache=None, ju
         last = j.cost_usd
         done += 1
         r["faithfulness"] = {"verdict": j.verdict, "reason": j.reason, "unsupported_claims": j.unsupported_claims,
-                             "cost_usd": j.cost_usd, "model_judged": True}
+                             "claims": j.claims, "cost_usd": j.cost_usd, "model_judged": True}
     judged_ids = [r for r in run["results"] if "faithfulness" in r]
     run["summary"].update(summarize(judged_ids))
-    run["faithfulness_meta"] = {"judge_model": JUDGE_MODEL, "rubric_id": rubric_id(), "model_judged": True,
+    run["faithfulness_meta"] = {"judge_model": JUDGE_MODEL, "rubric_id": rubric_id(), "judge_method": "claim_by_claim",
+                                "model_judged": True,
                                 "cost_usd": budget.spent_usd, "stopped_early": stopped,
                                 "note": "model-judged, not human-reviewed; refusals (no_claims) are not scored"}
     return stopped
