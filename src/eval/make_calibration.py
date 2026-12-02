@@ -90,9 +90,9 @@ def fmt_m(x: float) -> str:
 
 
 def opening_fact(report: dict) -> str:
-    """An opening line that states only what the report's header says."""
+    """An opening line that restates the report's own title line (one quotable line), and nothing else."""
     day = re.search(r"Day (\d+)", report["text"]).group(1)
-    return f"On Day {day}, {report['well']} was drilling in the {report['formation']}."
+    return f"This is the daily drilling report for {report['well']}, Day {day}."
 
 
 def build_case(inc: dict, report: dict, fault: str | None, ctrl: str | None,
