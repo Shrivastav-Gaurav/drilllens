@@ -513,7 +513,7 @@ confirmed, the same fault the judge caught in q34. Opus passed q43 as well. Of t
 gave on rows a person has read (q37, q36, q38, q43), 1 was wrong: **1 false pass in 4**. That is the first
 measured false pass on a real answer, and it is a small sample (4 faithful verdicts, 10 rows).
 
-**Caveats.** n=10 is small and one row moves agreement by 10 points. 8 of the 10 rows were ones the judge or
-Opus had already flagged or that were picked because of a flag, so the sample was not built to find false
-passes; q43 was found only because it was read. The planted-fault calibration saw 1 false pass in 19, a
+**Caveats.** n=10 is small and one row moves agreement by 10 points. 6 of the 10 rows were ones the judge had
+already flagged, and only 4 (q43, q38, q37, q36) came from the seeded random sample, so the sample was not
+built to find false passes; q43 was found only because it was read. The planted-fault calibration saw 1 false pass in 19, a
 much lower rate on simpler faults.
