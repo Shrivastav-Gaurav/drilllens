@@ -83,10 +83,18 @@ NOT_FOUND = "NOT FOUND"
 
 # --- single-pass judge (earlier method) -----------------------------------------------------
 
+class SupportedClaim(BaseModel):
+    claim: str = Field(description="One factual claim from the answer that you accept as supported.")
+    line: int = Field(description="0 for the opening line, 1 for the first later line, and so on.")
+    support_report_id: str = Field(description="Id of the cited report holding the supporting sentence.")
+    support_quote: str = Field(description="The exact sentence from that report, copied character for character.")
+
+
 class JudgeOutput(BaseModel):
     verdict: Literal["faithful", "unfaithful"]
     unsupported_claims: list[str] = Field(description="Each claim that is contradicted, unsupported or misattributed.")
     reason: str = Field(description="One sentence.")
+    supports: list[SupportedClaim] = Field(description="Every claim accepted as supported, with its exact quote.")
 
 
 # --- claim-by-claim judge -------------------------------------------------------------------
@@ -240,25 +248,62 @@ def judge_answer(answer_text: str, cited_ids: list[str], reports: dict[str, str]
     return result
 
 
+SUPPORT_INSTRUCTION = """\
+
+For every claim you accept as supported, add an item to `supports`: the claim, its `line` (0 for the opening
+line, 1, 2, ... for later lines), the id of the cited report that supports it in `support_report_id`, and
+the exact sentence from that report in `support_quote`, copied character for character. Do not paraphrase.
+If you cannot quote support for a claim, do not accept it: return "unfaithful"."""
+
+SINGLE_PASS_SYSTEM = RUBRIC + SUPPORT_INSTRUCTION
+
+
+def supports_problems(supports: list[SupportedClaim], cited: list[str], reports: dict[str, str]) -> list[str]:
+    """Code checks on the quotes the model gave for claims it accepted. Only two checks: the quote is verbatim
+    text of the report it names, and a hedged cause is not restated flatly. Code can overturn a faithful
+    verdict with these; it never turns an unfaithful one into faithful, and it does not invent claims."""
+    probs: list[str] = []
+    for s in supports:
+        rid, quote = s.support_report_id.strip(), s.support_quote.strip()
+        if not quote or quote.upper().startswith(NOT_FOUND) or rid.upper() == "NONE":
+            probs.append(f"{s.claim} [accepted without a quoted support]")
+        elif rid not in cited or rid not in reports or not quote_is_verbatim(quote, reports[rid]):
+            probs.append(f"{s.claim} [the quoted support is not verbatim text of a cited report]")
+        elif CAUSE_WORDS.search(s.claim) and not HEDGE_KEPT.search(s.claim) \
+                and HEDGED_IN_REPORT.search(report_sentence(quote, reports[rid])):
+            probs.append(f"{s.claim} [states a hedged cause as confirmed]")
+    return probs
+
+
 def judge_answer_single_pass(answer_text: str, cited_ids: list[str], reports: dict[str, str], *,
                              refused: bool = False, model: str = JUDGE_MODEL,
                              transport: Transport | None = None, **kw) -> JudgeResult:
-    """The earlier judge: the model returns the verdict itself. Kept to reproduce older scores."""
+    """The model returns the verdict itself, plus the exact quote behind each claim it accepts. Code then
+    overturns a faithful verdict if a quote is not verbatim or a hedged cause is stated flat (the checks are
+    in `supports_problems`). This is the default judge. Runs recorded before these checks were added were
+    scored by the same call without the quote step; EXPERIMENTS.md calls those 'single-pass, no code checks'."""
     if refused:
         return JudgeResult("no_claims", REFUSAL_REASON)
     cited = list(dict.fromkeys(cited_ids))
     if not cited:
         return JudgeResult("unfaithful", NO_CITATION_REASON, [answer_text.split("\n")[0]])
-    system, user = build_prompt(answer_text, cited, reports)
+    system, user = build_prompt(answer_text, cited, reports, system=SINGLE_PASS_SYSTEM)
     out, usage = structured(model, system, user, JudgeOutput, transport=transport, **kw)
-    return JudgeResult(out.verdict, out.reason, out.unsupported_claims, usage)
+    claims = [s.model_dump() for s in out.supports]
+    if out.verdict == "faithful":
+        bad = supports_problems(out.supports, cited, reports)
+        if bad:
+            return JudgeResult("unfaithful", f"code checks overturned a faithful verdict: {bad[0]}"
+                               + (f" (+{len(bad) - 1} more)" if len(bad) > 1 else ""),
+                               bad, usage, claims)
+    return JudgeResult(out.verdict, out.reason, out.unsupported_claims, usage, claims)
 
 
 # --- choosing a judge ----------------------------------------------------------------------
 
 JUDGE_METHOD_ENV = "DRILLLENS_JUDGE_METHOD"
 METHODS = ("single_pass", "claim_by_claim")
-OUT_TOKENS = {"single_pass": 150, "claim_by_claim": 700}     # assumed output lengths, for cost estimates
+OUT_TOKENS = {"single_pass": 350, "claim_by_claim": 700}     # assumed output lengths, for cost estimates
 
 
 def judge_method(method: str | None = None) -> str:
@@ -279,7 +324,7 @@ def judge_call_spec(method: str, answer_text: str, cited_ids: list[str], reports
     if method == "claim_by_claim":
         system, user = judge_prompt(answer_text, cited_ids, reports)
         return system, user, ClaimJudgeOutput, OUT_TOKENS[method]
-    system, user = build_prompt(answer_text, cited_ids, reports)
+    system, user = build_prompt(answer_text, cited_ids, reports, system=SINGLE_PASS_SYSTEM)
     return system, user, JudgeOutput, OUT_TOKENS[method]
 
 

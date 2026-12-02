@@ -21,12 +21,12 @@ from pathlib import Path
 from src.config import JUDGE_MODEL, max_usd_per_run
 from src.eval.calibrate_judge import reports_by_id
 from src.eval.estimate import Call, estimate, fetch_prices, print_estimate
-from src.eval.judge import CLAIM_SYSTEM, RUBRIC, judge_call_spec, judge_fn, judge_method
+from src.eval.judge import CLAIM_SYSTEM, SINGLE_PASS_SYSTEM, judge_call_spec, judge_fn, judge_method
 from src.eval.run_eval import Budget
 
 
 def rubric_id(method: str = "claim_by_claim") -> str:
-    return hashlib.sha256((CLAIM_SYSTEM if method == "claim_by_claim" else RUBRIC).encode("utf-8")).hexdigest()[:12]
+    return hashlib.sha256((CLAIM_SYSTEM if method == "claim_by_claim" else SINGLE_PASS_SYSTEM).encode("utf-8")).hexdigest()[:12]
 
 
 def judge_calls(run: dict, reports: dict[str, str], method: str | None = None) -> list[Call]:
@@ -50,12 +50,23 @@ def summarize(results: list[dict]) -> dict:
                                                        for r in results)}}
 
 
+def variant_for(method: str) -> str:
+    return "claim_by_claim" if method == "claim_by_claim" else "single_pass_checked"
+
+
+def variant_of(meta: dict) -> str:
+    """Which judge produced a run's scores. Runs saved before the code checks existed have no variant."""
+    if meta.get("judge_variant"):
+        return meta["judge_variant"]
+    return "claim_by_claim" if meta.get("judge_method") == "claim_by_claim" else "single_pass_no_checks"
+
+
 def archive_prior_scores(run: dict, new_method: str) -> bool:
     """Keep scores from a different judge method aside as `faithfulness_<method>`, so re-judging does not lose
     them. A run saved before the method was recorded counts as single_pass. True if anything moved."""
     meta = run.get("faithfulness_meta")
-    prior = (meta or {}).get("judge_method", "single_pass")
-    if not meta or prior == new_method or f"faithfulness_{prior}" in run["summary"]:
+    prior = variant_of(meta) if meta else None
+    if not meta or prior == variant_for(new_method) or f"faithfulness_{prior}" in run["summary"]:
         return False
     for r in run["results"]:
         if "faithfulness" in r:
@@ -63,7 +74,7 @@ def archive_prior_scores(run: dict, new_method: str) -> bool:
     s = run["summary"]
     s[f"faithfulness_{prior}"] = {"faithfulness": s.pop("faithfulness", None),
                                   "detail": s.pop("faithfulness_detail", None)}
-    run[f"faithfulness_meta_{prior}"] = {**run.pop("faithfulness_meta"), "judge_method": prior}
+    run[f"faithfulness_meta_{prior}"] = {**run.pop("faithfulness_meta"), "judge_variant": prior}
     return True
 
 
@@ -93,6 +104,8 @@ def judge_run(run: dict, reports: dict[str, str], budget: Budget, cache=None, ju
     judged_ids = [r for r in run["results"] if "faithfulness" in r]
     run["summary"].update(summarize(judged_ids))
     run["faithfulness_meta"] = {"judge_model": JUDGE_MODEL, "rubric_id": rubric_id(method), "judge_method": method,
+                                "judge_variant": variant_for(method),
+                                "code_checks": ["verbatim_quote", "hedge"],
                                 "model_judged": True,
                                 "cost_usd": budget.spent_usd, "stopped_early": stopped,
                                 "note": "model-judged, not human-reviewed; refusals (no_claims) are not scored"}

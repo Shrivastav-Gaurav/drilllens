@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from src.eval.judge import (CLAIM_SYSTEM, NO_CITATION_REASON, RUBRIC, build_prompt, judge_answer,
+from src.eval.judge import (CLAIM_SYSTEM, NO_CITATION_REASON, RUBRIC, SINGLE_PASS_SYSTEM, build_prompt, judge_answer,
                             judge_answer_single_pass, judge_prompt, line_ids, quote_is_verbatim,
                             render_answer, score_calibration)
 from src.llm import Usage
@@ -178,21 +178,65 @@ def test_duplicate_cited_ids_are_sent_once():
     assert t.calls[0][2].count('<report id="SYN-A-004">') == 1
 
 
-# --- earlier single-pass judge (kept) -------------------------------------------------------
+# --- single-pass judge (the default) with code checks ---------------------------------------
 
 class SinglePassTransport:
-    def __init__(self, verdict):
-        self.verdict, self.calls = verdict, []
+    def __init__(self, verdict, supports=(), claims=()):
+        self.verdict, self.supports, self.calls = verdict, list(supports), []
+        self.claims = list(claims)
 
     def __call__(self, model, system, user, schema):
         self.calls.append(system)
-        return json.dumps({"verdict": self.verdict, "unsupported_claims": ["x"], "reason": "because"}), Usage(model=model)
+        return json.dumps({"verdict": self.verdict, "unsupported_claims": self.claims, "reason": "because",
+                           "supports": self.supports}), Usage(model=model, cost_usd=0.002)
 
 
-def test_single_pass_judge_still_takes_the_models_verdict():
-    t = SinglePassTransport("unfaithful")
+def support(text="Losses at 629 m", rid="SYN-A-004", quote="Lost returns at 629 m.", line=1):
+    return {"claim": text, "line": line, "support_report_id": rid, "support_quote": quote}
+
+
+def single(verdict, *supports, answer=ANSWER):
+    return judge_answer_single_pass(answer, ["SYN-A-004"], REPORTS, transport=SinglePassTransport(verdict, supports),
+                                    cache=None)
+
+
+def test_single_pass_uses_the_support_instruction_and_still_takes_the_models_verdict():
+    t = SinglePassTransport("unfaithful", claims=["x"])
     r = judge_answer_single_pass(ANSWER, ["SYN-A-004"], REPORTS, transport=t, cache=None)
-    assert r.verdict == "unfaithful" and t.calls == [RUBRIC]
+    assert r.verdict == "unfaithful" and t.calls == [SINGLE_PASS_SYSTEM] and SINGLE_PASS_SYSTEM.startswith(RUBRIC)
+    assert "exact sentence" in SINGLE_PASS_SYSTEM and r.cost_usd == 0.002
+
+
+def test_a_faithful_verdict_with_verbatim_quotes_stands():
+    assert single("faithful", support()).verdict == "faithful"
+
+
+def test_a_faithful_verdict_is_overturned_when_a_quote_is_not_verbatim():
+    r = single("faithful", support(quote="Lost returns at 1147 m."))
+    assert r.verdict == "unfaithful" and "overturned" in r.reason and "not verbatim" in r.unsupported_claims[0]
+
+
+def test_a_faithful_verdict_is_overturned_when_a_claim_is_accepted_without_a_quote():
+    r = single("faithful", support(quote="NOT FOUND", rid="NONE"))
+    assert r.verdict == "unfaithful" and "without a quoted support" in r.unsupported_claims[0]
+
+
+def test_a_faithful_verdict_is_overturned_when_a_hedged_cause_is_stated_flat_and_stands_if_it_keeps_the_hedge():
+    q = "Probable cause: induced fractures."
+    assert single("faithful", support("The cause was induced fractures", quote=q)).verdict == "unfaithful"
+    assert single("faithful", support("The probable cause was induced fractures", quote=q)).verdict == "faithful"
+    assert single("faithful", support("The cause was attributed to induced fractures", quote=q)).verdict == "faithful"
+
+
+def test_code_never_turns_an_unfaithful_verdict_faithful_and_does_not_invent_claims():
+    assert single("unfaithful", support()).verdict == "unfaithful"
+    assert single("faithful").verdict == "faithful"      # no quotes given: nothing for the checks to veto
+
+
+def test_the_default_judge_method_is_single_pass_with_checks(monkeypatch):
+    from src.eval.judge import judge_fn, judge_method
+    monkeypatch.delenv("DRILLLENS_JUDGE_METHOD", raising=False)
+    assert judge_method() == "single_pass" and judge_fn() is judge_answer_single_pass
 
 
 def test_render_answer_layout():

@@ -67,13 +67,13 @@ def test_rejudging_keeps_the_single_pass_scores_aside():
            "summary": {"faithfulness": 0.5, "faithfulness_detail": {"n_judged": 2}},
            "faithfulness_meta": {"judge_model": "m", "rubric_id": "abc"}}
     assert archive_single_pass(run)
-    assert "faithfulness" not in run["results"][0] and run["results"][0]["faithfulness_single_pass"]["verdict"] == "faithful"
-    assert run["summary"]["faithfulness_single_pass"] == {"faithfulness": 0.5, "detail": {"n_judged": 2}}
-    assert run["faithfulness_meta_single_pass"]["judge_method"] == "single_pass"
+    assert "faithfulness" not in run["results"][0] and run["results"][0]["faithfulness_single_pass_no_checks"]["verdict"] == "faithful"
+    assert run["summary"]["faithfulness_single_pass_no_checks"] == {"faithfulness": 0.5, "detail": {"n_judged": 2}}
+    assert run["faithfulness_meta_single_pass_no_checks"]["judge_variant"] == "single_pass_no_checks"
     assert not archive_single_pass(run)          # a second call does not overwrite the archive
     judge_run(run, {}, Budget(max_usd=1), judge=fake_judge(["faithful"]), method="claim_by_claim")
     assert run["faithfulness_meta"]["judge_method"] == "claim_by_claim"
-    assert run["summary"]["faithfulness_single_pass"]["faithfulness"] == 0.5
+    assert run["summary"]["faithfulness_single_pass_no_checks"]["faithfulness"] == 0.5
 
 
 def test_judge_run_defaults_to_the_single_pass_judge(monkeypatch):
@@ -104,3 +104,14 @@ def test_estimate_calls_follow_the_method():
     run = run_of({**result("q1"), "answer_text": "a"})
     assert judge_calls(run, {"SYN-A-1": "t"}, "single_pass")[0].schema is JudgeOutput
     assert judge_calls(run, {"SYN-A-1": "t"}, "claim_by_claim")[0].schema is ClaimJudgeOutput
+
+
+def test_default_rejudge_of_an_old_single_pass_run_archives_it_as_no_checks():
+    from src.eval.judge_run import archive_prior_scores
+    old = {"results": [{**result("q1"), "faithfulness": {"verdict": "unfaithful"}}],
+           "summary": {"faithfulness": 0.0, "faithfulness_detail": {}}, "faithfulness_meta": {"judge_model": "m"}}
+    assert archive_prior_scores(old, "single_pass")
+    assert old["results"][0]["faithfulness_single_pass_no_checks"]["verdict"] == "unfaithful"
+    judge_run(old, {}, Budget(max_usd=1), judge=fake_judge(["faithful"]), method="single_pass")
+    assert old["faithfulness_meta"]["judge_variant"] == "single_pass_checked"
+    assert old["faithfulness_meta"]["code_checks"] == ["verbatim_quote", "hedge"]
