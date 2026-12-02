@@ -374,10 +374,10 @@ actual: $0.0023 (cap $0.05). **This number is model-judged.** Only the rows note
 The 5 refusals (q46, q51, q52, q53, q54) make no claims and are not scored. The vector held-out run and the
 40-question tuning run have no faithfulness score yet, so there is no before and after.
 
-- **Six of the seven flags are about the opening line**, and mostly coverage or completeness claims the cited
-  reports cannot establish ("only one case", "no other problems", "two failures recorded"), or an uncited report
-  id (q44). The seventh, q34, is a hedged cause stated as confirmed. The retrieval and answer prompts were never
-  told to avoid these claims, so the score measures the answer style as much as the evidence.
+- **All seven flagged claims sit in the opening line.** Six are coverage or completeness claims the cited
+  reports cannot establish ("only one case", "no other problems", "no influx" on reports that were not cited), or
+  an uncited report id (q44): q31, q44, q45, q48, q49, q50. The seventh, q34, states a hedged cause as confirmed.
+  The answer prompt was never told to avoid such claims, so the score measures answer style as much as evidence.
 - **Human-reviewed:** q44 and q48 are among the 5 rows a person read, and both were labelled unfaithful, matching
   the judge. q31, q45, q34, q49 and q50 are model-judged only; q34, q49 and q50 have been read by nobody whose label
   is saved in the repo yet.
