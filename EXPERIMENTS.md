@@ -359,3 +359,28 @@ has read are q43, q38, q33, q49, q50 and q34. q43, q38 and q33 are faithful by b
 unfaithful by both, and q50 and q34 are the only rows where the judge and Opus disagree. The 5/5 agreement
 figures therefore say nothing about those rows. The 5-answer human spot-check is done; a review of the
 contested and unread rows is still open.
+
+## Model-judged faithfulness on the held-out run
+
+`python -m src.eval.judge_run src/eval/runs/s2-final-heldout-hybrid-rerank.json` judged the 20 held-out
+`hybrid_rerank` answers with `anthropic/claude-haiku-5.5` and the shared strict rubric. The scores are in the
+run file and in the `compare.py` table. Estimate before the run: $0.0008 (10 of 15 calls already cached);
+actual: $0.0023 (cap $0.05). **This number is model-judged.** Only the rows noted below were read by a person.
+
+| Run | n | answered | model-judged faithfulness | unfaithful |
+| --- | --- | --- | --- | --- |
+| s2-final-heldout-hybrid-rerank | 20 | 15 | **0.533** (8 of 15) | 7: q31, q34, q44, q45, q48, q49, q50 |
+
+The 5 refusals (q46, q51, q52, q53, q54) make no claims and are not scored. The vector held-out run and the
+40-question tuning run have no faithfulness score yet, so there is no before and after.
+
+- **Six of the seven flags are about the opening line**, and mostly coverage or completeness claims the cited
+  reports cannot establish ("only one case", "no other problems", "two failures recorded"), or an uncited report
+  id (q44). The seventh, q34, is a hedged cause stated as confirmed. The retrieval and answer prompts were never
+  told to avoid these claims, so the score measures the answer style as much as the evidence.
+- **Human-reviewed:** q44 and q48 are among the 5 rows a person read, and both were labelled unfaithful, matching
+  the judge. q31, q45, q34, q49 and q50 are model-judged only; q34, q49 and q50 have been read by nobody whose label
+  is saved in the repo yet.
+- **How far to trust 0.533:** the judge was 0.974 accurate on planted faults with 1 of 19 false passes (calibration
+  run 3), and agreed with the person on 5 of 5 rows (n=5). Neither says how often it over-flags a real
+  answer. Treat 0.533 as a lower-bound-style number from a strict reader, not as the true rate of wrong answers.

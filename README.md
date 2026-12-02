@@ -123,6 +123,16 @@ is a control for one fault type. `python -m src.eval.calibrate_judge --estimate`
 first; without `--estimate` it runs the judge and prints accuracy, false-pass and false-fail rate per
 fault type. These planted labels come from the generator, so they are not model-labelled.
 
+### Model-judged faithfulness in run files
+
+`python -m src.eval.judge_run RUN.json` (add `--estimate` to see the cost first) judges each answered question in a
+saved run and writes a `faithfulness` entry per result and a `faithfulness` score in the run summary;
+`python -m src.eval.compare` shows it as a column. The score is **model-judged**: the share of answered
+questions that the judge model called faithful, under the strict rubric. Refusals make no claims, so they are
+marked `no_claims` and not scored. It is not a human-reviewed score. So far only the held-out
+`hybrid_rerank` run has one (8 of 15, 0.533; see [EXPERIMENTS.md](EXPERIMENTS.md#model-judged-faithfulness-on-the-held-out-run)).
+`run_eval` does not call the judge yet.
+
 ### Model labels on real answers
 
 `python -m src.eval.judge_review` picks 15 answers from the held-out `hybrid_rerank` run (q46, every
