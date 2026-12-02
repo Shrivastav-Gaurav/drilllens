@@ -17,7 +17,7 @@ from pathlib import Path
 from src.eval.metrics import mrr_at_k, recall_at_k
 
 COLS = [("recall@5", "recall@5", 3), ("mrr@5", "MRR@5", 3), ("refusal_accuracy", "refusal acc", 3),
-        ("citation_validity", "citation validity", 3), ("cost_usd_mean", "cost/q USD", 4),
+        ("citation_validity", "citation validity", 3), ("faithfulness", "faithfulness (model-judged)", 3), ("cost_usd_mean", "cost/q USD", 4),
         ("retrieval_latency_s_mean", "retrieval s (mean)", 3), ("latency_s_p50", "p50 s", 2),
         ("latency_s_p95", "p95 s", 2)]
 
