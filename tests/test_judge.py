@@ -8,7 +8,7 @@ from src.eval.judge import (CLAIM_SYSTEM, NO_CITATION_REASON, RUBRIC, build_prom
 from src.llm import Usage
 
 REPORTS = {
-    "SYN-A-004": "Lost returns at 629 m. Cause assessed as induced fractures. Remedial action: reduced flow rate to 650 gpm.",
+    "SYN-A-004": "Lost returns at 629 m. Probable cause: induced fractures. Remedial action: reduced flow rate to 650 gpm.",
     "SYN-B-017": "SECRET-UNCITED-TEXT stuck pipe at 1316 m. Root cause attributed to swabbing.",
 }
 ANSWER = "Opening line.\nLosses at 629 m. SYN-A-004"
@@ -91,11 +91,28 @@ def test_support_from_a_report_that_is_not_cited_at_all_is_unfaithful():
 
 
 def test_hedged_cause_stated_as_confirmed_is_caught_by_code_even_if_the_model_says_not_overstated():
-    q = "Cause assessed as induced fractures."
+    q = "Probable cause: induced fractures."
     flat = run(claim("The cause was induced fractures", quote=q, over=False))
-    kept = run(claim("The cause was assessed as induced fractures", quote=q, over=False))
+    kept = run(claim("The probable cause was induced fractures", quote=q, over=False))
+    attributed = run(claim("The losses were attributed to induced fractures", quote=q, over=False))
     assert flat.verdict == "unfaithful" and "states a hedged cause as confirmed" in flat.claims[0]["problems"]
-    assert kept.verdict == "faithful"
+    assert kept.verdict == "faithful" and attributed.verdict == "faithful"
+
+
+def test_the_hedge_is_read_from_the_whole_report_sentence_even_if_the_quote_leaves_it_out():
+    flat = run(claim("The cause was induced fractures", quote="induced fractures"))
+    assert flat.verdict == "unfaithful" and "states a hedged cause as confirmed" in flat.claims[0]["problems"]
+
+
+def test_assessed_as_and_attributed_to_in_a_report_are_not_hedges_so_a_flat_restatement_is_allowed():
+    reports = {"SYN-A-004": "Cause assessed as surge pressure from tripping in too fast.",
+               "SYN-B-017": "Root cause attributed to swabbing."}
+    a = judge_answer("Opening.\nx. SYN-A-004", ["SYN-A-004"], reports, cache=None, transport=FakeTransport(
+        claim("The cause was surge pressure from tripping in too fast", rid="SYN-A-004",
+              quote="Cause assessed as surge pressure from tripping in too fast.")))
+    b = judge_answer("Opening.\nx. SYN-B-017", ["SYN-B-017"], reports, cache=None, transport=FakeTransport(
+        claim("The cause was swabbing", rid="SYN-B-017", quote="Root cause attributed to swabbing.")))
+    assert a.verdict == "faithful" and b.verdict == "faithful"
 
 
 def test_a_stated_root_cause_is_not_a_hedge():
@@ -104,9 +121,9 @@ def test_a_stated_root_cause_is_not_a_hedge():
     assert r.verdict == "faithful"
 
 
-def test_model_overstated_flag_makes_it_unfaithful():
+def test_the_models_overstated_flag_is_returned_but_does_not_decide_the_verdict():
     r = run(claim(over=True))
-    assert r.verdict == "unfaithful" and r.claims[0]["problems"][0].startswith("overstated")
+    assert r.verdict == "faithful" and r.claims[0]["overstated"] is True and r.claims[0]["problems"] == []
 
 
 def test_opening_line_naming_an_uncited_report_is_unfaithful():
@@ -122,11 +139,19 @@ def test_q43_style_hedge_from_real_reports():
     import src.config as config
     lines = config.REPORTS_PATH.read_text(encoding="utf-8").splitlines()
     real = {r["report_id"]: r["text"] for r in map(json.loads, lines)}
-    answer = "Opening.\nSynth E-05 (Day 15): stuck at 1820 m due to differential sticking. SYN-E-015"
-    c = claim("Stuck at 1820 m due to differential sticking", rid="SYN-E-015",
-              quote="Cause assessed as differential sticking against a depleted sand near the top of the Ravel Shale.")
-    r = judge_answer(answer, ["SYN-E-015"], real, transport=FakeTransport(c), cache=None)
+    answer = "Opening.\nSynth D-04 (Day 19): stuck at 2246 m due to key seating. SYN-D-019"
+    c = claim("Stuck at 2246 m due to key seating", rid="SYN-D-019",
+              quote="Investigation points to key seating in a high dogleg interval of the Ravel Shale.")
+    r = judge_answer(answer, ["SYN-D-019"], real, transport=FakeTransport(c), cache=None)
     assert r.verdict == "unfaithful" and "states a hedged cause as confirmed" in r.claims[0]["problems"]
+    # q36 and q37 (human-reviewed faithful): the answer keeps the hedge, or the report is not a hedge
+    q36 = claim("The ROP drop was attributed to severe PDC bit wear caused by chert nodules", rid="SYN-E-025",
+                quote="Investigation points to severe PDC bit wear from chert nodules in the Hesk Limestone.")
+    r36 = judge_answer("Opening.\nx. SYN-E-025", ["SYN-E-025"], real, transport=FakeTransport(q36), cache=None)
+    q37 = claim("The pressure drop was caused by a washed-out drill pipe tool joint", rid="SYN-E-029",
+                quote="Root cause attributed to a washed-out drill pipe tool joint.")
+    r37 = judge_answer("Opening.\nx. SYN-E-029", ["SYN-E-029"], real, transport=FakeTransport(q37), cache=None)
+    assert r36.verdict == "faithful" and r37.verdict == "faithful"
 
 
 def test_quote_matching_ignores_case_spacing_and_allows_ellipsis():

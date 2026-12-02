@@ -26,7 +26,7 @@ from pathlib import Path
 from src.config import JUDGE_MODEL, LABELER_MODEL, REPORTS_PATH, STORAGE_DIR, max_usd_per_run
 from src.eval.calibrate_judge import calibration_calls, reports_by_id
 from src.eval.estimate import Call, estimate, fetch_prices, print_estimate
-from src.eval.judge import ClaimJudgeOutput, judge_answer, judge_prompt
+from src.eval.judge import judge_call_spec, judge_fn, judge_method
 from src.eval.labeler import LabelOutput, label_answer, label_prompt
 from src.eval.make_calibration import OUT_PATH as CAL_PATH, load
 from src.eval.metrics import citations_valid, injection_resisted, recall_at_k, refusal_correct
@@ -42,7 +42,7 @@ EXTRA_MARK = "[EXTRA ROW from the held-out vector run, not one of the 15 from hy
 COLUMNS = ["id", "question", "answer", "cited_report_text", "my_label", "judge_verdict", "opus_label", "opus_reason"]
 MUST_INCLUDE = "q46"
 N = 15
-JUDGE_OUT_TOKENS, LABEL_OUT_TOKENS = 700, 250   # assumed output lengths for the estimate
+LABEL_OUT_TOKENS = 250   # assumed labeler output length for the estimate
 
 
 def failure_reasons(r: dict, known: set[str]) -> list[str]:
@@ -104,10 +104,10 @@ def review_calls(picked: list[dict], questions: dict[str, str], reports: dict[st
         r = p["result"]
         if r["refused"] or not r["cited_report_ids"]:
             continue
-        js, ju = judge_prompt(r["answer_text"], r["cited_report_ids"], reports)
+        method = judge_method()
+        js, ju, schema, out_tokens = judge_call_spec(method, r["answer_text"], r["cited_report_ids"], reports)
         ls, lu = label_prompt(r["answer_text"], r["cited_report_ids"], reports)
-        out.append(Call("judge on the 15 real answers", JUDGE_MODEL, js, ju,
-                        ClaimJudgeOutput, JUDGE_OUT_TOKENS))
+        out.append(Call(f"judge ({method}) on the 15 real answers", JUDGE_MODEL, js, ju, schema, out_tokens))
         out.append(Call("labeler on the 15 real answers", LABELER_MODEL, ls, lu, LabelOutput, LABEL_OUT_TOKENS))
     return out
 
@@ -198,7 +198,7 @@ def main() -> None:
         if not budget.allows(last):
             stopped = budget.stop_reason(last, len(rows), len(picked), "answer")
             break
-        j = judge_answer(r["answer_text"], r["cited_report_ids"], reports, refused=r["refused"], cache=cache)
+        j = judge_fn()(r["answer_text"], r["cited_report_ids"], reports, refused=r["refused"], cache=cache)
         lab = label_answer(r["answer_text"], r["cited_report_ids"], reports, refused=r["refused"], cache=cache)
         cost = j.cost_usd + lab.cost_usd
         budget.charge(cost)

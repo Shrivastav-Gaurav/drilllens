@@ -19,24 +19,25 @@ import sys
 from pathlib import Path
 
 from src.config import JUDGE_MODEL, max_usd_per_run
-from src.eval.calibrate_judge import JUDGE_OUT_TOKENS, reports_by_id
+from src.eval.calibrate_judge import reports_by_id
 from src.eval.estimate import Call, estimate, fetch_prices, print_estimate
-from src.eval.judge import CLAIM_SYSTEM, ClaimJudgeOutput, judge_answer, judge_prompt
+from src.eval.judge import CLAIM_SYSTEM, RUBRIC, judge_call_spec, judge_fn, judge_method
 from src.eval.run_eval import Budget
 
 
-def rubric_id() -> str:
-    return hashlib.sha256(CLAIM_SYSTEM.encode("utf-8")).hexdigest()[:12]
+def rubric_id(method: str = "claim_by_claim") -> str:
+    return hashlib.sha256((CLAIM_SYSTEM if method == "claim_by_claim" else RUBRIC).encode("utf-8")).hexdigest()[:12]
 
 
-def judge_calls(run: dict, reports: dict[str, str]) -> list[Call]:
+def judge_calls(run: dict, reports: dict[str, str], method: str | None = None) -> list[Call]:
+    method = judge_method(method)
     out = []
     for r in run["results"]:
         if r["refused"] or not r["cited_report_ids"]:
             continue
-        system, user = judge_prompt(r["answer_text"], r["cited_report_ids"], reports)
-        out.append(Call("faithfulness judge on the run's answers", JUDGE_MODEL, system, user, ClaimJudgeOutput,
-                        JUDGE_OUT_TOKENS))
+        system, user, schema, out_tokens = judge_call_spec(method, r["answer_text"], r["cited_report_ids"], reports)
+        out.append(Call(f"faithfulness judge ({method}) on the run's answers", JUDGE_MODEL, system, user, schema,
+                        out_tokens))
     return out
 
 
@@ -49,24 +50,35 @@ def summarize(results: list[dict]) -> dict:
                                                        for r in results)}}
 
 
-def archive_single_pass(run: dict) -> bool:
-    """Move scores from the earlier single-pass judge aside, so re-judging keeps them. True if anything moved."""
+def archive_prior_scores(run: dict, new_method: str) -> bool:
+    """Keep scores from a different judge method aside as `faithfulness_<method>`, so re-judging does not lose
+    them. A run saved before the method was recorded counts as single_pass. True if anything moved."""
     meta = run.get("faithfulness_meta")
-    if not meta or meta.get("judge_method") == "claim_by_claim" or "faithfulness_single_pass" in run["summary"]:
+    prior = (meta or {}).get("judge_method", "single_pass")
+    if not meta or prior == new_method or f"faithfulness_{prior}" in run["summary"]:
         return False
     for r in run["results"]:
         if "faithfulness" in r:
-            r["faithfulness_single_pass"] = r.pop("faithfulness")
+            r[f"faithfulness_{prior}"] = r.pop("faithfulness")
     s = run["summary"]
-    s["faithfulness_single_pass"] = {"faithfulness": s.pop("faithfulness", None),
-                                     "detail": s.pop("faithfulness_detail", None)}
-    run["faithfulness_meta_single_pass"] = {**run.pop("faithfulness_meta"), "judge_method": "single_pass"}
+    s[f"faithfulness_{prior}"] = {"faithfulness": s.pop("faithfulness", None),
+                                  "detail": s.pop("faithfulness_detail", None)}
+    run[f"faithfulness_meta_{prior}"] = {**run.pop("faithfulness_meta"), "judge_method": prior}
     return True
 
 
-def judge_run(run: dict, reports: dict[str, str], budget: Budget, cache=None, judge=judge_answer) -> str | None:
-    """Judge every result in `run` in place. Returns a stop reason if the spend cap ended it early."""
-    archive_single_pass(run)
+def archive_single_pass(run: dict) -> bool:
+    return archive_prior_scores(run, "claim_by_claim")
+
+
+def judge_run(run: dict, reports: dict[str, str], budget: Budget, cache=None, judge=None,
+              method: str | None = None) -> str | None:
+    """Judge every result in `run` in place. Returns a stop reason if the spend cap ended it early.
+
+    `method` defaults to DRILLLENS_JUDGE_METHOD, then single_pass."""
+    method = judge_method(method)
+    judge = judge or judge_fn(method)
+    archive_prior_scores(run, method)
     stopped, last, done = None, 0.0, 0
     for r in run["results"]:
         if not budget.allows(last):
@@ -80,7 +92,7 @@ def judge_run(run: dict, reports: dict[str, str], budget: Budget, cache=None, ju
                              "claims": j.claims, "cost_usd": j.cost_usd, "model_judged": True}
     judged_ids = [r for r in run["results"] if "faithfulness" in r]
     run["summary"].update(summarize(judged_ids))
-    run["faithfulness_meta"] = {"judge_model": JUDGE_MODEL, "rubric_id": rubric_id(), "judge_method": "claim_by_claim",
+    run["faithfulness_meta"] = {"judge_model": JUDGE_MODEL, "rubric_id": rubric_id(method), "judge_method": method,
                                 "model_judged": True,
                                 "cost_usd": budget.spent_usd, "stopped_early": stopped,
                                 "note": "model-judged, not human-reviewed; refusals (no_claims) are not scored"}
@@ -92,19 +104,22 @@ def main() -> None:
     ap.add_argument("run", type=Path)
     ap.add_argument("--estimate", action="store_true")
     ap.add_argument("--no-cache", action="store_true")
+    ap.add_argument("--method", choices=["single_pass", "claim_by_claim"],
+                    help="judge to use (default: DRILLLENS_JUDGE_METHOD, else single_pass)")
     a = ap.parse_args()
+    method = judge_method(a.method)
     from src.llm import configure_cache
     cache = configure_cache(enabled=not a.no_cache)
     run = json.loads(a.run.read_text(encoding="utf-8"))
     reports = reports_by_id()
 
     if a.estimate:
-        print_estimate(estimate(judge_calls(run, reports), fetch_prices([JUDGE_MODEL]), cache))
+        print_estimate(estimate(judge_calls(run, reports, method), fetch_prices([JUDGE_MODEL]), cache))
         print(f"spend cap per run (DRILLLENS_MAX_USD_PER_RUN): ${max_usd_per_run():.2f}")
         return
 
     budget = Budget(max_usd=max_usd_per_run())
-    stopped = judge_run(run, reports, budget, cache)
+    stopped = judge_run(run, reports, budget, cache, method=method)
     for r in run["results"]:
         f = r.get("faithfulness")
         if f:
@@ -113,7 +128,7 @@ def main() -> None:
     d = s["faithfulness_detail"]
     print(f"\nmodel-judged faithfulness {s['faithfulness']}  ({d['n_judged'] - d['n_unfaithful']}/{d['n_judged']} answered "
           f"questions faithful; unfaithful: {d['unfaithful_ids']}; {d['n_no_claims']} refusals not scored)")
-    print(f"judge {JUDGE_MODEL}  spent ${budget.spent_usd:.4f}  cache "
+    print(f"judge {JUDGE_MODEL} ({method})  spent ${budget.spent_usd:.4f}  cache "
           f"{cache.hits if cache else 0} hits / {cache.misses if cache else 0} misses")
     a.run.write_text(json.dumps(run, indent=2), encoding="utf-8")
     print(f"wrote {a.run}")

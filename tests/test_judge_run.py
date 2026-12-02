@@ -71,6 +71,36 @@ def test_rejudging_keeps_the_single_pass_scores_aside():
     assert run["summary"]["faithfulness_single_pass"] == {"faithfulness": 0.5, "detail": {"n_judged": 2}}
     assert run["faithfulness_meta_single_pass"]["judge_method"] == "single_pass"
     assert not archive_single_pass(run)          # a second call does not overwrite the archive
-    judge_run(run, {}, Budget(max_usd=1), judge=fake_judge(["faithful"]))
+    judge_run(run, {}, Budget(max_usd=1), judge=fake_judge(["faithful"]), method="claim_by_claim")
     assert run["faithfulness_meta"]["judge_method"] == "claim_by_claim"
     assert run["summary"]["faithfulness_single_pass"]["faithfulness"] == 0.5
+
+
+def test_judge_run_defaults_to_the_single_pass_judge(monkeypatch):
+    from src.eval.judge import judge_answer, judge_answer_single_pass, judge_fn, judge_method
+    monkeypatch.delenv("DRILLLENS_JUDGE_METHOD", raising=False)
+    assert judge_method() == "single_pass" and judge_fn() is judge_answer_single_pass
+    run = run_of(result("q1"))
+    judge_run(run, {}, Budget(max_usd=1), judge=fake_judge(["faithful"]))
+    assert run["faithfulness_meta"]["judge_method"] == "single_pass"
+    assert judge_fn("claim_by_claim") is judge_answer
+
+
+def test_the_env_variable_selects_the_judge_and_rejects_unknown_values(monkeypatch):
+    from src.eval.judge import judge_answer, judge_fn
+    monkeypatch.setenv("DRILLLENS_JUDGE_METHOD", "claim_by_claim")
+    assert judge_fn() is judge_answer
+    run = run_of(result("q1"))
+    judge_run(run, {}, Budget(max_usd=1), judge=fake_judge(["faithful"]))
+    assert run["faithfulness_meta"]["judge_method"] == "claim_by_claim"
+    monkeypatch.setenv("DRILLLENS_JUDGE_METHOD", "nonsense")
+    with pytest.raises(ValueError):
+        judge_fn()
+
+
+def test_estimate_calls_follow_the_method():
+    from src.eval.judge import ClaimJudgeOutput, JudgeOutput
+    from src.eval.judge_run import judge_calls
+    run = run_of({**result("q1"), "answer_text": "a"})
+    assert judge_calls(run, {"SYN-A-1": "t"}, "single_pass")[0].schema is JudgeOutput
+    assert judge_calls(run, {"SYN-A-1": "t"}, "claim_by_claim")[0].schema is ClaimJudgeOutput

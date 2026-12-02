@@ -17,22 +17,22 @@ from pathlib import Path
 
 from src.config import JUDGE_MODEL, REPORTS_PATH, max_usd_per_run
 from src.eval.estimate import Call, estimate, fetch_prices, print_estimate
-from src.eval.judge import ClaimJudgeOutput, judge_answer, judge_prompt, score_calibration
-from src.eval.make_calibration import OUT_PATH, load
+from src.eval.judge import judge_call_spec, judge_fn, judge_method, score_calibration
+from src.eval.make_calibration import FRESH_PATH, OUT_PATH, load
 from src.eval.run_eval import RUNS_DIR, Budget
 
-JUDGE_OUT_TOKENS = 700   # assumed output length for the estimate (a claim list, about 10 claims)
 
 
 def reports_by_id() -> dict[str, str]:
     return {r["report_id"]: r["text"] for r in load(REPORTS_PATH)}
 
 
-def calibration_calls(cases: list[dict], reports: dict[str, str]) -> list[Call]:
+def calibration_calls(cases: list[dict], reports: dict[str, str], method: str | None = None) -> list[Call]:
+    method = judge_method(method)
     out = []
     for c in cases:
-        system, user = judge_prompt(c["answer_text"], c["cited_report_ids"], reports)
-        out.append(Call("judge on calibration cases", JUDGE_MODEL, system, user, ClaimJudgeOutput, JUDGE_OUT_TOKENS))
+        system, user, schema, out_tokens = judge_call_spec(method, c["answer_text"], c["cited_report_ids"], reports)
+        out.append(Call(f"judge ({method}) on calibration cases", JUDGE_MODEL, system, user, schema, out_tokens))
     return out
 
 
@@ -52,14 +52,18 @@ def main() -> None:
     ap.add_argument("--estimate", action="store_true", help="print the cost estimate and stop")
     ap.add_argument("--save-as", help="write the run to src/eval/runs/<name>.json")
     ap.add_argument("--no-cache", action="store_true")
+    ap.add_argument("--fresh", action="store_true", help="use the fresh set (data/judge_calibration_fresh.jsonl)")
+    ap.add_argument("--method", choices=["single_pass", "claim_by_claim"],
+                    help="judge to use (default: DRILLLENS_JUDGE_METHOD, else single_pass)")
     a = ap.parse_args()
+    method = judge_method(a.method)
     from src.llm import configure_cache
     cache = configure_cache(enabled=not a.no_cache)
-    cases = load(a.cases)
+    cases = load(FRESH_PATH if a.fresh else a.cases)
     reports = reports_by_id()
 
     if a.estimate:
-        print_estimate(estimate(calibration_calls(cases, reports), fetch_prices([JUDGE_MODEL]), cache))
+        print_estimate(estimate(calibration_calls(cases, reports, method), fetch_prices([JUDGE_MODEL]), cache))
         return
 
     budget = Budget(max_usd=max_usd_per_run())
@@ -68,7 +72,7 @@ def main() -> None:
         if not budget.allows(last):
             stopped = budget.stop_reason(last, len(rows), len(cases), "case")
             break
-        r = judge_answer(c["answer_text"], c["cited_report_ids"], reports, cache=cache)
+        r = judge_fn(method)(c["answer_text"], c["cited_report_ids"], reports, cache=cache)
         budget.charge(r.cost_usd)
         last = r.cost_usd
         verdicts[c["id"]] = r.verdict
@@ -81,7 +85,7 @@ def main() -> None:
     print(f"\njudge {JUDGE_MODEL}  cases {len(done)}/{len(cases)}  spent ${budget.spent_usd:.4f}"
           f"  cache {cache.hits if cache else 0} hits / {cache.misses if cache else 0} misses")
     payload = {"timestamp": dt.datetime.now().strftime("%Y%m%d-%H%M%S"), "kind": "judge-calibration",
-               "judge_model": JUDGE_MODEL, "judge_method": "claim_by_claim", "labels": "planted faults, set by the generator (not model-labelled)",
+               "judge_model": JUDGE_MODEL, "judge_method": method, "labels": "planted faults, set by the generator (not model-labelled)",
                "budget": {"max_usd": budget.max_usd, "spent_usd": budget.spent_usd, "stopped_early": stopped},
                "scores": scores, "results": rows}
     if a.save_as:

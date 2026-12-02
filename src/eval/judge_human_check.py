@@ -18,9 +18,9 @@ import sys
 from pathlib import Path
 
 from src.config import JUDGE_MODEL, max_usd_per_run
-from src.eval.calibrate_judge import JUDGE_OUT_TOKENS, reports_by_id
+from src.eval.calibrate_judge import reports_by_id
 from src.eval.estimate import Call, estimate, fetch_prices, print_estimate
-from src.eval.judge import CLAIM_SYSTEM, ClaimJudgeOutput, judge_answer, judge_prompt
+from src.eval.judge import CLAIM_SYSTEM, judge_call_spec, judge_fn, judge_method
 from src.eval.judge_review import CSV_PATH, EXTRA_ID, HELDOUT_RUN, VECTOR_RUN
 from src.eval.run_eval import RUNS_DIR, Budget
 
@@ -50,7 +50,10 @@ def main() -> None:
     ap.add_argument("--estimate", action="store_true")
     ap.add_argument("--save-as")
     ap.add_argument("--no-cache", action="store_true")
+    ap.add_argument("--method", choices=["single_pass", "claim_by_claim"],
+                    help="judge to use (default: DRILLLENS_JUDGE_METHOD, else single_pass)")
     a = ap.parse_args()
+    method = judge_method(a.method)
     from src.llm import configure_cache
     cache = configure_cache(enabled=not a.no_cache)
     reports, rows = reports_by_id(), human_rows()
@@ -58,15 +61,15 @@ def main() -> None:
     if a.estimate:
         calls = []
         for r in rows:
-            system, user = judge_prompt(r["answer"], r["cited"], reports)
-            calls.append(Call("judge on the human-reviewed rows", JUDGE_MODEL, system, user, ClaimJudgeOutput,
-                              JUDGE_OUT_TOKENS))
+            system, user, schema, out_tokens = judge_call_spec(method, r["answer"], r["cited"], reports)
+            calls.append(Call(f"judge ({method}) on the human-reviewed rows", JUDGE_MODEL, system, user, schema,
+                              out_tokens))
         print_estimate(estimate(calls, fetch_prices([JUDGE_MODEL]), cache))
         return
 
     budget = Budget(max_usd=max_usd_per_run())
     for r in rows:
-        j = judge_answer(r["answer"], r["cited"], reports, refused=r["refused"], cache=cache)
+        j = judge_fn(method)(r["answer"], r["cited"], reports, refused=r["refused"], cache=cache)
         budget.charge(j.cost_usd)
         r.update(new_judge=j.verdict, reason=j.reason, claims=j.claims, cost_usd=j.cost_usd)
         if budget.exhausted:
@@ -82,7 +85,7 @@ def main() -> None:
     if a.save_as:
         RUNS_DIR.mkdir(exist_ok=True)
         dest = RUNS_DIR / f"{a.save_as}.json"
-        dest.write_text(json.dumps({"judge_model": JUDGE_MODEL, "judge_method": "claim_by_claim",
+        dest.write_text(json.dumps({"judge_model": JUDGE_MODEL, "judge_method": method,
                                     "system_prompt_sha": __import__("hashlib").sha256(CLAIM_SYSTEM.encode()).hexdigest()[:12],
                                     "spent_usd": budget.spent_usd, "rows": rows}, indent=2), encoding="utf-8")
         print(f"saved {dest}")

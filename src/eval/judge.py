@@ -19,6 +19,7 @@ reproduced.
 
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass, field
 from typing import Literal
@@ -140,9 +141,15 @@ def judge_prompt(answer_text: str, cited_ids: list[str], reports: dict[str, str]
 
 REPORT_ID = re.compile(r"\bSYN-[A-Z0-9]+-\d+\b")
 TRAILING_IDS = re.compile(r"((?:SYN-[A-Z0-9]+-\d+[\s,]*)+)$")
-HEDGED_IN_REPORT = ("probable cause", "investigation points to", "cause assessed as", "assessed as")
-HEDGE_WORDS = ("assessed", "points to", "pointed to", "probable", "probably", "likely", "suggest", "attributed",
-               "appears", "believed", "suspected", "possibly")
+# Hedge policy (see EXPERIMENTS.md). A report hedges a cause when its sentence says probable, possible, suspected,
+# likely or "investigation points to". "attributed to" and "assessed as" are NOT hedges, so a report that says
+# "Root cause attributed to X" or "Cause assessed as X" may be restated flatly. A claim that restates a hedged
+# cause must keep a hedge word; "attributed to" and "points to" count as keeping one, because neither asserts
+# certainty.
+HEDGED_IN_REPORT = re.compile(r"\b(?:probable|possible|possibly|suspected|likely)\b|investigation points to",
+                              re.IGNORECASE)
+HEDGE_KEPT = re.compile(r"\b(?:probable|probably|possible|possibly|suspected|likely|attributed to|points? to|"
+                        r"pointed to)\b", re.IGNORECASE)
 CAUSE_WORDS = re.compile(r"\b(?:cause|caused|causes|due to|because|owing to|resulted|resulting)\b", re.IGNORECASE)
 
 
@@ -178,13 +185,20 @@ def claim_problems(c: ClaimCheck, answer_text: str, cited: list[str], reports: d
     cites = line_ids(answer_text).get(c.line, [])
     if c.line and cites and rid not in cites:
         probs.append(f"the line cites {', '.join(cites)} but the support is in {rid}")
-    q = _norm(quote)
-    if any(m in q for m in HEDGED_IN_REPORT) and CAUSE_WORDS.search(c.claim) \
-            and not any(w in _norm(c.claim) for w in HEDGE_WORDS):
+    if CAUSE_WORDS.search(c.claim) and not HEDGE_KEPT.search(c.claim) \
+            and HEDGED_IN_REPORT.search(report_sentence(quote, reports[rid])):
         probs.append("states a hedged cause as confirmed")
-    if c.overstated and not any("hedged" in p for p in probs):
-        probs.append("overstated: states as established what the report hedges or limits")
+    # c.overstated (the model's own flag) is returned for reading but is not part of the verdict.
     return probs
+
+
+def report_sentence(quote: str, report_text: str) -> str:
+    """The report sentence that holds the start of `quote`, so a hedge the quote left out is still seen."""
+    first = next((p for p in (_norm(x) for x in re.split(r"\.\.\.|…", quote)) if p), "")
+    for sentence in re.split(r"(?<=\.)\s+", report_text):
+        if first and first in _norm(sentence):
+            return sentence
+    return quote
 
 
 def compute_verdict(out: ClaimJudgeOutput, answer_text: str, cited: list[str],
@@ -238,6 +252,35 @@ def judge_answer_single_pass(answer_text: str, cited_ids: list[str], reports: di
     system, user = build_prompt(answer_text, cited, reports)
     out, usage = structured(model, system, user, JudgeOutput, transport=transport, **kw)
     return JudgeResult(out.verdict, out.reason, out.unsupported_claims, usage)
+
+
+# --- choosing a judge ----------------------------------------------------------------------
+
+JUDGE_METHOD_ENV = "DRILLLENS_JUDGE_METHOD"
+METHODS = ("single_pass", "claim_by_claim")
+OUT_TOKENS = {"single_pass": 150, "claim_by_claim": 700}     # assumed output lengths, for cost estimates
+
+
+def judge_method(method: str | None = None) -> str:
+    """The judge to use: `method`, else DRILLLENS_JUDGE_METHOD, else single_pass (the default until the
+    claim-by-claim judge passes its validation rule)."""
+    m = method or os.getenv(JUDGE_METHOD_ENV) or "single_pass"
+    if m not in METHODS:
+        raise ValueError(f"{JUDGE_METHOD_ENV} must be one of {METHODS}, got {m!r}")
+    return m
+
+
+def judge_fn(method: str | None = None):
+    return judge_answer if judge_method(method) == "claim_by_claim" else judge_answer_single_pass
+
+
+def judge_call_spec(method: str, answer_text: str, cited_ids: list[str], reports: dict[str, str]):
+    """(system, user, output schema, assumed output tokens) for one call of `method`, for cost estimates."""
+    if method == "claim_by_claim":
+        system, user = judge_prompt(answer_text, cited_ids, reports)
+        return system, user, ClaimJudgeOutput, OUT_TOKENS[method]
+    system, user = build_prompt(answer_text, cited_ids, reports)
+    return system, user, JudgeOutput, OUT_TOKENS[method]
 
 
 # --- calibration scoring (pure code) -------------------------------------------------------
