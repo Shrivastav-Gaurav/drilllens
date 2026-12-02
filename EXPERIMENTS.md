@@ -628,3 +628,18 @@ matched their reports.
 This also changes what the calibration controls should say: they must keep the report's wording, including
 "Cause assessed as" and "Root cause attributed to". The generator now does, and the seven controls that failed on
 that wording in the previous validation were not faults under this policy.
+
+## Validation plan for the claim-by-claim judge (fixed before running)
+
+Pass rule, written before any run of the revised judge:
+
+- On the **fresh set** (`data/judge_calibration_fresh.jsonl`: 20 cases, 10 controls and 10 faulty, its own seed
+  `20261203`, hedge_stated_as_confirmed included, no development answer reused): **false-pass at most 1 of 10**
+  and **false-fail at most 1 of 10**.
+- On the **10 human-reviewed rows**: **at least 9 of 10** agree with the person. q43 is a development row for this
+  judge, so this is not a clean test.
+- The fresh set is run **once**, and its result is reported whatever it is. **No tuning after the fresh run.**
+- The 38 development cases are also run and reported, but they do not decide the outcome.
+- If the judge passes, `DRILLLENS_JUDGE_METHOD` can default to `claim_by_claim`. If it fails, `single_pass` stays
+  the default and the verbatim-quote and code hedge checks are added to it.
+- Baselines are not re-judged and no answers are generated until this is settled.
