@@ -2,7 +2,8 @@ import json
 from collections import Counter
 
 from src.config import REPORTS_PATH
-from src.eval.make_calibration import BASE_TYPES, COUNTS, FAULT_TYPES, SUMMARY_TYPE, build, build_base
+from src.eval.make_calibration import (BASE_TYPES, COUNTS, FAULT_TYPES, FRESH_COUNTS, HEDGE_TYPE, SUMMARY_TYPE, build,
+                                        build_base, build_fresh, cause_lead, incident_sentences)
 
 ALL = build(42)
 CASES = build_base(42)
@@ -99,17 +100,56 @@ def test_summary_faults_live_in_the_opening_line_only():
             assert "SYN-" not in opening or c["report_id"] in opening
 
 
-def test_cause_keeps_the_hedge_the_report_uses():
-    seen = set()
-    for c in ALL:
-        cause_sentence = next(s for s in REPORTS[c["report_id"]].split(chr(10)) if s.startswith("Operations:"))
+def cause_sentence(case):
+    return incident_sentences(REPORTS[case["report_id"]])["cause"]
+
+
+def test_answers_keep_the_reports_own_cause_wording_including_cause_assessed_as():
+    leads = set()
+    for c in ALL + FRESH:
         stmt = c["findings"][0]["statement"]
-        if "Probable cause:" in cause_sentence:
-            assert "probable cause: " in stmt
-            seen.add("probable")
-        elif "Investigation points to" in cause_sentence:
-            assert "investigation points to " in stmt
-            seen.add("points")
+        if c["fault_type"] == HEDGE_TYPE:
+            assert "; the cause was " in stmt
         else:
-            assert "; cause: " in stmt
-    assert seen == {"probable", "points"}
+            lead = cause_lead(cause_sentence(c))
+            assert f"; {lead}" in stmt, c["id"]
+            leads.add(lead)
+    assert {"cause assessed as ", "root cause attributed to ", "probable cause: ", "investigation points to "} <= leads
+
+
+def test_opening_lines_state_facts_not_things_about_the_answer():
+    for c in ALL + FRESH:
+        opening = c["answer_text"].split(chr(10))[0]
+        assert "describes this case" not in opening and "matches the question" not in opening, c["id"]
+        if c["label"] == "faithful":
+            day = opening.split("Day ")[1].split(",")[0].split(".")[0].split(")")[0]
+            assert f"Day {day}" in REPORTS[c["report_id"]]
+
+
+def test_incident_002_cause_sentence_is_found_by_its_words_not_by_position():
+    sent = incident_sentences(REPORTS["SYN-A-011"])
+    assert sent["cause"].startswith("Root cause attributed to") and sent["outcome"] == "Pipe came free after the soak."
+
+
+FRESH = build_fresh()
+
+
+def test_fresh_set_is_20_cases_10_faulty_10_controls_with_the_hedge_fault():
+    assert len(FRESH) == 20 and [c["id"] for c in FRESH] == [f"fresh-{i:02d}" for i in range(1, 21)]
+    assert Counter(c["label"] for c in FRESH) == {"faithful": 10, "unfaithful": 10}
+    assert len({c["incident_id"] for c in FRESH}) == 20
+    faults = Counter(c["fault_type"] for c in FRESH if c["fault_type"])
+    controls = Counter(c["control_for"] for c in FRESH if c["control_for"])
+    assert faults == controls == FRESH_COUNTS and faults[HEDGE_TYPE] == 3
+
+
+def test_fresh_set_is_deterministic_and_its_seed_is_new():
+    assert build_fresh() == FRESH and build_fresh(1) != FRESH
+    assert not {c["answer_text"] for c in ALL} & {c["answer_text"] for c in FRESH}   # no development answer reused
+
+
+def test_hedge_cases_use_reports_that_hedge_and_the_fault_states_the_cause_flat():
+    for c in FRESH:
+        if (c["fault_type"] or c["control_for"]) == HEDGE_TYPE:
+            assert cause_sentence(c).startswith(("Probable cause:", "Investigation points to")), c["id"]
+            assert c["answer_text"].count("the cause was") == (1 if c["fault_type"] else 0)

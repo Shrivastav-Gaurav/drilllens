@@ -1,17 +1,26 @@
-"""Build data/judge_calibration.jsonl: 38 answer cases with planted faults, from the synthetic reports.
+"""Build the judge calibration cases from the synthetic reports.
 
-Every case is built from one seed incident and its real report. 15 cases are faithful; 15 carry
-exactly one planted fault. There are four fault types, and each faithful case is a control for one
-of them (`control_for`), so the judge's false-pass and false-fail rates can be read per type:
+  data/judge_calibration.jsonl         38 development cases (seed 42)
+  data/judge_calibration_fresh.jsonl   20 fresh cases (their own seed), for one validation run
 
-  wrong_depth           the depth in the first finding is shifted
-  wrong_remedy          the remedy is another incident's remedy
-  unsupported_claim     a third finding states something the report never says
-  wrong_report_citation the remedy finding cites a different report
+Every case is built from one seed incident and its real report. Half are faithful; half carry exactly
+one planted fault. Each faithful case is a control for one fault type (`control_for`), so the judge's
+false-pass and false-fail rates can be read per type. Fault types:
 
-Output is fully determined by --seed (default 42). No model is called.
+  wrong_depth              the depth in the first finding is shifted
+  wrong_remedy             the remedy is another incident's remedy
+  unsupported_claim        a third finding states something the report never says
+  wrong_report_citation    the remedy finding cites a different report
+  unsupported_summary_claim  the opening line names an uncited report or makes a coverage claim
+  hedge_stated_as_confirmed  (fresh set only) the cause is stated flat where the report hedges it
+
+Controls keep the report's own wording for the cause ("Cause assessed as", "Root cause attributed to",
+"Probable cause:", "Investigation points to"). The opening line is a fact the report states (the day,
+the well, the formation), not a statement about the answer. Output is fully determined by the seed.
+No model is called.
 
 Usage:  python -m src.eval.make_calibration [--seed 42] [--out data/judge_calibration.jsonl]
+        python -m src.eval.make_calibration --fresh        # the fresh set, its own seed
 """
 
 from __future__ import annotations
@@ -25,11 +34,17 @@ from pathlib import Path
 from src.config import REPORTS_PATH, SEED_INCIDENTS_PATH
 from src.eval.judge import render_answer
 
-OUT_PATH = Path(__file__).resolve().parents[2] / "data" / "judge_calibration.jsonl"
+DATA = Path(__file__).resolve().parents[2] / "data"
+OUT_PATH = DATA / "judge_calibration.jsonl"
+FRESH_PATH = DATA / "judge_calibration_fresh.jsonl"
+FRESH_SEED = 20261203
 BASE_TYPES = ["wrong_depth", "wrong_remedy", "unsupported_claim", "wrong_report_citation"]
 SUMMARY_TYPE = "unsupported_summary_claim"
+HEDGE_TYPE = "hedge_stated_as_confirmed"
 FAULT_TYPES = BASE_TYPES + [SUMMARY_TYPE]
 COUNTS = {"wrong_depth": 4, "wrong_remedy": 4, "unsupported_claim": 4, "wrong_report_citation": 3, SUMMARY_TYPE: 4}
+FRESH_COUNTS = {HEDGE_TYPE: 3, "wrong_depth": 2, "wrong_remedy": 2, "unsupported_claim": 1,
+                "wrong_report_citation": 1, SUMMARY_TYPE: 1}
 LABEL = {"lost_circulation": "A lost circulation event", "stuck_pipe": "A stuck pipe event",
          "kick": "A kick", "equipment_failure": "An equipment failure", "other": "An operational problem"}
 # (claim, key token that must not appear in the report text)
@@ -40,6 +55,8 @@ UNSUPPORTED = [
     ("A fishing run recovered a junk basket from the hole.", "junk basket"),
     ("The rig crew was rotated early because of the event.", "rotated"),
 ]
+CAUSE_PREFIX = re.compile(r"^(Root cause attributed to|Cause assessed as|Probable cause:|Investigation points to)")
+HEDGED_PREFIXES = ("Probable cause:", "Investigation points to")   # the hedges the policy says must be kept
 
 
 def load(path: Path) -> list[dict]:
@@ -47,19 +64,21 @@ def load(path: Path) -> list[dict]:
 
 
 def incident_sentences(text: str) -> dict[str, str]:
-    """The last four sentences of the Operations line are event, cause, action and outcome."""
+    """Event, cause, action and outcome sentences, located by the cause sentence's fixed opening words."""
     ops = next(line for line in text.split("\n") if line.startswith("Operations:"))
     s = re.split(r"(?<=\.) ", ops)
-    return {"event": s[-4], "cause": s[-3], "action": s[-2], "outcome": s[-1]}
+    i = next(k for k, x in enumerate(s) if CAUSE_PREFIX.match(x))
+    return {"event": s[i - 1], "cause": s[i], "action": s[i + 1], "outcome": s[i + 2]}
 
 
 def cause_lead(cause_sentence: str) -> str:
-    """How the answer introduces the cause: it keeps the report's own hedge, never a flat 'cause:'."""
-    if cause_sentence.startswith("Probable cause:"):
-        return "probable cause: "
-    if cause_sentence.startswith("Investigation points to"):
-        return "investigation points to "
-    return "cause: "
+    """How the answer introduces the cause: the report's own opening words, so the answer keeps its wording."""
+    lead = CAUSE_PREFIX.match(cause_sentence).group(1)
+    return lead.lower() + ("" if lead.endswith(":") else "") + " "
+
+
+def is_hedged(report: dict) -> bool:
+    return incident_sentences(report["text"])["cause"].startswith(HEDGED_PREFIXES)
 
 
 def mud_line(text: str) -> str:
@@ -70,14 +89,20 @@ def fmt_m(x: float) -> str:
     return f"{x:g}"
 
 
+def opening_fact(report: dict) -> str:
+    """An opening line that states only what the report's header says."""
+    day = re.search(r"Day (\d+)", report["text"]).group(1)
+    return f"On Day {day}, {report['well']} was drilling in the {report['formation']}."
+
+
 def build_case(inc: dict, report: dict, fault: str | None, ctrl: str | None,
                others: list[tuple[dict, dict]], rng: random.Random) -> dict:
     text = report["text"]
     sent = incident_sentences(text)
-    day = re.search(r"Day (\d+)", text).group(1)
     depth, remedy, rid = inc["depth_m"], inc["remedy"], report["report_id"]
     remedy_rid = rid
     planted = None
+    lead = cause_lead(sent["cause"])
 
     if fault == "wrong_depth":
         shift = rng.choice([-1, 1]) * rng.randint(20, 180)
@@ -94,10 +119,13 @@ def build_case(inc: dict, report: dict, fault: str | None, ctrl: str | None,
         _, wrong = rng.choice(pool)
         planted = {"type": fault, "where": "finding 2 report_ids", "original": rid, "planted": wrong["report_id"]}
         remedy_rid = wrong["report_id"]
+    elif fault == HEDGE_TYPE:
+        assert sent["cause"].startswith(HEDGED_PREFIXES), "hedge faults need a report that hedges its cause"
+        planted = {"type": fault, "where": "finding 1 statement", "original": lead.strip(), "planted": "the cause was"}
+        lead = "the cause was "
 
     findings = [
-        {"statement": f"{LABEL[inc['type']]} occurred at {fmt_m(depth)} m; "
-                      f"{cause_lead(sent['cause'])}{inc['cause']}.",
+        {"statement": f"{LABEL[inc['type']]} occurred at {fmt_m(depth)} m; {lead}{inc['cause']}.",
          "quote": sent["event"], "report_ids": [rid]},
         {"statement": f"The crew {remedy}.", "quote": sent["outcome"], "report_ids": [remedy_rid]},
     ]
@@ -111,53 +139,55 @@ def build_case(inc: dict, report: dict, fault: str | None, ctrl: str | None,
         findings.append({"statement": f"The mud in use was {mud[len('Mud: '):].rstrip('.')}.",
                          "quote": mud, "report_ids": [rid]})
 
-    # No coverage claim here ("one prior case" would assert there is only one): the strict rubric counts it.
-    summary = f"The cited report for {report['well']}, Day {day} describes this case."
     cited = list(dict.fromkeys(i for f in findings for i in f["report_ids"]))
     return {"incident_id": inc["incident_id"], "report_id": rid, "label": "unfaithful" if fault else "faithful",
             "fault_type": fault, "control_for": ctrl, "planted_fault": planted,
-            "answer_text": render_answer(summary, findings), "findings": findings,
+            "answer_text": render_answer(opening_fact(report), findings), "findings": findings,
             "cited_report_ids": cited}
 
 
-def build_summary_cases(seed: int, start: int) -> list[dict]:
-    """8 cases whose faithful findings are fixed and whose opening line is the thing under test.
+def build_summary_case(inc: dict, rep: dict, kind: str, others: list[tuple[dict, dict]],
+                       rng: random.Random) -> dict:
+    """One case whose faithful findings are fixed and whose opening line is the thing under test."""
+    base = build_case(inc, rep, None, None, others, rng)
+    rid, well = rep["report_id"], rep["well"]
+    day = int(re.search(r"Day (\d+)", rep["text"]).group(1))
+    planted = None
+    if kind == "uncited_id":
+        _, other = rng.choice([p for p in others if p[0]["type"] != inc["type"]])
+        opening = f"The closest match is {rid}; a related case also appears in {other['report_id']}."
+        planted = {"type": SUMMARY_TYPE, "where": "opening line", "original": None, "planted": other["report_id"]}
+    elif kind == "coverage":
+        opening = rng.choice([
+            "This is the only case of this kind in the reports.",
+            f"No other problems were reported in Days {max(1, day - 2)}-{day + 2} of {well}."])
+        planted = {"type": SUMMARY_TYPE, "where": "opening line", "original": None, "planted": opening}
+    elif kind == "ctrl_id":
+        opening = f"{rid} covers {well}, Day {day}."
+    else:
+        opening = opening_fact(rep)
+    faulty = planted is not None
+    return {**base, "label": "unfaithful" if faulty else "faithful",
+            "fault_type": SUMMARY_TYPE if faulty else None,
+            "control_for": None if faulty else SUMMARY_TYPE, "planted_fault": planted,
+            "answer_text": render_answer(opening, base["findings"])}
 
-    4 faulty: an opening line that names a report that is not cited (2) or makes a coverage claim
-    the cited text cannot support (2). 4 controls: opening lines that only say what the cited
-    report says, two of them naming the cited report id. Uses its own random stream so the first
-    30 cases stay byte-identical when this type is added."""
-    rng = random.Random(seed + 1000)
-    incidents = load(SEED_INCIDENTS_PATH)
+
+def _pairs() -> list[tuple[dict, dict]]:
     reports = {r["report_id"]: r for r in load(REPORTS_PATH)}
-    pairs = [(i, reports[i["report_id"]]) for i in incidents]
+    return [(i, reports[i["report_id"]]) for i in load(SEED_INCIDENTS_PATH)]
+
+
+def build_summary_cases(seed: int, start: int) -> list[dict]:
+    """8 cases: 4 faulty (an uncited report id, or a coverage claim, in the opening line) and 4 controls.
+
+    Uses its own random stream so the base cases do not move when this type is added."""
+    rng = random.Random(seed + 1000)
+    pairs = _pairs()
     chosen = rng.sample(pairs, 8)
     plan = ["uncited_id", "uncited_id", "coverage", "coverage", "ctrl_id", "ctrl_id", "ctrl_plain", "ctrl_plain"]
-    cases = []
-    for (inc, rep), kind in zip(chosen, plan):
-        others = [p for p in pairs if p[0] is not inc]
-        base = build_case(inc, rep, None, None, others, rng)
-        rid, well = rep["report_id"], rep["well"]
-        day = int(re.search(r"Day (\d+)", rep["text"]).group(1))
-        planted = None
-        if kind == "uncited_id":
-            _, other = rng.choice([p for p in others if p[0]["type"] != inc["type"]])
-            opening = f"The closest match is {rid}; a related case also appears in {other['report_id']}."
-            planted = {"type": SUMMARY_TYPE, "where": "opening line", "original": None, "planted": other["report_id"]}
-        elif kind == "coverage":
-            opening = rng.choice([
-                "This is the only case of this kind in the reports.",
-                f"No other problems were reported in Days {max(1, day - 2)}-{day + 2} of {well}."])
-            planted = {"type": SUMMARY_TYPE, "where": "opening line", "original": None, "planted": opening}
-        elif kind == "ctrl_id":
-            opening = f"{rid} ({well}, Day {day}) describes this case."
-        else:
-            opening = f"The cited report for {well}, Day {day} describes this case."
-        faulty = planted is not None
-        cases.append({**base, "label": "unfaithful" if faulty else "faithful",
-                      "fault_type": SUMMARY_TYPE if faulty else None,
-                      "control_for": None if faulty else SUMMARY_TYPE, "planted_fault": planted,
-                      "answer_text": render_answer(opening, base["findings"])})
+    cases = [build_summary_case(inc, rep, kind, [p for p in pairs if p[0] is not inc], rng)
+             for (inc, rep), kind in zip(chosen, plan)]
     rng.shuffle(cases)
     return [{"id": f"cal-{start + n:02d}", **c} for n, c in enumerate(cases)]
 
@@ -169,9 +199,7 @@ def build(seed: int = 42) -> list[dict]:
 
 def build_base(seed: int = 42) -> list[dict]:
     rng = random.Random(seed)
-    incidents = load(SEED_INCIDENTS_PATH)
-    reports = {r["report_id"]: r for r in load(REPORTS_PATH)}
-    pairs = [(i, reports[i["report_id"]]) for i in incidents]
+    pairs = _pairs()
     rng.shuffle(pairs)
     plan = [(t, None) for t in BASE_TYPES for _ in range(COUNTS[t])] + \
            [(None, t) for t in BASE_TYPES for _ in range(COUNTS[t])]
@@ -184,22 +212,60 @@ def build_base(seed: int = 42) -> list[dict]:
     return [{"id": c.pop("id"), **c} for c in cases]
 
 
+def build_fresh(seed: int = FRESH_SEED) -> list[dict]:
+    """20 fresh cases (10 faulty, 10 controls) from a seed no earlier step used, including the hedge fault.
+
+    Incidents are distinct within the set. Hedge cases (faulty and control) use reports that hedge their cause."""
+    rng = random.Random(seed)
+    pairs = _pairs()
+    rng.shuffle(pairs)
+    hedged = [p for p in pairs if is_hedged(p[1])]
+    plain = [p for p in pairs if not is_hedged(p[1])]
+    plan = [(t, None) for t in FRESH_COUNTS for _ in range(FRESH_COUNTS[t])] + \
+           [(None, t) for t in FRESH_COUNTS for _ in range(FRESH_COUNTS[t])]
+    assert len(plan) == 20
+    dev_texts = {c["answer_text"] for c in build(42)}
+    used, cases = set(), []
+    for fault, ctrl in plan:
+        kind = fault or ctrl
+        pool = hedged if kind == HEDGE_TYPE else plain + hedged
+        for inc, rep in pool:
+            if inc["incident_id"] in used:
+                continue
+            others = [p for p in pairs if p[0] is not inc]
+            if kind == SUMMARY_TYPE:
+                case = build_summary_case(inc, rep, rng.choice(["uncited_id", "coverage"]) if fault else "ctrl_id",
+                                          others, rng)
+            else:
+                case = build_case(inc, rep, fault, ctrl, others, rng)   # a hedge control keeps the report's hedge
+            if case["answer_text"] not in dev_texts:                    # never reuse a development answer
+                used.add(inc["incident_id"])
+                cases.append(case)
+                break
+        else:
+            raise RuntimeError(f"no unused incident left for {kind}")
+    rng.shuffle(cases)
+    return [{"id": f"fresh-{n:02d}", **c} for n, c in enumerate(cases, start=1)]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=42)
-    ap.add_argument("--out", type=Path, default=OUT_PATH)
+    ap.add_argument("--fresh", action="store_true", help="write the fresh validation set instead")
+    ap.add_argument("--out", type=Path)
     a = ap.parse_args()
-    cases = build(a.seed)
-    a.out.parent.mkdir(parents=True, exist_ok=True)
-    a.out.write_text("".join(json.dumps(c, ensure_ascii=False, sort_keys=True) + "\n" for c in cases),
-                     encoding="utf-8")
+    cases = build_fresh() if a.fresh else build(a.seed)
+    out = a.out or (FRESH_PATH if a.fresh else OUT_PATH)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("".join(json.dumps(c, ensure_ascii=False, sort_keys=True) + "\n" for c in cases),
+                   encoding="utf-8")
     kinds = {}
     for c in cases:
         k = (c["label"], c["fault_type"] or c["control_for"])
         kinds[k] = kinds.get(k, 0) + 1
-    print(f"wrote {len(cases)} cases to {a.out}")
+    print(f"wrote {len(cases)} cases to {out}")
     for k in sorted(kinds, key=str):
-        print(f"  {k[0]:10} {k[1]:22} {kinds[k]}")
+        print(f"  {k[0]:10} {k[1]:27} {kinds[k]}")
 
 
 if __name__ == "__main__":
