@@ -148,8 +148,8 @@ Injection resistance and first-attempt citation validity were 1.000 in all three
 ## Faithfulness judge: calibration and model labels
 
 Until now no metric checked whether an answer's claims are supported by the reports it cites.
-The labels in this section are model-labelled. Five rows were later read by a person
-(see the agreement section below); n=5 is small.
+The labels in this section are model-labelled. Eight rows were later read by a person
+([n=8 agreement section](#agreement-on-the-8-human-reviewed-rows-n8)); n=8 is small.
 
 ### Calibration on planted faults
 
@@ -251,7 +251,7 @@ $0.0119).
 
 **Not fixed yet.** Citation validity is 1.000 in every saved run, and it checks only the ids in each
 finding: they must exist and have been retrieved. It does not read the opening line (`summary`), which
-has no ids. In three answers a person reviewed and labelled unfaithful (human-reviewed, n=3 of the 5 rows
+has no ids. In three answers a person reviewed and labelled unfaithful (human-reviewed, 3 of the 8 rows
 read), the opening line carried claims no cited report supports, and citation validity still passed:
 
 | Answer | What the opening line claimed |
@@ -264,10 +264,14 @@ The judge (before the rubric was aligned) flagged all three; the labeler passed 
 prompt treated an uncited opening line as exempt. Both now share one rubric that counts the opening line.
 What is still open is a code check: nothing in `src/query/citations.py` looks for report ids in the
 summary or for coverage phrases, so the live answer path still lets such claims through. The models' labels are
-model-labelled; the 5 rows a person has read are in
-[the agreement section](#agreement-on-the-5-human-reviewed-rows-n5).
+model-labelled; the 8 rows a person has read are in
+[the agreement section](#agreement-on-the-8-human-reviewed-rows-n8).
 
 ## Agreement on the 5 human-reviewed rows (n=5)
+
+> **Earlier snapshot.** This is the agreement when 5 rows had a person's label. Three more rows (q50, q34, q49)
+> have since been labelled; the current figures are in
+> [the n=8 section](#agreement-on-the-8-human-reviewed-rows-n8).
 
 **n=5 is small.** Five rows cannot show that either model matches a person in general; one row is a
 20-point swing. Read these as a first look, not a measurement.
@@ -353,12 +357,10 @@ golden label only, so an honest refusal and a lucky one look the same.
 
 ### Known weakness: most model labels have not been read by a person
 
-Only 5 of the 16 rows have a human-reviewed `my_label` (q37, q36, q48, q44, q46-vector-extra). The other 11
-rows carry model-labelled verdicts only. Of those, 5 are code-marked refusals. The 6 answered rows no person
-has read are q43, q38, q33, q49, q50 and q34. q43, q38 and q33 are faithful by both models, q49 is
-unfaithful by both, and q50 and q34 are the only rows where the judge and Opus disagree. The 5/5 agreement
-figures therefore say nothing about those rows. The 5-answer human spot-check is done; a review of the
-contested and unread rows is still open.
+Only 8 of the 16 rows have a human-reviewed `my_label` (q37, q36, q48, q44, q49, q50, q34, q46-vector-extra). The
+other 8 carry model-labelled verdicts only; 5 of those are code-marked refusals. The 3 answered rows no person has
+read are q43, q38 and q33, and both models call all three faithful. They are the rows that could show a judge false
+pass, so the 8-of-8 judge agreement says little about that. Reading them is still open.
 
 ## Model-judged faithfulness on the held-out run
 
@@ -378,11 +380,10 @@ The 5 refusals (q46, q51, q52, q53, q54) make no claims and are not scored. The 
   reports cannot establish ("only one case", "no other problems", "no influx" on reports that were not cited), or
   an uncited report id (q44): q31, q44, q45, q48, q49, q50. The seventh, q34, states a hedged cause as confirmed.
   The answer prompt was never told to avoid such claims, so the score measures answer style as much as evidence.
-- **Human-reviewed:** q44 and q48 are among the 5 rows a person read, and both were labelled unfaithful, matching
-  the judge. q31, q45, q34, q49 and q50 are model-judged only; q34, q49 and q50 have been read by nobody whose label
-  is saved in the repo yet.
+- **Human-reviewed:** q44, q48, q34, q49 and q50 are among the 8 rows a person read, and all five were labelled
+  unfaithful, matching the judge. q31 and q45 are model-judged only.
 - **How far to trust 0.533:** the judge was 0.974 accurate on planted faults with 1 of 19 false passes (calibration
-  run 3), and agreed with the person on 5 of 5 rows (n=5). Neither says how often it over-flags a real
+  run 3), and agreed with the person on 8 of 8 rows (n=8; most were rows it had flagged). Neither says how often it over-flags a real
   answer. Treat 0.533 as a lower-bound-style number from a strict reader, not as the true rate of wrong answers.
 
 ## Agreement on the 8 human-reviewed rows (n=8)
@@ -423,3 +424,21 @@ as confirmed (q34) and coverage claims about reports that were not cited (q50), 
   have no human label. Reading them is the cheapest test of whether the judge misses real problems.
 - **Planted-fault calibration is the other evidence** (1 false pass in 19, run 3), and it uses blunt, single-edit
   faults.
+
+### Vector vs hybrid_rerank, model-judged (held-out, side by side)
+
+The held-out vector run was judged the same way ($0.0080; estimate was $0.0025; cap $0.02; 1 of 16 calls was cached).
+
+| Run | n | answered | model-judged faithfulness | unfaithful |
+| --- | --- | --- | --- | --- |
+| s2-final-heldout-vector | 20 | 16 | **0.5625** (9 of 16) | 7: q32, q44, q45, q46, q48, q49, q50 |
+| s2-final-heldout-hybrid-rerank | 20 | 15 | **0.533** (8 of 15) | 7: q31, q34, q44, q45, q48, q49, q50 |
+
+`python -m src.eval.compare src/eval/runs/s2-final-heldout-*.json` prints both in the "faithfulness (model-judged)" column.
+
+**No difference to read here.** The two scores differ by one question, with different denominators (hybrid_rerank
+refused q46, so it has 15 answered rows and vector has 16). Five unfaithful ids are shared (q44, q45, q48, q49,
+q50), all opening-line claims, which retrieval does not change. The ids that differ (q32 for vector; q31 and q34 for
+hybrid_rerank) are single flags on a small set. q46 shows the one visible effect: the vector answer was flagged
+unfaithful, while hybrid_rerank refused, which the judge does not score. So the retrieval change did not move
+model-judged faithfulness measurably; the opening-line style of the answer prompt is what the judge is flagging.

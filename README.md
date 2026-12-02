@@ -112,8 +112,9 @@ reports only, never the other retrieved reports. A refusal has no claims, so cod
 `no_claims` without a model call; an answer that cites nothing is `unfaithful` without a call.
 
 A judge verdict is a model label. The judge is scored on planted-fault cases
-(`data/judge_calibration.jsonl`), and a person read 5 answers (the judge agreed on 5 of 5; n=5 is small, and
-the two rows where the judge and Opus disagree are unread). Treat faithfulness numbers as model-labelled.
+(`data/judge_calibration.jsonl`), and a person read 8 answers (human-reviewed: the judge agreed on 8 of 8 and Opus on 6 of 8; n=8 is small, and
+most of the 8 were rows the judge had flagged, so false passes are not yet well tested). Treat faithfulness
+numbers as model-labelled.
 
 Judge calibration: `python -m src.eval.make_calibration` (seed 42) writes
 [data/judge_calibration.jsonl](data/judge_calibration.jsonl), 30 answers built from real synthetic
@@ -129,8 +130,8 @@ fault type. These planted labels come from the generator, so they are not model-
 saved run and writes a `faithfulness` entry per result and a `faithfulness` score in the run summary;
 `python -m src.eval.compare` shows it as a column. The score is **model-judged**: the share of answered
 questions that the judge model called faithful, under the strict rubric. Refusals make no claims, so they are
-marked `no_claims` and not scored. It is not a human-reviewed score. So far only the held-out
-`hybrid_rerank` run has one (8 of 15, 0.533; see [EXPERIMENTS.md](EXPERIMENTS.md#model-judged-faithfulness-on-the-held-out-run)).
+marked `no_claims` and not scored. It is not a human-reviewed score. So far the held-out `hybrid_rerank` run has one (8 of 15, 0.533) and so does the held-out vector
+run (9 of 16, 0.5625); see [EXPERIMENTS.md](EXPERIMENTS.md#model-judged-faithfulness-on-the-held-out-run).
 `run_eval` does not call the judge yet.
 
 ### Model labels on real answers
