@@ -76,11 +76,19 @@ def answer_question(
                       cost_usd=r.cost_usd, latency_s=time.perf_counter() - t0)
 
     user = f"Reports:\n\n{build_context(hits, parent_text)}\n\nQuestion: {question}"
+    texts: dict[str, list[str]] = {}
+    for h in hits:
+        texts.setdefault(h.report_id, []).append(parent_text(h.parent_id))
+
+    def report_text(rid: str) -> str:
+        return " ".join(texts.get(rid, []))
+
     cost, first_valid, reason = r.cost_usd, None, ""
     for attempt in (1, 2):
         prompt = user if attempt == 1 else (
             f"{user}\n\nYour previous answer was rejected: {reason}. "
-            "Answer again citing only report ids from the reports above, or refuse.")
+            "Answer again: cite only report ids from the reports above, keep the summary to claims "
+            "the cited reports state (no coverage or completeness claims), or refuse.")
         try:
             out, usage = llm(SYSTEM, prompt)
         except ValidationError as e:
@@ -88,7 +96,7 @@ def answer_question(
         if usage:
             cost += usage.cost_usd
         if out is not None:
-            check = check_citations(out, known_ids, set(retrieved_ids))
+            check = check_citations(out, known_ids, set(retrieved_ids), cited_text=report_text)
             reason = check.explain()
         valid = out is not None and check.valid
         if first_valid is None:
