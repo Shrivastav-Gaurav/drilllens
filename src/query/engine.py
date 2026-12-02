@@ -33,6 +33,13 @@ Rules:
 - If the reports do not contain the answer, or the question is outside past drilling records
   (for example a request for live operating instructions), set refused=true, give an empty
   findings list and summary "{REFUSAL}".
+- Every factual claim must be supported by a report you cite, and that includes the opening
+  summary, not just the findings. Do not name a report id in the summary that you did not cite
+  in a finding.
+- Do not make coverage or completeness claims ("only one", "the only case", "no other",
+  "none", "all", "no problems on the other days", "two failures are recorded") unless a cited
+  report states exactly that. You only see some reports, so you cannot know what the others
+  contain. Say what the cited reports show and stop.
 - Do not use outside knowledge to fill gaps. Be concise and factual."""
 
 
