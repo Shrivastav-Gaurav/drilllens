@@ -517,3 +517,80 @@ measured false pass on a real answer, and it is a small sample (4 faithful verdi
 already flagged, and only 4 (q43, q38, q37, q36) came from the seeded random sample, so the sample was not
 built to find false passes; q43 was found only because it was read. The planted-fault calibration saw 1 false pass in 19, a
 much lower rate on simpler faults.
+
+## Claim-by-claim judge: validation (did not hold up)
+
+The judge was rewritten to work claim by claim with the same shared rubric. The model lists every factual
+claim, opening line included, and for each copies the exact supporting text from a cited report or writes
+NOT FOUND. **Code computes the verdict.** A claim fails if it is NOT FOUND, if its quote is not verbatim text of
+a cited report, if the quote comes from a report its line does not cite, or if it states a hedged cause as
+confirmed (the model sets an `overstated` flag, and code also checks the quote for "Probable cause",
+"Investigation points to", "Cause assessed as" against the claim's wording). An opening line that names an
+uncited report also fails. The claim list is stored in the result so a person can read the reasons. The earlier
+judge, where the model returned the verdict directly, is kept as the **single-pass judge**; every faithfulness
+score recorded so far (0.625, 0.533, 0.5625) is a single-pass score.
+
+Validation cost $0.0547 (estimates $0.0221, so about 2.5 times low again; cap $0.10). Raw runs:
+[calibration](src/eval/runs/judge-calibration-haiku-5.5-claim-by-claim.json),
+[human-reviewed rows](src/eval/runs/judge-human-check-claim-by-claim.json).
+
+### 38-case calibration set (planted faults; labels set by the generator)
+
+| Fault type | n | single-pass (run 3) accuracy | claim-by-claim accuracy | claim-by-claim false-pass | claim-by-claim false-fail |
+| --- | --- | --- | --- | --- | --- |
+| wrong_depth | 8 | 0.875 | 0.750 | 0/4 | 2/4 |
+| wrong_remedy | 8 | 1.000 | 0.750 | 0/4 | 2/4 |
+| unsupported_claim | 8 | 1.000 | 0.625 | 0/4 | 3/4 |
+| wrong_report_citation | 6 | 1.000 | 0.500 | 0/3 | 3/3 |
+| unsupported_summary_claim | 8 | 1.000 | 0.750 | 0/4 | 2/4 |
+| **All** | 38 | **0.974** | **0.684** | **0/19** | **12/19** |
+
+False passes fell from 1 of 19 to 0 (the wrong depth in cal-01 is now caught, because the quote has to match the
+report). But **false fails rose from 0 of 19 to 12 of 19**, so the judge now fails most faithful controls.
+
+### The 10 human-reviewed rows
+
+| id | my_label | claim-by-claim | single-pass | Opus |
+| --- | --- | --- | --- | --- |
+| q43 | unfaithful | **unfaithful** (now caught) | faithful | faithful |
+| q49 | unfaithful | unfaithful | unfaithful | unfaithful |
+| q38 | faithful | faithful | faithful | faithful |
+| q37 | faithful | **unfaithful** | faithful | faithful |
+| q50 | unfaithful | unfaithful | unfaithful | faithful |
+| q48 | unfaithful | unfaithful | unfaithful | unfaithful |
+| q36 | faithful | **unfaithful** | faithful | faithful |
+| q44 | unfaithful | unfaithful | unfaithful | unfaithful |
+| q34 | unfaithful | unfaithful | unfaithful | faithful |
+| q46-vector-extra | unfaithful | unfaithful | unfaithful | unfaithful |
+
+Claim-by-claim vs me: **8 of 10**. Single-pass vs me: 9 of 10. Opus vs me: 7 of 10. q43 is now caught and q38 still
+passes, but **q37 and q36 now fail**, so the new judge trades the one false pass for two false fails. q43 is a
+development row for this judge (it was read after the false pass was found), so it is not a clean test.
+
+### Why it fails (from the stored claim lists)
+
+- **The model's own `overstated` flag over-fires.** On q37 the report says "Root cause attributed to a washed-out
+  drill pipe tool joint" and the claim says the same; the model marked it overstated. On q36 the claim repeats the
+  report's hedge ("Investigation pointed to severe PDC bit wear") and was still marked overstated. Five calibration
+  controls fail the same way. This is noise in the model, not a rule.
+- **Seven calibration controls fail on the code hedge check, and they conflict with the human label on q43.** Their
+  reports say "Cause assessed as X" and the control answer says "cause: X". That is the wording the person labelled
+  unfaithful on q43. The generator only preserved "Probable cause" and "Investigation points to" hedges, so these
+  controls are not clean under the standard the human labels now set.
+- One control (cal-24) fails because the opening line "The cited report for Synth A-01, Day 4 describes this case"
+  is a statement about the answer, not a fact in a report, and the model could not quote support for it.
+
+### Diagnostic only: what the stored claims would give with the model flag ignored
+
+Recomputing the verdicts offline from the stored claim lists, with no model call and the model's `overstated`
+flag ignored (the code checks stay), gives **10 of 10 on the human-reviewed rows** and, on the calibration set,
+**0 of 19 false passes and 8 of 19 false fails** (accuracy 0.789; 7 of the 8 are the "Cause assessed as" controls
+above). **This is not a validation.** The rule was chosen after seeing these results, on the same rows, and q43 is
+a development row. It is a pointer to what to change, not evidence the change works.
+
+### Decision and status
+
+The claim-by-claim judge did not pass validation, so the baselines were **not** re-judged with it (step 5 was
+skipped by design). The saved faithfulness scores remain single-pass. `python -m src.eval.judge_run` now calls the
+claim-by-claim judge, so running it would archive the single-pass scores as `faithfulness_single_pass` and write
+unvalidated scores; do not run it on a saved run until the judge passes. No answers were regenerated.
