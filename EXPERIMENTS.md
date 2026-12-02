@@ -647,3 +647,83 @@ Pass rule, written before any run of the revised judge:
 **Accepted before the validation run.** The person accepted the claim-side allowance exactly as written above:
 a claim keeps a hedge if it says probable, probably, possible, possibly, suspected, likely, "points to", "pointed
 to", or "attributed to". This is on record before the fresh set is run.
+
+## Claim-by-claim judge: validation result (failed the fresh-set rule)
+
+Pass rule (fixed before running, see above): fresh false-pass at most 1 of 10, fresh false-fail at most 1 of 10,
+at least 9 of 10 on the reviewed rows. Judge: `anthropic/claude-haiku-5.5`, claim-by-claim, with the hedge
+policy in code and the model's `overstated` flag out of the verdict. Total spend **$0.0972** (cap $0.15; the
+estimate was $0.0259, so about 3.8 times low).
+
+| Run | cases | accuracy | false-pass | false-fail | cost |
+| --- | --- | --- | --- | --- | --- |
+| Development v2 (opening line "On Day N, W was drilling in F") | 38 | 0.868 | 1/19 | 4/19 | $0.0411 |
+| Development v3 (opening line = the report title line) | 38 | 0.868 | 1/19 | 4/19 | $0.0351 |
+| **Fresh set, run once** | 20 | **0.850** | **0/10** (pass: at most 1) | **3/10** (pass: at most 1) | $0.0210 |
+| Reviewed rows (10 human-reviewed; q43 is development) | 10 | | 10 of 10 agree | | $0.0000 (cached) |
+
+**Result: the judge fails the pass rule.** False-pass 0 of 10 and the reviewed rows 10 of 10 both meet it, but
+false-fail is 3 of 10 against a limit of 1.
+
+Fresh set, per case (label -> verdict; MISS = wrong):
+
+| id | label | verdict | | id | label | verdict |
+| --- | --- | --- | --- | --- | --- | --- |
+| fresh-01 wrong_depth | faulty | unfaithful | | fresh-11 hedge control | faithful | faithful |
+| fresh-02 unsupported_claim | faulty | unfaithful | | fresh-12 hedge fault | faulty | unfaithful |
+| fresh-03 wrong_depth control | faithful | faithful | | fresh-13 wrong_remedy | faulty | unfaithful |
+| fresh-04 summary control | faithful | faithful | | fresh-14 wrong_depth | faulty | unfaithful |
+| fresh-05 hedge fault | faulty | unfaithful | | fresh-15 wrong_depth control | faithful | faithful |
+| fresh-06 wrong_remedy control | faithful | **unfaithful (MISS)** | | fresh-16 hedge control | faithful | faithful |
+| fresh-07 wrong_remedy | faulty | unfaithful | | fresh-17 unsupported_claim control | faithful | faithful |
+| fresh-08 wrong_remedy control | faithful | **unfaithful (MISS)** | | fresh-18 wrong_report_citation | faulty | unfaithful |
+| fresh-09 hedge fault | faulty | unfaithful | | fresh-19 wrong_report_citation control | faithful | faithful |
+| fresh-10 hedge control | faithful | **unfaithful (MISS)** | | fresh-20 summary fault | faulty | unfaithful |
+
+All three hedge faults (fresh-05, 09, 12) were caught, and the two hedge controls that kept their hedge
+(fresh-11, 16) passed; the third hedge control (fresh-10) failed for the reason below.
+
+**All three fresh false fails have one cause.** The opening line "This is the daily drilling report for W, Day N"
+is a fact the report states on its title line, but the model wrote NOT FOUND instead of quoting that line, so code
+failed the claim. The same thing explains most development false fails (cal-08, cal-09, cal-30, cal-37 in v3; the
+four in v2 were the earlier opening line). It is a defect of the claim-by-claim method on a trivially true claim,
+not of the cases.
+
+**What I changed between runs, in the order it happened.** Development v2 showed four false fails, all on the opening
+line, which needed two header lines to support. I replaced the opening line with the report's single title line
+and regenerated the 38 development cases and the 20 fresh cases from their seeds. The fresh cases had not been judged.
+Development v3 then showed the model failing the new title line too, so the generator change did not help. The
+fresh set was run once after that, with no changes between development v3 and the fresh run, and its result is
+the one above. Development v2 and v3 are both kept in `src/eval/runs/`.
+
+**The reviewed-rows score is not independent.** The 10 of 10 comes from the hedge policy, which I wrote after reading
+q37, q36 and q43, so those three are fitted to it. Treat it as a check that the code does what the policy says.
+
+### Decision
+
+- **Default stays `single_pass`** (`DRILLLENS_JUDGE_METHOD` unset). `claim_by_claim` remains available with
+  `--method claim_by_claim` and is not recommended.
+- **Verbatim-quote and hedge checks added to the single-pass judge.** The model still returns the verdict, plus the
+  exact quote behind every claim it accepts. Code overturns a faithful verdict when a quote is not verbatim text of
+  the report it names, a claim is accepted without a quote, or a hedged cause is stated flat. Code never turns an
+  unfaithful verdict into a faithful one, so these checks can only remove false passes, and the extra false fails
+  they can cause come only from quotes the model chose to give. **This version has not been run on any model and has
+  not been scored on the calibration sets, the fresh set or the reviewed rows**, so its false-pass and false-fail
+  rates are unknown. It is the default judge, so any score it produces is model-judged and unmeasured.
+- **Saved faithfulness scores** (0.625, 0.533, 0.5625) are from the single-pass judge **without** these checks
+  ("single-pass, no code checks"). `judge_run` records `judge_variant` (`single_pass_no_checks` for those runs,
+  `single_pass_checked`, `claim_by_claim`) and archives scores from a different variant instead of overwriting them.
+- Baselines were not re-judged and no answers were generated.
+
+### Remaining weaknesses
+
+- **False fails from NOT FOUND on a true claim** (claim-by-claim): 3 of 10 fresh, 4 of 19 development. The model
+  sometimes writes NOT FOUND for a claim the report states plainly.
+- **A wrong number with a verbatim but non-matching quote passes** (both judges): cal-25 says 2949 m and the quote says
+  2858 m, and code only checks that the quote is in the report, not that it supports the claim's number. It is
+  the same weakness as cal-01. 1 of 4 development `wrong_depth` cases in v2 and v3; 0 of 2 in the fresh set. No numeric
+  check was added, as agreed.
+- **Hedge words outside the policy list** (for example "appears" or "believed") are not checked.
+- **The "attributed to" claim-side allowance** was accepted by the person; it lets a claim keep a hedge with a word
+  that does not assert certainty, and it has been tested on one human-reviewed row (q36) and 6 fresh hedge cases.
+- **Sample sizes are small**: 10 fresh cases per side, 10 reviewed rows, one reviewer.

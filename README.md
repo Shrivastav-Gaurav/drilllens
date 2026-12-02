@@ -111,10 +111,13 @@ supported by the reports that answer cites. It sees the answer and the full text
 reports only, never the other retrieved reports. A refusal has no claims, so code returns
 `no_claims` without a model call; an answer that cites nothing is `unfaithful` without a call.
 
-The judge now works claim by claim (the model lists claims with exact supporting quotes; code computes the verdict),
-but that version **failed validation** (see [EXPERIMENTS.md](EXPERIMENTS.md#claim-by-claim-judge-validation-did-not-hold-up)):
-all saved faithfulness scores are from the earlier single-pass judge, and `judge_run` should not be used until the
-judge passes.
+The default judge (`DRILLLENS_JUDGE_METHOD`, unset means `single_pass`) asks the model for the verdict plus the
+exact quote behind each claim it accepts; code then overturns a faithful verdict if a quote is not verbatim, a claim
+has no quote, or a hedged cause is stated flat. **That version has not been run on any model yet**, so its error
+rates are unknown. A claim-by-claim judge (`--method claim_by_claim`) failed its fixed validation rule on a fresh
+set (false-fail 3 of 10; see [EXPERIMENTS.md](EXPERIMENTS.md#claim-by-claim-judge-validation-result-failed-the-fresh-set-rule)).
+All saved faithfulness scores were produced by the single-pass judge **without** the code checks and are tagged
+`single_pass_no_checks`; `judge_run` keeps scores from a different judge variant instead of overwriting them.
 
 A judge verdict is a model label. The judge is scored on planted-fault cases
 (`data/judge_calibration.jsonl`), and a person read 10 answers (human-reviewed: the judge agreed on 9 of 10 and Opus on 7 of 10; n=10 is small,
