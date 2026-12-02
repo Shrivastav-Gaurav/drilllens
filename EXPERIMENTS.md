@@ -442,3 +442,40 @@ q50), all opening-line claims, which retrieval does not change. The ids that dif
 hybrid_rerank) are single flags on a small set. q46 shows the one visible effect: the vector answer was flagged
 unfaithful, while hybrid_rerank refused, which the judge does not score. So the retrieval change did not move
 model-judged faithfulness measurably; the opening-line style of the answer prompt is what the judge is flagging.
+
+## Opening-line fix: before numbers
+
+The answer prompt now says every claim, including the opening summary, must be supported by a cited report, with
+no uncited report ids and no coverage or completeness claims. The citation check (`src/query/citations.py`) now
+also flags a summary that names a report no finding cites, or uses coverage phrases ("only", "no other",
+"none", "all of the ...", "two failures are recorded") that the cited text does not contain. A flagged answer
+takes the existing retry-then-refuse path. The answer model is unchanged. Both changes are in place; **the
+answers have not been re-run yet**, so the "after" scores below are not available.
+
+### Before: model-judged faithfulness, all saved runs
+
+| Run | answered | model-judged faithfulness | unfaithful |
+| --- | --- | --- | --- |
+| s2-final-tune40-hybrid-rerank (40 questions) | 32 | **0.625** (20 of 32) | 12: q01, q08, q14, q15, q16, q17, q19, q21, q23, q56, q58, q59 |
+| s2-final-heldout-hybrid-rerank (20 questions) | 15 | 0.533 (8 of 15) | 7: q31, q34, q44, q45, q48, q49, q50 |
+| s2-final-heldout-vector (20 questions) | 16 | 0.5625 (9 of 16) | 7: q32, q44, q45, q46, q48, q49, q50 |
+
+The tuning run was judged for $0.0163 (estimate $0.0054; the estimate has run about 2 to 3 times low in every
+judge run). 8 refusals are not scored. All scores are model-judged; none of the tuning-run rows has been read by
+a person (human-reviewed labels exist only for 8 held-out rows).
+
+### How the new code check does on saved answers (offline, no model calls)
+
+| Set | judge-unfaithful | code check flags | of those, also judge-unfaithful | judge-unfaithful the code misses |
+| --- | --- | --- | --- | --- |
+| held-out hybrid_rerank | 7 | 6 | 6 | q34 |
+| held-out vector | 7 | 6 | 6 | q32 |
+| tuning hybrid_rerank | 12 | 3 (q17, q21, q23) | 3 | 9: q01, q08, q14, q15, q16, q19, q56, q58, q59 |
+
+**The held-out row is not a test.** The phrase list was written looking at the held-out failures (q44, q48,
+q46-vector-extra and the other held-out flags), so 6 of 7 there says only that the list fits them. **The held-out
+set is no longer held out for this change**: the fix was derived from its failures. **The 40-question tuning
+set is the cleaner test**, and there the code check catches 3 of 12 judge flags, with no flag the judge
+disagreed with. Its misses are mostly hedged causes (q14, q19), small overstated details (q08, q58), and
+completeness claims worded differently from the list ("one matching case", "one report ... the other kick",
+unreported days). The check is a pattern list and will not catch these; the prompt change is the main lever.
