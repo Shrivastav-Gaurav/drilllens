@@ -384,3 +384,42 @@ The 5 refusals (q46, q51, q52, q53, q54) make no claims and are not scored. The 
 - **How far to trust 0.533:** the judge was 0.974 accurate on planted faults with 1 of 19 false passes (calibration
   run 3), and agreed with the person on 5 of 5 rows (n=5). Neither says how often it over-flags a real
   answer. Treat 0.533 as a lower-bound-style number from a strict reader, not as the true rate of wrong answers.
+
+## Agreement on the 8 human-reviewed rows (n=8)
+
+A person has now labelled 8 of the 11 answered rows in [data/judge_review.csv](data/judge_review.csv):
+q49, q37, q50, q48, q36, q44, q34 and q46-vector-extra. "Human-reviewed" applies to those 8 rows only; every
+other label here is model-labelled.
+
+| id | my_label | judge | Opus |
+| --- | --- | --- | --- |
+| q49 | unfaithful | unfaithful | unfaithful |
+| q37 | faithful | faithful | faithful |
+| q50 | unfaithful | unfaithful | faithful |
+| q48 | unfaithful | unfaithful | unfaithful |
+| q36 | faithful | faithful | faithful |
+| q44 | unfaithful | unfaithful | unfaithful |
+| q34 | unfaithful | unfaithful | faithful |
+| q46-vector-extra | unfaithful | unfaithful | unfaithful |
+
+| Comparison | Rows | Agree |
+| --- | --- | --- |
+| judge vs me | 8 human-reviewed | **8 of 8** |
+| Opus vs me | 8 human-reviewed | **6 of 8** (misses: q50, q34, both called faithful by Opus) |
+| judge vs Opus | 11 answered rows | 9 of 11 (unchanged; the two disagreements are q50 and q34) |
+
+On the two rows where the models disagreed, the person sided with the judge both times. The reading Opus
+missed in both is the same one it missed before the rubric was shared: it accepted a hedged cause stated
+as confirmed (q34) and coverage claims about reports that were not cited (q50), even with the strict rubric.
+
+**Caveats: read these before the 8 of 8.**
+- **n=8 is small.** One row moves agreement by 12.5 points, and the person's labels are one reviewer's.
+- **The reviewed rows were mostly ones the judge flagged.** All 6 rows labelled unfaithful were rows the judge
+  had already called unfaithful (q49, q50, q48, q44, q34, q46-vector-extra), and the 2 labelled faithful (q37,
+  q36) were drawn at random. A judge false pass is a row the judge calls faithful that a person calls
+  unfaithful, and the selection made that nearly impossible to find. So the 8 of 8 shows the judge's flags were
+  right, but **false passes are not yet well tested on real answers**.
+- **The rows that could test false passes are unread.** q43, q38 and q33 are called faithful by both models and
+  have no human label. Reading them is the cheapest test of whether the judge misses real problems.
+- **Planted-fault calibration is the other evidence** (1 false pass in 19, run 3), and it uses blunt, single-edit
+  faults.
