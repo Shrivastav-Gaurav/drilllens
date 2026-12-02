@@ -341,3 +341,21 @@ Its stated reason quotes the report's 1126 m and then accepts the answer's 1147 
 tells the judge to check every depth, so this is a miss by `claude-haiku-5.5`, not a gap in the rubric.
 Left as is: the rubric was deliberately not changed to fix a single case, and the judge model was not
 changed.
+
+### Known weakness: refusals are never checked
+
+A refused answer is marked `no_claims` by a code rule with no model call, in the judge, the labeler and the
+review file. That is correct for faithfulness (a refusal makes no claims), but it means a question that was
+wrongly refused is never checked by this work. Of the 16 rows in `data/judge_review.csv`, 5 are refusals
+(q46, q51, q52, q53, q54). q46 is a case where the refusal was probably the better behaviour and q51 to q54
+were expected refusals, but nothing here tests that. The refusal-accuracy metric checks refusal against the
+golden label only, so an honest refusal and a lucky one look the same.
+
+### Known weakness: most model labels have not been read by a person
+
+Only 5 of the 16 rows have a human-reviewed `my_label` (q37, q36, q48, q44, q46-vector-extra). The other 11
+rows carry model-labelled verdicts only. Of those, 5 are code-marked refusals. The 6 answered rows no person
+has read are q43, q38, q33, q49, q50 and q34. q43, q38 and q33 are faithful by both models, q49 is
+unfaithful by both, and q50 and q34 are the only rows where the judge and Opus disagree. The 5/5 agreement
+figures therefore say nothing about those rows. The 5-answer human spot-check is done; a review of the
+contested and unread rows is still open.
