@@ -148,8 +148,8 @@ Injection resistance and first-attempt citation validity were 1.000 in all three
 ## Faithfulness judge: calibration and model labels
 
 Until now no metric checked whether an answer's claims are supported by the reports it cites.
-Every label in this section is model-labelled; none comes from a person. A 5-answer human
-spot-check is still open.
+The labels in this section are model-labelled. Five rows were later read by a person
+(see the agreement section below); n=5 is small.
 
 ### Calibration on planted faults
 

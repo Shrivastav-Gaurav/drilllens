@@ -111,9 +111,9 @@ supported by the reports that answer cites. It sees the answer and the full text
 reports only, never the other retrieved reports. A refusal has no claims, so code returns
 `no_claims` without a model call; an answer that cites nothing is `unfaithful` without a call.
 
-A judge verdict is a model label. How well it matches a person is not measured yet: the judge is
-scored on planted-fault cases (`data/judge_calibration.jsonl`), and a 5-answer human spot-check is
-still open. Treat faithfulness numbers as model-labelled until that check is done.
+A judge verdict is a model label. The judge is scored on planted-fault cases
+(`data/judge_calibration.jsonl`), and a person read 5 answers (the judge agreed on 5 of 5; n=5 is small, and
+the two rows where the judge and Opus disagree are unread). Treat faithfulness numbers as model-labelled.
 
 Judge calibration: `python -m src.eval.make_calibration` (seed 42) writes
 [data/judge_calibration.jsonl](data/judge_calibration.jsonl), 30 answers built from real synthetic
