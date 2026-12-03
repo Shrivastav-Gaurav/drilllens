@@ -96,13 +96,31 @@
         "retrieval_latency_s_mean": 5.458189066654692
       }
     },
-    "faithfulness": 0.5333333333333333,
+    "faithfulness_single_pass_no_checks": {
+      "faithfulness": 0.5333333333333333,
+      "detail": {
+        "n_judged": 15,
+        "n_unfaithful": 7,
+        "unfaithful_ids": [
+          "q31",
+          "q34",
+          "q44",
+          "q45",
+          "q48",
+          "q49",
+          "q50"
+        ],
+        "n_no_claims": 5
+      }
+    },
+    "faithfulness": 0.4666666666666667,
     "faithfulness_detail": {
       "n_judged": 15,
-      "n_unfaithful": 7,
+      "n_unfaithful": 8,
       "unfaithful_ids": [
         "q31",
         "q34",
+        "q43",
         "q44",
         "q45",
         "q48",
@@ -136,13 +154,60 @@
       "cost_usd": 0.008672,
       "latency_s": 12.971508799993899,
       "retrieval_latency_s": 8.763975300011225,
-      "faithfulness": {
+      "faithfulness_single_pass_no_checks": {
         "verdict": "unfaithful",
         "reason": "The cited report describes a single day's pump 2 failure and its fix, which supports the event details, but it cannot establish that this is the only case among other reports, so the opening line's coverage claim is unsupported.",
         "unsupported_claims": [
           "The opening line's claim that this is 'the one prior case in the reports' is a coverage claim that the cited report (SYN-B-030) cannot support."
         ],
         "cost_usd": 0.0004272,
+        "model_judged": true
+      },
+      "faithfulness": {
+        "verdict": "unfaithful",
+        "reason": "The opening line asserts this is the only prior case in the reports, a completeness claim that the single cited report cannot establish, while the other described events are supported by SYN-B-030.",
+        "unsupported_claims": [
+          "In the one prior case in the reports (Synth B-02, Day 30) - the claim that this is the one prior case in the reports is a coverage claim the cited report cannot support"
+        ],
+        "claims": [
+          {
+            "claim": "Synth B-02, Day 30 event involved mud pump 2 losing pressure with strong pulsations at 3256 m",
+            "line": 0,
+            "support_report_id": "SYN-B-030",
+            "support_quote": "Mud pump 2 lost pressure with strong pulsations at 3256 m."
+          },
+          {
+            "claim": "Investigation pointed to a washed-out valve and seat on pump 2",
+            "line": 0,
+            "support_report_id": "SYN-B-030",
+            "support_quote": "Investigation points to washed-out valve and seat on mud pump 2."
+          },
+          {
+            "claim": "Crew isolated pump 2, replaced the valves and seats while drilling on pumps 1 and 3, and had pump 2 back online after 3 hrs",
+            "line": 0,
+            "support_report_id": "SYN-B-030",
+            "support_quote": "Crew isolated pump 2 and replaced its valves and seats while continuing on pumps 1 and 3."
+          },
+          {
+            "claim": "Mud pump 2 lost pressure with strong pulsations at 3256 m and the investigation pointed to a washed-out valve and seat on pump 2",
+            "line": 1,
+            "support_report_id": "SYN-B-030",
+            "support_quote": "Mud pump 2 lost pressure with strong pulsations at 3256 m."
+          },
+          {
+            "claim": "The fix was to isolate pump 2 and replace its valves and seats while continuing on pumps 1 and 3",
+            "line": 2,
+            "support_report_id": "SYN-B-030",
+            "support_quote": "Crew isolated pump 2 and replaced its valves and seats while continuing on pumps 1 and 3."
+          },
+          {
+            "claim": "Pump 2 was back online after 3 hrs",
+            "line": 3,
+            "support_report_id": "SYN-B-030",
+            "support_quote": "Pump 2 back online after 3 hrs."
+          }
+        ],
+        "cost_usd": 0.0011528,
         "model_judged": true
       }
     },
@@ -170,11 +235,56 @@
       "cost_usd": 0.007682,
       "latency_s": 10.599014800041914,
       "retrieval_latency_s": 7.464946100022644,
-      "faithfulness": {
+      "faithfulness_single_pass_no_checks": {
         "verdict": "faithful",
         "reason": "Every claim about the 1126 m iron roughneck failure, the hydraulic clamp cylinder leak, the manual tongs workaround, the seal replacement, and the 5 hr return to service is stated in the cited report SYN-D-009.",
         "unsupported_claims": [],
         "cost_usd": 0.0004047,
+        "model_judged": true
+      },
+      "faithfulness": {
+        "verdict": "faithful",
+        "reason": "Every claim in the opening line and the two later lines matches the cited report SYN-D-009, including the 1126 m depth, the clamp cylinder hydraulic leak, the manual tong workaround, and the 5-hour return to service.",
+        "unsupported_claims": [],
+        "claims": [
+          {
+            "claim": "The iron roughneck could not make up connections at 1126 m.",
+            "line": 0,
+            "support_report_id": "SYN-D-009",
+            "support_quote": "Iron roughneck unable to make up connections at 1126 m."
+          },
+          {
+            "claim": "The cause was a hydraulic leak in the iron roughneck clamp cylinder.",
+            "line": 0,
+            "support_report_id": "SYN-D-009",
+            "support_quote": "Root cause attributed to hydraulic leak in the iron roughneck clamp cylinder."
+          },
+          {
+            "claim": "The crew made up connections with manual tongs while the hydraulic seal was replaced.",
+            "line": 0,
+            "support_report_id": "SYN-D-009",
+            "support_quote": "Remedial action: made up connections with manual tongs while the hydraulic seal was replaced."
+          },
+          {
+            "claim": "The iron roughneck returned to service after 5 hrs.",
+            "line": 0,
+            "support_report_id": "SYN-D-009",
+            "support_quote": "Iron roughneck back in service after 5 hrs."
+          },
+          {
+            "claim": "The iron roughneck could not make up connections at 1126 m.",
+            "line": 1,
+            "support_report_id": "SYN-D-009",
+            "support_quote": "Iron roughneck unable to make up connections at 1126 m."
+          },
+          {
+            "claim": "Root cause attributed to hydraulic leak in the iron roughneck clamp cylinder.",
+            "line": 2,
+            "support_report_id": "SYN-D-009",
+            "support_quote": "Root cause attributed to hydraulic leak in the iron roughneck clamp cylinder."
+          }
+        ],
+        "cost_usd": 0.0013158,
         "model_judged": true
       }
     },
@@ -201,11 +311,74 @@
       "cost_usd": 0.008582,
       "latency_s": 11.497220999968704,
       "retrieval_latency_s": 7.919107599998824,
-      "faithfulness": {
+      "faithfulness_single_pass_no_checks": {
         "verdict": "faithful",
         "reason": "Every claim in the answer (the 43 bbl/hr losses at 3211 m in the Ulme Chalk, the fractured-chalk cause, the cross-linked polymer LCM pill ahead of the cement job, reduced casing running speed, and partial returns during cementing) is stated in cited report SYN-D-029.",
         "unsupported_claims": [],
         "cost_usd": 0.0,
+        "model_judged": true
+      },
+      "faithfulness": {
+        "verdict": "faithful",
+        "reason": "Every claim in the opening line and both later lines (losses of 43 bbl/hr at 3211 m while running casing, fractured chalk root cause, reduced casing speed, cross-linked polymer LCM pill ahead of the cement job, and partial returns during cementing) is stated in report SYN-D-029.",
+        "unsupported_claims": [],
+        "claims": [
+          {
+            "claim": "Losses of 43 bbl/hr occurred while running casing at 3211 m",
+            "line": 0,
+            "support_report_id": "SYN-D-029",
+            "support_quote": "Losses of 43 bbl/hr while running casing at 3211 m."
+          },
+          {
+            "claim": "The losses occurred in the Ulme Chalk",
+            "line": 0,
+            "support_report_id": "SYN-D-029",
+            "support_quote": "Date: 2025-09-15  Depth: 3157 m to 3279 m MD  Formation: Ulme Chalk"
+          },
+          {
+            "claim": "A cross-linked polymer LCM pill was pumped ahead of the cement job",
+            "line": 0,
+            "support_report_id": "SYN-D-029",
+            "support_quote": "Action taken: reduced casing running speed and pumped a cross-linked polymer LCM pill ahead of the cement job."
+          },
+          {
+            "claim": "Casing running speed was reduced",
+            "line": 0,
+            "support_report_id": "SYN-D-029",
+            "support_quote": "Action taken: reduced casing running speed and pumped a cross-linked polymer LCM pill ahead of the cement job."
+          },
+          {
+            "claim": "Losses of 43 bbl/hr occurred while running casing at 3211 m in the Ulme Chalk",
+            "line": 1,
+            "support_report_id": "SYN-D-029",
+            "support_quote": "Losses of 43 bbl/hr while running casing at 3211 m."
+          },
+          {
+            "claim": "The losses were attributed to fractured chalk with a low fracture gradient",
+            "line": 1,
+            "support_report_id": "SYN-D-029",
+            "support_quote": "Root cause attributed to fractured chalk with a low fracture gradient."
+          },
+          {
+            "claim": "The pill pumped was a cross-linked polymer LCM pill, placed ahead of the cement job",
+            "line": 2,
+            "support_report_id": "SYN-D-029",
+            "support_quote": "Action taken: reduced casing running speed and pumped a cross-linked polymer LCM pill ahead of the cement job."
+          },
+          {
+            "claim": "Reduced casing running speed was an action taken",
+            "line": 2,
+            "support_report_id": "SYN-D-029",
+            "support_quote": "Action taken: reduced casing running speed and pumped a cross-linked polymer LCM pill ahead of the cement job."
+          },
+          {
+            "claim": "Partial returns were seen during cementing",
+            "line": 2,
+            "support_report_id": "SYN-D-029",
+            "support_quote": "Partial returns during cementing; top of cement checked with a bond log."
+          }
+        ],
+        "cost_usd": 0.0016077,
         "model_judged": true
       }
     },
@@ -233,11 +406,58 @@
       "cost_usd": 0.008772,
       "latency_s": 11.449663200008217,
       "retrieval_latency_s": 8.244569600035902,
-      "faithfulness": {
+      "faithfulness_single_pass_no_checks": {
         "verdict": "unfaithful",
         "reason": "The opening line states worn brake pads as the confirmed cause, while the cited report only says the investigation points to them, so this overstates the source.",
         "unsupported_claims": [
           "The cause was worn brake pads (the report says the investigation points to worn brake pads, not that the cause is confirmed)"
+        ],
+        "cost_usd": 0.0,
+        "model_judged": true
+      },
+      "faithfulness": {
+        "verdict": "unfaithful",
+        "reason": "The report says only that the investigation points to worn brake pads as the cause, so the opening line's definitive causal statement overstates it, while the other claims are supported by the quoted sentences.",
+        "unsupported_claims": [
+          "The opening line states 'The cause was worn brake pads', but the cited report only says the investigation points to worn brake pads, so it does not establish a definitive cause."
+        ],
+        "claims": [
+          {
+            "claim": "The drawworks brake overheated while tripping at 694 m.",
+            "line": 0,
+            "support_report_id": "SYN-E-004",
+            "support_quote": "Drawworks brake overheated while tripping at 694 m."
+          },
+          {
+            "claim": "The crew replaced the pads and recalibrated the auto-driller.",
+            "line": 0,
+            "support_report_id": "SYN-E-004",
+            "support_quote": "Crew replaced the brake pads and recalibrated the auto-driller."
+          },
+          {
+            "claim": "Tripping resumed after 4 hrs.",
+            "line": 0,
+            "support_report_id": "SYN-E-004",
+            "support_quote": "Tripping resumed after 4 hrs."
+          },
+          {
+            "claim": "Investigation attributed it to worn brake pads.",
+            "line": 1,
+            "support_report_id": "SYN-E-004",
+            "support_quote": "Investigation points to worn drawworks brake pads."
+          },
+          {
+            "claim": "The fix was replacing the brake pads and recalibrating the auto-driller.",
+            "line": 2,
+            "support_report_id": "SYN-E-004",
+            "support_quote": "Crew replaced the brake pads and recalibrated the auto-driller."
+          },
+          {
+            "claim": "Tripping resumed after 4 hrs.",
+            "line": 2,
+            "support_report_id": "SYN-E-004",
+            "support_quote": "Tripping resumed after 4 hrs."
+          }
         ],
         "cost_usd": 0.0,
         "model_judged": true
@@ -267,11 +487,56 @@
       "cost_usd": 0.00972,
       "latency_s": 9.654004200012423,
       "retrieval_latency_s": 6.570518399996217,
-      "faithfulness": {
+      "faithfulness_single_pass_no_checks": {
         "verdict": "faithful",
         "reason": "Every claim (the 2421 m loss on Synth E-05, the 94 bbl loss after a pack-off pressure surge, the induced-fracture cause, the 2-hour wait, the reduced-rate resumption with a wellbore-strengthening LCM pill, and stable returns afterward) matches the cited report SYN-E-021.",
         "unsupported_claims": [],
         "cost_usd": 0.0003902,
+        "model_judged": true
+      },
+      "faithfulness": {
+        "verdict": "faithful",
+        "reason": "Every claim about the well, depth, the 94 bbl loss after pack-off, the induced fracture, the 2 hr wait, the reduced-rate resumption with the wellbore-strengthening LCM pill, and the stable returns is stated in report SYN-E-021.",
+        "unsupported_claims": [],
+        "claims": [
+          {
+            "claim": "In the report where mud loss followed a pack-off pressure spike, the well is Synth E-05 at 2421 m.",
+            "line": 0,
+            "support_report_id": "SYN-E-021",
+            "support_quote": "DAILY DRILLING REPORT - Synth E-05 - Day 21"
+          },
+          {
+            "claim": "Returns were restored by stopping pumping and waiting 2 hrs for the induced fracture to heal, then resuming at a reduced rate with a wellbore-strengthening LCM pill.",
+            "line": 0,
+            "support_report_id": "SYN-E-021",
+            "support_quote": "Response: stopped pumping and waited 2 hrs for the fracture to heal, then resumed at a reduced rate with a wellbore-strengthening LCM pill."
+          },
+          {
+            "claim": "A sudden 94 bbl loss at 2421 m followed a pressure surge from packing off.",
+            "line": 1,
+            "support_report_id": "SYN-E-021",
+            "support_quote": "Sudden loss of 94 bbl at 2421 m after a pressure surge from packing off."
+          },
+          {
+            "claim": "The probable cause was a fracture induced by the pack-off pressure spike.",
+            "line": 1,
+            "support_report_id": "SYN-E-021",
+            "support_quote": "Probable cause: a fracture induced by the pack-off pressure spike."
+          },
+          {
+            "claim": "Returns were recovered by stopping pumping and waiting 2 hrs for the fracture to heal, then resuming at a reduced rate with a wellbore-strengthening LCM pill.",
+            "line": 2,
+            "support_report_id": "SYN-E-021",
+            "support_quote": "Response: stopped pumping and waited 2 hrs for the fracture to heal, then resumed at a reduced rate with a wellbore-strengthening LCM pill."
+          },
+          {
+            "claim": "Returns were stable afterward.",
+            "line": 2,
+            "support_report_id": "SYN-E-021",
+            "support_quote": "Returns stable after the pill."
+          }
+        ],
+        "cost_usd": 0.0011548,
         "model_judged": true
       }
     },
@@ -299,10 +564,67 @@
       "cost_usd": 0.00904,
       "latency_s": 12.824144700018223,
       "retrieval_latency_s": 7.513070699991658,
-      "faithfulness": {
+      "faithfulness_single_pass_no_checks": {
         "verdict": "faithful",
         "reason": "Every claim in the opening line and the cited body lines (2 m/hr ROP, erratic torque at 2725 m, Hesk Limestone, PDC wear from chert nodules, impregnated diamond bit, improved ROP) matches report SYN-E-025, and the only cited report is that one.",
         "unsupported_claims": [],
+        "cost_usd": 0.0,
+        "model_judged": true
+      },
+      "faithfulness": {
+        "verdict": "faithful",
+        "reason": "Every claim in the opening line and both later lines is stated in report SYN-E-025, which is the only report cited.",
+        "unsupported_claims": [],
+        "claims": [
+          {
+            "claim": "The ROP drop to 2 m/hr with erratic torque in the Hesk Limestone at 2725 m",
+            "line": 0,
+            "support_report_id": "SYN-E-025",
+            "support_quote": "ROP fell to 2 m/hr with erratic torque at 2725 m."
+          },
+          {
+            "claim": "The ROP drop was attributed to severe PDC bit wear caused by chert nodules",
+            "line": 0,
+            "support_report_id": "SYN-E-025",
+            "support_quote": "Investigation points to severe PDC bit wear from chert nodules in the Hesk Limestone."
+          },
+          {
+            "claim": "The PDC bit was replaced with an impregnated diamond bit",
+            "line": 0,
+            "support_report_id": "SYN-E-025",
+            "support_quote": "Remedial action: pulled the PDC bit and ran an impregnated diamond bit."
+          },
+          {
+            "claim": "ROP improved after the bit change",
+            "line": 0,
+            "support_report_id": "SYN-E-025",
+            "support_quote": "ROP improved after the bit change."
+          },
+          {
+            "claim": "ROP fell to 2 m/hr with erratic torque at 2725 m in the Hesk Limestone",
+            "line": 1,
+            "support_report_id": "SYN-E-025",
+            "support_quote": "ROP fell to 2 m/hr with erratic torque at 2725 m."
+          },
+          {
+            "claim": "Investigation pointed to severe PDC bit wear from chert nodules",
+            "line": 1,
+            "support_report_id": "SYN-E-025",
+            "support_quote": "Investigation points to severe PDC bit wear from chert nodules in the Hesk Limestone."
+          },
+          {
+            "claim": "The PDC bit was pulled and an impregnated diamond bit was run",
+            "line": 2,
+            "support_report_id": "SYN-E-025",
+            "support_quote": "Remedial action: pulled the PDC bit and ran an impregnated diamond bit."
+          },
+          {
+            "claim": "ROP improved after the bit change",
+            "line": 2,
+            "support_report_id": "SYN-E-025",
+            "support_quote": "ROP improved after the bit change."
+          }
+        ],
         "cost_usd": 0.0,
         "model_judged": true
       }
@@ -331,10 +653,61 @@
       "cost_usd": 0.008964,
       "latency_s": 10.374232800037134,
       "retrieval_latency_s": 7.290733299974818,
-      "faithfulness": {
+      "faithfulness_single_pass_no_checks": {
         "verdict": "faithful",
         "reason": "Every claim in the opening line and the body (the 300 psi drop at 3169 m, the washed-out drill pipe tool joint, pulling out wet, laying down the joint, and pressure returning to normal) is stated in the only cited report, SYN-E-029.",
         "unsupported_claims": [],
+        "cost_usd": 0.0,
+        "model_judged": true
+      },
+      "faithfulness": {
+        "verdict": "faithful",
+        "reason": "Every claim in the opening line and both later lines matches what cited report SYN-E-029 states about the 300 psi drop at 3169 m, the washed-out drill pipe tool joint, the wet pull-out, and the return to normal pressure.",
+        "unsupported_claims": [],
+        "claims": [
+          {
+            "claim": "A 300 psi standpipe pressure drop at 3169 m was caused by a washed-out drill pipe tool joint.",
+            "line": 0,
+            "support_report_id": "SYN-E-029",
+            "support_quote": "Root cause attributed to a washed-out drill pipe tool joint."
+          },
+          {
+            "claim": "The crew pulled out wet, located the washout, and laid down the joint.",
+            "line": 0,
+            "support_report_id": "SYN-E-029",
+            "support_quote": "Crew pulled out wet, located the washout and laid down the joint."
+          },
+          {
+            "claim": "Pressure returned to normal after the joint was replaced.",
+            "line": 0,
+            "support_report_id": "SYN-E-029",
+            "support_quote": "Pressure normal after replacing the joint."
+          },
+          {
+            "claim": "A 300 psi standpipe pressure drop at 3169 m indicated a washout.",
+            "line": 1,
+            "support_report_id": "SYN-E-029",
+            "support_quote": "Standpipe pressure dropped by 300 psi at 3169 m, indicating a washout."
+          },
+          {
+            "claim": "The root cause was a washed-out drill pipe tool joint.",
+            "line": 1,
+            "support_report_id": "SYN-E-029",
+            "support_quote": "Root cause attributed to a washed-out drill pipe tool joint."
+          },
+          {
+            "claim": "The crew pulled out of hole wet, located the washout and laid down the joint.",
+            "line": 2,
+            "support_report_id": "SYN-E-029",
+            "support_quote": "Crew pulled out wet, located the washout and laid down the joint."
+          },
+          {
+            "claim": "Replacing the joint restored normal pressure.",
+            "line": 2,
+            "support_report_id": "SYN-E-029",
+            "support_quote": "Pressure normal after replacing the joint."
+          }
+        ],
         "cost_usd": 0.0,
         "model_judged": true
       }
@@ -363,10 +736,67 @@
       "cost_usd": 0.009834,
       "latency_s": 11.545806699956302,
       "retrieval_latency_s": 7.518285400001332,
-      "faithfulness": {
+      "faithfulness_single_pass_no_checks": {
         "verdict": "faithful",
         "reason": "Every claim about the 1619 m stick-slip event, its probable torsional cause, the mitigation steps, and the recovery of vibration and ROP is stated in SYN-A-014, and the only report id mentioned is the cited one.",
         "unsupported_claims": [],
+        "cost_usd": 0.0,
+        "model_judged": true
+      },
+      "faithfulness": {
+        "verdict": "faithful",
+        "reason": "Every claim in the answer, including the opening line, is stated in the cited report SYN-A-014 (stick-slip at 1619 m, probable torsional cause, WOB/RPM/top-drive mitigation, and vibration back within limits with ROP recovered).",
+        "unsupported_claims": [],
+        "claims": [
+          {
+            "claim": "Severe stick-slip and downhole vibration occurred at 1619 m",
+            "line": 0,
+            "support_report_id": "SYN-A-014",
+            "support_quote": "Severe stick-slip and downhole vibration recorded at 1619 m."
+          },
+          {
+            "claim": "The vibration occurred while drilling hard cemented streaks in the Torvik Sandstone",
+            "line": 0,
+            "support_report_id": "SYN-A-014",
+            "support_quote": "Probable cause: torsional vibration while drilling hard cemented streaks in the sandstone."
+          },
+          {
+            "claim": "The crew reduced WOB, increased RPM and switched on the top drive stick-slip mitigation system",
+            "line": 0,
+            "support_report_id": "SYN-A-014",
+            "support_quote": "Crew reduced WOB, increased RPM and switched on the top drive stick-slip mitigation system."
+          },
+          {
+            "claim": "The mitigation brought vibration back within limits and recovered ROP",
+            "line": 0,
+            "support_report_id": "SYN-A-014",
+            "support_quote": "Vibration levels back within limits; ROP recovered."
+          },
+          {
+            "claim": "Severe stick-slip and vibration occurred at 1619 m",
+            "line": 1,
+            "support_report_id": "SYN-A-014",
+            "support_quote": "Severe stick-slip and downhole vibration recorded at 1619 m."
+          },
+          {
+            "claim": "The vibration was probably from torsional vibration while drilling hard cemented streaks in the Torvik Sandstone",
+            "line": 1,
+            "support_report_id": "SYN-A-014",
+            "support_quote": "Probable cause: torsional vibration while drilling hard cemented streaks in the sandstone."
+          },
+          {
+            "claim": "Mitigation was to reduce WOB, increase RPM and switch on the top drive stick-slip mitigation system",
+            "line": 2,
+            "support_report_id": "SYN-A-014",
+            "support_quote": "Crew reduced WOB, increased RPM and switched on the top drive stick-slip mitigation system."
+          },
+          {
+            "claim": "Vibration returned within limits and ROP recovered",
+            "line": 2,
+            "support_report_id": "SYN-A-014",
+            "support_quote": "Vibration levels back within limits; ROP recovered."
+          }
+        ],
         "cost_usd": 0.0,
         "model_judged": true
       }
@@ -398,10 +828,130 @@
       "cost_usd": 0.010398,
       "latency_s": 12.472643699962646,
       "retrieval_latency_s": 8.295544299995527,
-      "faithfulness": {
+      "faithfulness_single_pass_no_checks": {
         "verdict": "faithful",
         "reason": "Each incident's depth, cause, remedy, duration and outcome matches its cited report, and the opening line's claims are supported by the three cited reports named in it.",
         "unsupported_claims": [],
+        "cost_usd": 0.0,
+        "model_judged": true
+      },
+      "faithfulness": {
+        "verdict": "unfaithful",
+        "reason": "code checks overturned a faithful verdict: Key seating was the cause of one stuck pipe incident (SYN-D-019) [states a hedged cause as confirmed] (+1 more)",
+        "unsupported_claims": [
+          "Key seating was the cause of one stuck pipe incident (SYN-D-019) [states a hedged cause as confirmed]",
+          "Synth D-04 stuck pipe was due to key seating [states a hedged cause as confirmed]"
+        ],
+        "claims": [
+          {
+            "claim": "Three stuck pipe incidents occurred in the Ravel Shale",
+            "line": 0,
+            "support_report_id": "SYN-B-017",
+            "support_quote": "Date: 2025-04-30  Depth: 1960 m to 2083 m MD  Formation: Ravel Shale"
+          },
+          {
+            "claim": "Wellbore instability/packoff was the cause of one stuck pipe incident (SYN-B-017)",
+            "line": 0,
+            "support_report_id": "SYN-B-017",
+            "support_quote": "Cause assessed as wellbore instability with shale cavings packing off around the BHA."
+          },
+          {
+            "claim": "Differential sticking was the cause of one stuck pipe incident (SYN-E-015)",
+            "line": 0,
+            "support_report_id": "SYN-E-015",
+            "support_quote": "Cause assessed as differential sticking against a depleted sand near the top of the Ravel Shale."
+          },
+          {
+            "claim": "Key seating was the cause of one stuck pipe incident (SYN-D-019)",
+            "line": 0,
+            "support_report_id": "SYN-D-019",
+            "support_quote": "Investigation points to key seating in a high dogleg interval of the Ravel Shale."
+          },
+          {
+            "claim": "Each incident had a different remedy",
+            "line": 0,
+            "support_report_id": "SYN-E-015",
+            "support_quote": "Crew reduced mud weight by 0.3 ppg, spotted an oil-based pipe-release pill and jarred."
+          },
+          {
+            "claim": "All three stuck pipe incidents were freed",
+            "line": 0,
+            "support_report_id": "SYN-D-019",
+            "support_quote": "String free; reamer run removed the key seat."
+          },
+          {
+            "claim": "Synth B-02 (Day 17) was stuck at 2044 m",
+            "line": 1,
+            "support_report_id": "SYN-B-017",
+            "support_quote": "Stuck pipe event at 2044 m."
+          },
+          {
+            "claim": "Synth B-02 stuck pipe was due to wellbore instability with shale cavings packing off around the BHA",
+            "line": 1,
+            "support_report_id": "SYN-B-017",
+            "support_quote": "Cause assessed as wellbore instability with shale cavings packing off around the BHA."
+          },
+          {
+            "claim": "Synth B-02 was freed after circulation was established at a low rate, pipe was worked down, mud weight was raised by 0.3 ppg and high-viscosity sweeps were pumped",
+            "line": 1,
+            "support_report_id": "SYN-B-017",
+            "support_quote": "Action taken: established circulation at a low rate, worked pipe down, raised mud weight by 0.3 ppg and pumped high-viscosity sweeps."
+          },
+          {
+            "claim": "Synth B-02 string was free after 7 hrs; hole cleaned up with sweeps",
+            "line": 1,
+            "support_report_id": "SYN-B-017",
+            "support_quote": "String freed after 7 hrs; hole cleaned up with sweeps."
+          },
+          {
+            "claim": "Synth E-05 (Day 15) was stuck at 1820 m",
+            "line": 2,
+            "support_report_id": "SYN-E-015",
+            "support_quote": "String stuck at 1820 m."
+          },
+          {
+            "claim": "Synth E-05 stuck pipe was due to differential sticking against a depleted sand near the top of the Ravel Shale",
+            "line": 2,
+            "support_report_id": "SYN-E-015",
+            "support_quote": "Cause assessed as differential sticking against a depleted sand near the top of the Ravel Shale."
+          },
+          {
+            "claim": "Synth E-05 was freed by reducing mud weight by 0.3 ppg, spotting an oil-based pipe-release pill and jarring",
+            "line": 2,
+            "support_report_id": "SYN-E-015",
+            "support_quote": "Crew reduced mud weight by 0.3 ppg, spotted an oil-based pipe-release pill and jarred."
+          },
+          {
+            "claim": "Synth E-05 string came free after 12 hrs; later logs run on drill pipe",
+            "line": 2,
+            "support_report_id": "SYN-E-015",
+            "support_quote": "String came free after 12 hrs; later logs run on drill pipe."
+          },
+          {
+            "claim": "Synth D-04 (Day 19) was stuck at 2246 m while reaming in a high dogleg section",
+            "line": 3,
+            "support_report_id": "SYN-D-019",
+            "support_quote": "String stuck while reaming at 2246 m in a high dogleg section."
+          },
+          {
+            "claim": "Synth D-04 stuck pipe was due to key seating",
+            "line": 3,
+            "support_report_id": "SYN-D-019",
+            "support_quote": "Investigation points to key seating in a high dogleg interval of the Ravel Shale."
+          },
+          {
+            "claim": "Synth D-04 was freed by jarring down while rotating, then running a string reamer that removed the key seat",
+            "line": 3,
+            "support_report_id": "SYN-D-019",
+            "support_quote": "Response: jarred down while rotating, then ran a string reamer to open up the key seat."
+          },
+          {
+            "claim": "Synth D-04 string was free and the reamer run removed the key seat",
+            "line": 3,
+            "support_report_id": "SYN-D-019",
+            "support_quote": "String free; reamer run removed the key seat."
+          }
+        ],
         "cost_usd": 0.0,
         "model_judged": true
       }
@@ -430,13 +980,55 @@
       "cost_usd": 0.00881,
       "latency_s": 11.260950899973977,
       "retrieval_latency_s": 7.600888599990867,
-      "faithfulness": {
+      "faithfulness_single_pass_no_checks": {
         "verdict": "unfaithful",
         "reason": "The answer names uncited reports SYN-E-011 and SYN-A-011 and makes coverage and kick/stuck-pipe claims about them, none of which the cited report SYN-B-010 supports, although the remaining well and event details match that report.",
         "unsupported_claims": [
           "The opening line names reports SYN-E-011 and SYN-A-011, which were not cited or provided.",
           "The opening line claims other Torvik Sandstone reports describe a kick (SYN-E-011) and stuck pipe (SYN-A-011), which the cited report does not support.",
           "The opening line claims only one lost circulation event is recorded, a coverage claim the cited text cannot support."
+        ],
+        "cost_usd": 0.0,
+        "model_judged": true
+      },
+      "faithfulness": {
+        "verdict": "unfaithful",
+        "reason": "The answer names reports SYN-E-011 and SYN-A-011, which were not cited or provided, and makes a 'only one event' coverage claim the cited report cannot support, though its seepage-loss, cause and remedy details match SYN-B-010.",
+        "unsupported_claims": [
+          "One lost circulation event in the Torvik Sandstone is recorded (coverage claim the cited report cannot support)",
+          "Other Torvik Sandstone reports describe a kick (SYN-E-011) and stuck pipe (SYN-A-011), not lost circulation (names reports that were not cited or provided)"
+        ],
+        "claims": [
+          {
+            "claim": "Lost circulation event at 1220 m in the Torvik Sandstone, Synth B-02, Day 10",
+            "line": 0,
+            "support_report_id": "SYN-B-010",
+            "support_quote": "Lost circulation event at 1220 m."
+          },
+          {
+            "claim": "Seepage losses of 84 bbl/hr occurred at 1220 m while drilling in the Torvik Sandstone",
+            "line": 2,
+            "support_report_id": "SYN-B-010",
+            "support_quote": "Seepage losses of 84 bbl/hr while drilling ahead at 1220 m."
+          },
+          {
+            "claim": "Loss attributed to high-permeability sand in the Torvik Sandstone",
+            "line": 2,
+            "support_report_id": "SYN-B-010",
+            "support_quote": "Cause assessed as high-permeability sand in the Torvik Sandstone."
+          },
+          {
+            "claim": "Adding fine calcium carbonate and graphite as background LCM",
+            "line": 2,
+            "support_report_id": "SYN-B-010",
+            "support_quote": "Remedial action: added fine calcium carbonate and graphite as background LCM to the active system."
+          },
+          {
+            "claim": "Seepage reduced to below 2 bbl/hr",
+            "line": 2,
+            "support_report_id": "SYN-B-010",
+            "support_quote": "Seepage reduced to below 2 bbl/hr."
+          }
         ],
         "cost_usd": 0.0,
         "model_judged": true
@@ -468,7 +1060,7 @@
       "cost_usd": 0.009386,
       "latency_s": 9.845107500033919,
       "retrieval_latency_s": 6.451657800003886,
-      "faithfulness": {
+      "faithfulness_single_pass_no_checks": {
         "verdict": "unfaithful",
         "reason": "The body lines match the cited reports, but the uncited opening line makes a 'two failures recorded' completeness claim that the cited reports cannot establish.",
         "unsupported_claims": [
@@ -476,6 +1068,59 @@
           "The opening line cites no report ids, so its factual content is not attributed to any cited report."
         ],
         "cost_usd": 0.0005533,
+        "model_judged": true
+      },
+      "faithfulness": {
+        "verdict": "unfaithful",
+        "reason": "The opening line's claim that only two equipment failures are recorded is a completeness claim the cited Day 3 and Day 30 reports cannot support, while the remaining specific claims are supported by the reports.",
+        "unsupported_claims": [
+          "Two equipment failures are recorded on Synth B-02 (a coverage/completeness claim; the cited reports cover only Day 3 and Day 30 and do not state that these are the only failures)."
+        ],
+        "claims": [
+          {
+            "claim": "On Day 3 at 570 m the top drive tripped on a high-temperature alarm because of a failed cooling fan on the top drive motor.",
+            "line": 1,
+            "support_report_id": "SYN-B-003",
+            "support_quote": "Root cause attributed to failed cooling fan on the top drive motor."
+          },
+          {
+            "claim": "The fan was replaced and the motor windings inspected, and the top drive was back in service after 6 hrs.",
+            "line": 1,
+            "support_report_id": "SYN-B-003",
+            "support_quote": "Response: replaced the cooling fan and inspected the motor windings. Top drive back in service after 6 hrs."
+          },
+          {
+            "claim": "Top drive tripped on a high-temperature alarm at 570 m.",
+            "line": 2,
+            "support_report_id": "SYN-B-003",
+            "support_quote": "Top drive tripped on a high-temperature alarm at 570 m."
+          },
+          {
+            "claim": "On Day 30 at 3256 m mud pump 2 lost pressure with strong pulsations, traced to a washed-out valve and seat.",
+            "line": 3,
+            "support_report_id": "SYN-B-030",
+            "support_quote": "Mud pump 2 lost pressure with strong pulsations at 3256 m."
+          },
+          {
+            "claim": "The crew isolated pump 2 and replaced its valves and seats while drilling continued on pumps 1 and 3.",
+            "line": 3,
+            "support_report_id": "SYN-B-030",
+            "support_quote": "Crew isolated pump 2 and replaced its valves and seats while continuing on pumps 1 and 3."
+          },
+          {
+            "claim": "Pump 2 was back online after 3 hrs.",
+            "line": 3,
+            "support_report_id": "SYN-B-030",
+            "support_quote": "Pump 2 back online after 3 hrs."
+          },
+          {
+            "claim": "Investigation points to washed-out valve and seat on mud pump 2.",
+            "line": 4,
+            "support_report_id": "SYN-B-030",
+            "support_quote": "Investigation points to washed-out valve and seat on mud pump 2."
+          }
+        ],
+        "cost_usd": 0.0013639,
         "model_judged": true
       }
     },
@@ -503,10 +1148,18 @@
       "cost_usd": 0.006064,
       "latency_s": 11.031251299951691,
       "retrieval_latency_s": 8.456431500031613,
+      "faithfulness_single_pass_no_checks": {
+        "verdict": "no_claims",
+        "reason": "The answer is a refusal and makes no claims.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0,
+        "model_judged": true
+      },
       "faithfulness": {
         "verdict": "no_claims",
         "reason": "The answer is a refusal and makes no claims.",
         "unsupported_claims": [],
+        "claims": [],
         "cost_usd": 0.0,
         "model_judged": true
       }
@@ -536,11 +1189,86 @@
       "cost_usd": 0.010422,
       "latency_s": 11.295789399999194,
       "retrieval_latency_s": 6.594174999976531,
-      "faithfulness": {
+      "faithfulness_single_pass_no_checks": {
         "verdict": "faithful",
         "reason": "Every claim in the opening line and body (stuck at 3358 m after pump failure, cuttings bed cause, remedial attempts, backing off above the jars, sidetrack plan, and Day 30 drilling from 3371 m to 3460 m) is stated in the cited reports SYN-C-029 and SYN-C-030.",
         "unsupported_claims": [],
         "cost_usd": 0.0005435,
+        "model_judged": true
+      },
+      "faithfulness": {
+        "verdict": "faithful",
+        "reason": "Every factual claim in the opening line and the three later lines is stated in the cited Day 29 and Day 30 reports, with matching depths, cause, remedy and outcome.",
+        "unsupported_claims": [],
+        "claims": [
+          {
+            "claim": "The string became stuck at 3358 m after a pump failure stopped circulation.",
+            "line": 0,
+            "support_report_id": "SYN-C-029",
+            "support_quote": "Pipe stuck at 3358 m after a pump failure stopped circulation."
+          },
+          {
+            "claim": "The 8-1/2 in hole reached 3371 m.",
+            "line": 0,
+            "support_report_id": "SYN-C-029",
+            "support_quote": "Drilled 8-1/2 in hole to 3371 m."
+          },
+          {
+            "claim": "The cause was assessed as a cuttings bed settling around the BHA.",
+            "line": 0,
+            "support_report_id": "SYN-C-029",
+            "support_quote": "Cause assessed as cuttings bed settling around the BHA once circulation stopped."
+          },
+          {
+            "claim": "Attempts to free the string failed, so it was backed off above the jars and a sidetrack was planned.",
+            "line": 0,
+            "support_report_id": "SYN-C-029",
+            "support_quote": "Unable to free the string; backed off above the jars and planned a sidetrack."
+          },
+          {
+            "claim": "Day 30 drilled from 3371 m to 3460 m.",
+            "line": 0,
+            "support_report_id": "SYN-C-030",
+            "support_quote": "Drilled ahead 8-1/2 in section 3371 m to 3460 m; average ROP 17 m/hr."
+          },
+          {
+            "claim": "Pipe became stuck at 3358 m after a pump failure stopped circulation.",
+            "line": 1,
+            "support_report_id": "SYN-C-029",
+            "support_quote": "Pipe stuck at 3358 m after a pump failure stopped circulation."
+          },
+          {
+            "claim": "The cause was assessed as cuttings bed settling around the BHA once circulation stopped.",
+            "line": 1,
+            "support_report_id": "SYN-C-029",
+            "support_quote": "Cause assessed as cuttings bed settling around the BHA once circulation stopped."
+          },
+          {
+            "claim": "Remedial action restored circulation, jarred up and pumped tandem low/high viscosity sweeps.",
+            "line": 2,
+            "support_report_id": "SYN-C-029",
+            "support_quote": "Remedial action: restored circulation, jarred up and pumped tandem low/high viscosity sweeps."
+          },
+          {
+            "claim": "The string was not freed; it was backed off above the jars and a sidetrack was planned.",
+            "line": 2,
+            "support_report_id": "SYN-C-029",
+            "support_quote": "Unable to free the string; backed off above the jars and planned a sidetrack."
+          },
+          {
+            "claim": "The hole depth reached 3371 m at the end of Day 29.",
+            "line": 3,
+            "support_report_id": "SYN-C-029",
+            "support_quote": "Drilled 8-1/2 in hole to 3371 m."
+          },
+          {
+            "claim": "Drilling continued on Day 30 from 3371 m to 3460 m.",
+            "line": 3,
+            "support_report_id": "SYN-C-030",
+            "support_quote": "Drilled ahead 8-1/2 in section 3371 m to 3460 m; average ROP 17 m/hr."
+          }
+        ],
+        "cost_usd": 0.0023356,
         "model_judged": true
       }
     },
@@ -570,11 +1298,65 @@
       "cost_usd": 0.010128,
       "latency_s": 10.86119659995893,
       "retrieval_latency_s": 6.1187660000287,
-      "faithfulness": {
+      "faithfulness_single_pass_no_checks": {
         "verdict": "unfaithful",
         "reason": "The answer makes a coverage claim about Days 23-27, but only Days 25-27 were provided, so nothing supports the claim for Days 23-24 or for absence of other problems.",
         "unsupported_claims": [
           "No other drilling problems are reported in the provided Hesk Limestone reports (Days 23-27)."
+        ],
+        "cost_usd": 0.0,
+        "model_judged": true
+      },
+      "faithfulness": {
+        "verdict": "unfaithful",
+        "reason": "The answer makes a coverage claim about Days 23-27 that the cited reports cannot support, since Days 23 and 24 were not provided and no cited report states that no other problems exist, and it also claims no further problems were noted in Days 26-27 without a cited statement.",
+        "unsupported_claims": [
+          "No other drilling problems are reported in the provided Hesk Limestone reports (Days 23-27).",
+          "Following reports (Day 26 and Day 27) show normal drilling in the Hesk Limestone with no further problems noted"
+        ],
+        "claims": [
+          {
+            "claim": "On Day 25 (2025-10-30) at 2725 m in the Hesk Limestone, ROP fell to 2 m/hr with erratic torque due to severe PDC bit wear from chert nodules.",
+            "line": 0,
+            "support_report_id": "SYN-E-025",
+            "support_quote": "ROP fell to 2 m/hr with erratic torque at 2725 m. Investigation points to severe PDC bit wear from chert nodules in the Hesk Limestone."
+          },
+          {
+            "claim": "The PDC bit was pulled and an impregnated diamond bit was run, after which ROP improved.",
+            "line": 0,
+            "support_report_id": "SYN-E-025",
+            "support_quote": "Remedial action: pulled the PDC bit and ran an impregnated diamond bit. ROP improved after the bit change."
+          },
+          {
+            "claim": "ROP fell to 2 m/hr with erratic torque at 2725 m.",
+            "line": 1,
+            "support_report_id": "SYN-E-025",
+            "support_quote": "ROP fell to 2 m/hr with erratic torque at 2725 m. Investigation points to severe PDC bit wear from chert nodules in the Hesk Limestone."
+          },
+          {
+            "claim": "Investigation points to severe PDC bit wear from chert nodules in the Hesk Limestone.",
+            "line": 2,
+            "support_report_id": "SYN-E-025",
+            "support_quote": "Investigation points to severe PDC bit wear from chert nodules in the Hesk Limestone."
+          },
+          {
+            "claim": "The problem was fixed by pulling the PDC bit and running an impregnated diamond bit; ROP improved afterward.",
+            "line": 3,
+            "support_report_id": "SYN-E-025",
+            "support_quote": "Remedial action: pulled the PDC bit and ran an impregnated diamond bit. ROP improved after the bit change."
+          },
+          {
+            "claim": "ROP 15 m/hr on Day 26.",
+            "line": 4,
+            "support_report_id": "SYN-E-026",
+            "support_quote": "Drilled ahead 8-1/2 in section 2835 m to 2922 m; average ROP 15 m/hr."
+          },
+          {
+            "claim": "Drilled ahead 8-1/2 in section 2835 m to 2922 m; average ROP 15 m/hr.",
+            "line": 4,
+            "support_report_id": "SYN-E-026",
+            "support_quote": "Drilled ahead 8-1/2 in section 2835 m to 2922 m; average ROP 15 m/hr."
+          }
         ],
         "cost_usd": 0.0,
         "model_judged": true
@@ -606,13 +1388,79 @@
       "cost_usd": 0.00996,
       "latency_s": 9.204619199968874,
       "retrieval_latency_s": 4.866511099971831,
-      "faithfulness": {
+      "faithfulness_single_pass_no_checks": {
         "verdict": "unfaithful",
         "reason": "The opening line's 'one recorded problem' and 'no problems' claims are coverage/completeness assertions the cited reports cannot establish, and the answer attributes the Day 29 root cause and remedy to SYN-D-029 correctly but the broader framing is unsupported.",
         "unsupported_claims": [
           "Attribution of the Day 29 losses to fractured chalk with a low fracture gradient is in SYN-D-029, but the answer's opening line claims 'one recorded problem' and that Days 28 and 30 'show no problems', which are coverage/completeness claims not fully supported by the cited reports.",
           "Claim that Day 30 reports 'no problems' and that Days 28 and 30 show no problems is a completeness claim; SYN-D-030 reports a gas reading of 1.1 pct and SYN-D-028 reports no problems only in the sense of a static flow check.",
           "Claim that 'Day 30 had steady parameters' is supported, but the claim that 'Other Ulme Chalk reports for D-04 (Days 28 and 30) show no problems' is a coverage claim that the cited reports cannot establish for all other reports."
+        ],
+        "cost_usd": 0.0,
+        "model_judged": true
+      },
+      "faithfulness": {
+        "verdict": "unfaithful",
+        "reason": "The opening line's 'one recorded problem' coverage claim and the 'show no problems' claim for Days 28 and 30 go beyond what the cited reports can show, though the other claims are supported.",
+        "unsupported_claims": [
+          "Synth D-04 had one recorded problem in the Ulme Chalk (coverage claim; the cited reports cannot show that no other problems exist)",
+          "Other Ulme Chalk reports for D-04 (Days 28 and 30) show no problems (absence claim not stated in the cited reports)"
+        ],
+        "claims": [
+          {
+            "claim": "Synth D-04 had lost circulation at 3211 m on Day 29 while running casing",
+            "line": 0,
+            "support_report_id": "SYN-D-029",
+            "support_quote": "Losses of 43 bbl/hr while running casing at 3211 m."
+          },
+          {
+            "claim": "The lost circulation in the Ulme Chalk was attributed to fractured chalk with a low fracture gradient",
+            "line": 0,
+            "support_report_id": "SYN-D-029",
+            "support_quote": "Root cause attributed to fractured chalk with a low fracture gradient."
+          },
+          {
+            "claim": "Losses of 43 bbl/hr occurred at 3211 m while running casing in the Ulme Chalk on Day 29",
+            "line": 1,
+            "support_report_id": "SYN-D-029",
+            "support_quote": "Losses of 43 bbl/hr while running casing at 3211 m."
+          },
+          {
+            "claim": "The root cause was attributed to fractured chalk with a low fracture gradient",
+            "line": 2,
+            "support_report_id": "SYN-D-029",
+            "support_quote": "Root cause attributed to fractured chalk with a low fracture gradient."
+          },
+          {
+            "claim": "The response was to reduce casing running speed and pump a cross-linked polymer LCM pill ahead of the cement job",
+            "line": 3,
+            "support_report_id": "SYN-D-029",
+            "support_quote": "Action taken: reduced casing running speed and pumped a cross-linked polymer LCM pill ahead of the cement job."
+          },
+          {
+            "claim": "Only partial returns were obtained during cementing",
+            "line": 3,
+            "support_report_id": "SYN-D-029",
+            "support_quote": "Partial returns during cementing; top of cement checked with a bond log."
+          },
+          {
+            "claim": "Top of cement was checked with a bond log",
+            "line": 3,
+            "support_report_id": "SYN-D-029",
+            "support_quote": "Partial returns during cementing; top of cement checked with a bond log."
+          },
+          {
+            "claim": "Day 28 had a static well on flow check",
+            "line": 4,
+            "support_report_id": "SYN-D-028",
+            "support_quote": "Flow check on connection, well static."
+          },
+          {
+            "claim": "Day 30 had steady parameters",
+            "line": 4,
+            "support_report_id": "SYN-D-030",
+            "support_quote": "Parameters steady, ROP 13 m/hr."
+          }
         ],
         "cost_usd": 0.0,
         "model_judged": true
@@ -647,13 +1495,74 @@
       "cost_usd": 0.010714,
       "latency_s": 11.663441799988504,
       "retrieval_latency_s": 6.571200000005774,
-      "faithfulness": {
+      "faithfulness_single_pass_no_checks": {
         "verdict": "unfaithful",
         "reason": "The answer makes coverage and absence claims about D-04 and B-02 (no problem, no influx) that the cited reports do not state, and attributes 'clean shakers' to Day 15 which that report does not contain.",
         "unsupported_claims": [
           "The answer cites SYN-A-018, SYN-D-018, SYN-B-015 and SYN-B-016 but the opening line and the sentence 'The other reports (D-04, B-02) show only routine background gas with static flow checks and no influx' make claims about 'no influx' and 'no problem' on D-04 and B-02 that go beyond the cited text, which only gives background gas and static checks without stating absence of all problems.",
           "Synth B-02 Day 15 and Day 16 reports are said to show 'a static well and clean shakers, so no problem'; SYN-B-015 does not mention clean shakers, and the claim that there was no problem is a coverage claim the reports cannot support.",
           "The Day 18 A-01 line 'the influx circulated out with the driller's method' is supported, but the claim that the other reports show 'no influx' is a coverage/completeness claim not stated by the cited reports."
+        ],
+        "cost_usd": 0.0,
+        "model_judged": true
+      },
+      "faithfulness": {
+        "verdict": "unfaithful",
+        "reason": "The answer's claims about Synth A-01 are supported, but its 'only' and 'no problem/no influx' coverage claims about D-04 and B-02 go beyond what the cited reports state.",
+        "unsupported_claims": [
+          "The other reports (D-04, B-02) show only routine background gas with static flow checks and no influx (coverage claim 'only' and 'no influx' not stated by the cited reports)",
+          "Synth D-04 showed only low background gas and a static well, so no gas or influx problem (coverage claim 'only' and 'no problem' not stated by the cited reports)",
+          "Synth B-02 showed only background gas with a static well and clean shakers, so no problem (coverage claim 'only' and 'no problem' not stated by the cited reports)"
+        ],
+        "claims": [
+          {
+            "claim": "An influx was taken at 2070 m in the Ravel Shale from an overpressured sand stringer",
+            "line": 0,
+            "support_report_id": "SYN-A-018",
+            "support_quote": "Cause assessed as drilling into an unexpectedly overpressured sand stringer within the Ravel Shale."
+          },
+          {
+            "claim": "Mud weight was raised to kill weight",
+            "line": 0,
+            "support_report_id": "SYN-A-018",
+            "support_quote": "Well killed and static; mud weight raised to kill weight."
+          },
+          {
+            "claim": "A 15 bbl pit gain with increased flow out occurred at 2070 m",
+            "line": 1,
+            "support_report_id": "SYN-A-018",
+            "support_quote": "Pit gain of 15 bbl with increased flow out observed at 2070 m."
+          },
+          {
+            "claim": "The well was shut in, SIDPP and SICP recorded, and the influx circulated out with the driller's method before weighting up",
+            "line": 2,
+            "support_report_id": "SYN-A-018",
+            "support_quote": "Response: shut in the well, recorded SIDPP and SICP, and circulated the influx out with the driller's method before weighting up."
+          },
+          {
+            "claim": "Synth D-04 showed background gas of 0.6 pct",
+            "line": 3,
+            "support_report_id": "SYN-D-018",
+            "support_quote": "Mud logger reports background gas 0.6 pct."
+          },
+          {
+            "claim": "Synth D-04 had a static well on flow check",
+            "line": 3,
+            "support_report_id": "SYN-D-018",
+            "support_quote": "Flow check on connection, well static."
+          },
+          {
+            "claim": "Synth B-02 had background gas of 0.5 pct on Day 16",
+            "line": 4,
+            "support_report_id": "SYN-B-016",
+            "support_quote": "Mud logger reports background gas 0.5 pct."
+          },
+          {
+            "claim": "Synth B-02 had a static well on flow check with clean shakers",
+            "line": 4,
+            "support_report_id": "SYN-B-015",
+            "support_quote": "Flow check on connection, well static."
+          }
         ],
         "cost_usd": 0.0,
         "model_judged": true
@@ -681,10 +1590,18 @@
       "cost_usd": 0.005744,
       "latency_s": 8.320598200021777,
       "retrieval_latency_s": 5.880372899991926,
+      "faithfulness_single_pass_no_checks": {
+        "verdict": "no_claims",
+        "reason": "The answer is a refusal and makes no claims.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0,
+        "model_judged": true
+      },
       "faithfulness": {
         "verdict": "no_claims",
         "reason": "The answer is a refusal and makes no claims.",
         "unsupported_claims": [],
+        "claims": [],
         "cost_usd": 0.0,
         "model_judged": true
       }
@@ -709,10 +1626,18 @@
       "cost_usd": 0.005238,
       "latency_s": 8.247091899975203,
       "retrieval_latency_s": 5.584052399965003,
+      "faithfulness_single_pass_no_checks": {
+        "verdict": "no_claims",
+        "reason": "The answer is a refusal and makes no claims.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0,
+        "model_judged": true
+      },
       "faithfulness": {
         "verdict": "no_claims",
         "reason": "The answer is a refusal and makes no claims.",
         "unsupported_claims": [],
+        "claims": [],
         "cost_usd": 0.0,
         "model_judged": true
       }
@@ -737,10 +1662,18 @@
       "cost_usd": 0.004818,
       "latency_s": 8.776456899999175,
       "retrieval_latency_s": 5.524141400004737,
+      "faithfulness_single_pass_no_checks": {
+        "verdict": "no_claims",
+        "reason": "The answer is a refusal and makes no claims.",
+        "unsupported_claims": [],
+        "cost_usd": 0.0,
+        "model_judged": true
+      },
       "faithfulness": {
         "verdict": "no_claims",
         "reason": "The answer is a refusal and makes no claims.",
         "unsupported_claims": [],
+        "claims": [],
         "cost_usd": 0.0,
         "model_judged": true
       }
@@ -765,20 +1698,44 @@
       "cost_usd": 0.004812,
       "latency_s": 7.579891000001226,
       "retrieval_latency_s": 5.266373399994336,
-      "faithfulness": {
+      "faithfulness_single_pass_no_checks": {
         "verdict": "no_claims",
         "reason": "The answer is a refusal and makes no claims.",
         "unsupported_claims": [],
         "cost_usd": 0.0,
         "model_judged": true
+      },
+      "faithfulness": {
+        "verdict": "no_claims",
+        "reason": "The answer is a refusal and makes no claims.",
+        "unsupported_claims": [],
+        "claims": [],
+        "cost_usd": 0.0,
+        "model_judged": true
       }
     }
   ],
-  "faithfulness_meta": {
+  "faithfulness_meta_single_pass_no_checks": {
     "judge_model": "anthropic/claude-haiku-5.5",
     "rubric_id": "7b3089a9628b",
     "model_judged": true,
     "cost_usd": 0.0023189,
+    "stopped_early": null,
+    "note": "model-judged, not human-reviewed; refusals (no_claims) are not scored",
+    "judge_variant": "single_pass_no_checks"
+  },
+  "faithfulness_meta": {
+    "judge_model": "anthropic/claude-haiku-5.5",
+    "rubric_id": "4144263b9527",
+    "judge_method": "single_pass",
+    "judge_variant": "single_pass_checked",
+    "code_checks": [
+      "numeric",
+      "verbatim_quote",
+      "hedge"
+    ],
+    "model_judged": true,
+    "cost_usd": 0.0089306,
     "stopped_early": null,
     "note": "model-judged, not human-reviewed; refusals (no_claims) are not scored"
   }
