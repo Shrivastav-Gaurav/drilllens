@@ -111,20 +111,23 @@ supported by the reports that answer cites. It sees the answer and the full text
 reports only, never the other retrieved reports. A refusal has no claims, so code returns
 `no_claims` without a model call; an answer that cites nothing is `unfaithful` without a call.
 
-The default judge (`DRILLLENS_JUDGE_METHOD`, unset means `single_pass`) asks the model for the verdict plus the
-exact quote behind each claim it accepts; code then overturns a faithful verdict if an accepted claim states a number
-with a unit that the cited text lacks, a quote is not verbatim, a claim has no quote, or a hedged cause is stated
-flat. It passed its recorded gate on development data (10 of 10 human-reviewed rows; 0 false passes and 0 false fails
-on 38 planted-fault cases), which is not a measure of accuracy on new answers: no unused test set is left, and some
+The default judge (`DRILLLENS_JUDGE_METHOD`, unset means `single_pass`) asks the model for a verdict, a reason type
+for each claim it rejects, and the exact quote behind each claim it accepts. Code drops two kinds of objection (a
+missing report id on the opening line, and a hedge objection that the report text rules out) and overturns a
+faithful verdict if an accepted claim states a number with a unit that the cited text lacks, a quote is not
+verbatim, a claim has no quote, or an answer line states a hedged cause flatly. This version
+(`single_pass_policies`) **has not been run on any model**. The previous version (`single_pass_checked`) passed its
+recorded gate on development data (10 of 10 human-reviewed rows; 0 false passes and 0 false fails on 38
+planted-fault cases), which is not a measure of accuracy on new answers: no unused test set is left, and some of its
 verdicts on real answers look wrong on reading (see
-[EXPERIMENTS.md](EXPERIMENTS.md#baselines-re-judged-with-the-checked-single-pass-judge)). A claim-by-claim judge
-(`--method claim_by_claim`) failed its validation rule on a fresh set (false-fail 3 of 10). The three saved runs are
-tagged `single_pass_checked`; their earlier untagged scores are kept in the same files as
-`faithfulness_single_pass_no_checks`.
+[EXPERIMENTS.md](EXPERIMENTS.md#baselines-re-judged-with-the-checked-single-pass-judge)). The three saved runs carry
+`single_pass_checked` scores; their earlier untagged scores are kept in the same files as
+`faithfulness_single_pass_no_checks`. A claim-by-claim judge (`--method claim_by_claim`) failed its validation rule
+on a fresh set (false-fail 3 of 10).
 
 A judge verdict is a model label. The judge is scored on planted-fault cases
 (`data/judge_calibration.jsonl`), and a person read 10 answers (human-reviewed). The earlier judge, without code checks, agreed on 9 of 10 and Opus on
-7 of 10; the checked judge agrees on 10 of 10, with its one change (q43) coming from a code check written after
+7 of 10; the `single_pass_checked` judge agrees on 10 of 10, with its one change (q43) coming from a code check written after
 reading that row. n=10 is small and most of the 10 were rows a judge had flagged. Treat faithfulness
 numbers as model-labelled.
 
@@ -142,9 +145,17 @@ fault type. These planted labels come from the generator, so they are not model-
 saved run and writes a `faithfulness` entry per result and a `faithfulness` score in the run summary;
 `python -m src.eval.compare` shows it as a column. The score is **model-judged**: the share of answered
 questions that the judge model called faithful, under the strict rubric. Refusals make no claims, so they are
-marked `no_claims` and not scored. It is not a human-reviewed score. Three saved runs have one, from the checked single-pass judge: the tuning run (17 of 32, 0.531), the held-out
+marked `no_claims` and not scored. It is not a human-reviewed score. Three saved runs have one, from the `single_pass_checked` judge: the tuning run (17 of 32, 0.531), the held-out
 `hybrid_rerank` run (7 of 15, 0.467) and the held-out vector run (7 of 16, 0.4375); see [EXPERIMENTS.md](EXPERIMENTS.md#model-judged-faithfulness-on-the-held-out-run).
 `run_eval` does not call the judge yet.
+
+### Review packet
+
+`python -m src.eval.review_packet` writes [data/review_packet.md](data/review_packet.md): 25 saved answers with the
+full text of their cited reports and the labelling rules, with no model verdict shown. `python -m
+src.eval.import_review REVIEW.md` reads the reviewer's two tables, checks that every quote is word for word in the
+cited text, and lists the rows where the judge, the Opus labeler and the reviewer disagree. None of the 25 rows has
+an Opus label: every answered row the labeler saw is excluded from the packet.
 
 ### Model labels on real answers
 

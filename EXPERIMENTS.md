@@ -861,3 +861,21 @@ The judge variant for new scores is `single_pass_policies`. Re-judging keeps the
   cases, 10 reviewed rows) changes one verdict: q19.
 - Policy 1 is not fully applied by the live answer check in `src/query/citations.py`: it flags "only one" but not
   "Three incidents occurred". That check was not changed here.
+
+## Review packet for calibration (built 2026-12-03, no labels yet)
+
+[data/review_packet.md](data/review_packet.md) holds 25 saved answers with their cited reports and the labelling
+rules, for an outside reviewer. It shows no model verdict. `python -m src.eval.import_review REVIEW.md` checks the
+reviewer's quotes and lists disagreements.
+
+- **Selection.** Excluded: q19, q36, q38, q40, q42, q43 and q33 (named in the request), and q31, q32, q34, q35, q37,
+  q44, q45, q46, q48, q49 and q50 (used to build or test the opening-line or hedge checks, or already labelled by the
+  person). That left 30 questions: q47, the only held-out one, and 29 from the tuning run, of which 24 were drawn at
+  random (seed 42).
+- **It is nearly all tuning data.** 24 of the 25 rows come from the tuning run, and some of them had been read during
+  earlier analysis (for example q14 and q15). It can show where the judge and a reviewer differ; it is not a
+  held-out measure.
+- **No Opus labels.** Every answered row with an Opus label is among the excluded ones, so on this packet the
+  comparison is judge against reviewer only. The importer reads Opus labels where they exist.
+- **The judge column will be the previous judge** (`single_pass_checked`), because the saved runs have not been
+  re-judged under the new policies.
