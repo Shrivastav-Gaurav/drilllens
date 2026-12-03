@@ -374,7 +374,7 @@ actual: $0.0023 (cap $0.05). **This number is model-judged.** Only the rows note
 | s2-final-heldout-hybrid-rerank | 20 | 15 | **0.533** (8 of 15) | 7: q31, q34, q44, q45, q48, q49, q50 |
 
 The 5 refusals (q46, q51, q52, q53, q54) make no claims and are not scored. The vector held-out run and the
-40-question tuning run have no faithfulness score yet, so there is no before and after.
+40-question tuning run had no faithfulness score at the time, so there was no before and after (both were judged later).
 
 - **All seven flagged claims sit in the opening line.** Six are coverage or completeness claims the cited
   reports cannot establish ("only one case", "no other problems", "no influx" on reports that were not cited), or
@@ -707,9 +707,9 @@ q37, q36 and q43, so those three are fitted to it. Treat it as a check that the 
   exact quote behind every claim it accepts. Code overturns a faithful verdict when a quote is not verbatim text of
   the report it names, a claim is accepted without a quote, or a hedged cause is stated flat. Code never turns an
   unfaithful verdict into a faithful one, so these checks can only remove false passes, and the extra false fails
-  they can cause come only from quotes the model chose to give. **This version has not been run on any model and has
+  they can cause come only from quotes the model chose to give. (Since run: see the gate and re-judging sections below.) **At the time of writing this version had not been run on any model and had
   not been scored on the calibration sets, the fresh set or the reviewed rows**, so its false-pass and false-fail
-  rates are unknown. It is the default judge, so any score it produces is model-judged and unmeasured.
+  rates were unknown. It was the default judge, so any score it produced was model-judged and unmeasured.
 - **Saved faithfulness scores** (0.625, 0.533, 0.5625) are from the single-pass judge **without** these checks
   ("single-pass, no code checks"). Those run files carry no tag: they are untagged, treated as
   `single_pass_no_checks` because the `judge_variant` field is missing. `judge_run` writes `judge_variant`
@@ -771,3 +771,50 @@ There were no misses, so there are no per-case miss verdicts. Raw runs:
 - **Code overturned the model once**, on q43, with the hedge check. That check was written after reading q43. Without it
   the model alone would agree with the person on 9 of 10.
 - On the development cases all 38 verdicts came from the model itself.
+
+## Baselines re-judged with the checked single-pass judge
+
+The gate passed, so the three saved runs were re-judged. No answers were generated. Each run file now records
+`judge_variant: single_pass_checked` and keeps its earlier score as `faithfulness_single_pass_no_checks`. Cost
+$0.0745 (estimate $0.0147, about 5 times low).
+
+| Run | answered | old model-judged (single-pass, no code checks) | new model-judged (single-pass, checked) | newly unfaithful | newly faithful |
+| --- | --- | --- | --- | --- | --- |
+| s2-final-tune40-hybrid-rerank | 32 | 0.625 (20/32) | **0.531** (17/32) | q22, q40, q42, q55 | q19 |
+| s2-final-heldout-hybrid-rerank | 15 | 0.533 (8/15) | **0.467** (7/15) | q43 | none |
+| s2-final-heldout-vector | 16 | 0.5625 (9/16) | **0.4375** (7/16) | q36, q43 | none |
+
+These new scores are the "before" numbers for any later answer re-run. `compare.py` shows them in its
+faithfulness column. The older sections above quote the earlier scores and are kept as history.
+
+**Where the change comes from.** Code overturned the model twice in 63 answered rows, both with the hedge check
+(tuning q55, held-out hybrid_rerank q43). The numeric and verbatim-quote checks overturned nothing. The other
+changes are the model's own verdicts under the new prompt, which asks for quotes.
+
+**Verdicts that look wrong.** Read by the model that wrote this log, not by a person, so these are not
+human-reviewed:
+- **q42 (tuning) and q36 (held-out vector), unfaithful.** Both reasons say the opening line "cites no report". The
+  opening line never carries ids; the rubric asks whether the cited reports support it. These look like false fails.
+- **q40 (tuning), unfaithful.** The reason objects to a flat restatement of "Cause assessed as". Under the hedge
+  policy "assessed as" is not a hedge, so this looks like a false fail. The policy is applied by the code check; the
+  model's prompt does not state it.
+- **q19 (tuning), faithful.** The report says "Investigation points to key seating", the answer's opening line says
+  "due to key seating", and the model's own reason notes the difference. Under the policy this is a false pass. The
+  code check did not catch it because it only reads the claims the model lists.
+
+So the gate result (10/10 and 38/38 on development data) does not carry over cleanly to real answers: at least four
+of the 63 verdicts look wrong on reading. The scores should be read as rough.
+
+### Spend for this step
+
+| Step | Estimate | Actual |
+| --- | --- | --- |
+| Gate: 38 development cases | $0.0099 | $0.0369 |
+| Gate: 10 human-reviewed rows | $0.0028 | $0.0142 |
+| Re-judge tuning run | $0.0089 | $0.0441 |
+| Re-judge held-out hybrid_rerank | $0.0016 | $0.0089 |
+| Re-judge held-out vector | $0.0042 | $0.0215 |
+| **Total** (cap $0.20) | $0.0274 | **$0.1256** |
+
+The estimator runs about 4 to 5 times low for this judge: it assumes 350 output tokens, and listing a quote for every
+accepted claim takes far more.

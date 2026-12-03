@@ -112,18 +112,20 @@ reports only, never the other retrieved reports. A refusal has no claims, so cod
 `no_claims` without a model call; an answer that cites nothing is `unfaithful` without a call.
 
 The default judge (`DRILLLENS_JUDGE_METHOD`, unset means `single_pass`) asks the model for the verdict plus the
-exact quote behind each claim it accepts; code then overturns a faithful verdict if a quote is not verbatim, a claim
-has no quote, or a hedged cause is stated flat. **That version has not been run on any model yet**, so its error
-rates are unknown. A claim-by-claim judge (`--method claim_by_claim`) failed its fixed validation rule on a fresh
-set (false-fail 3 of 10; see [EXPERIMENTS.md](EXPERIMENTS.md#claim-by-claim-judge-validation-result-failed-the-fresh-set-rule)).
-All saved faithfulness scores were produced by the single-pass judge **without** the code checks and carry no variant
-tag in the run files: they are untagged, treated as `single_pass_no_checks` (`judge_run` infers that from the
-missing field). `judge_run` keeps scores from a different judge variant instead of overwriting them.
+exact quote behind each claim it accepts; code then overturns a faithful verdict if an accepted claim states a number
+with a unit that the cited text lacks, a quote is not verbatim, a claim has no quote, or a hedged cause is stated
+flat. It passed its recorded gate on development data (10 of 10 human-reviewed rows; 0 false passes and 0 false fails
+on 38 planted-fault cases), which is not a measure of accuracy on new answers: no unused test set is left, and some
+verdicts on real answers look wrong on reading (see
+[EXPERIMENTS.md](EXPERIMENTS.md#baselines-re-judged-with-the-checked-single-pass-judge)). A claim-by-claim judge
+(`--method claim_by_claim`) failed its validation rule on a fresh set (false-fail 3 of 10). The three saved runs are
+tagged `single_pass_checked`; their earlier untagged scores are kept in the same files as
+`faithfulness_single_pass_no_checks`.
 
 A judge verdict is a model label. The judge is scored on planted-fault cases
-(`data/judge_calibration.jsonl`), and a person read 10 answers (human-reviewed: the judge agreed on 9 of 10 and Opus on 7 of 10; n=10 is small,
-most of the 10 were rows the judge had flagged, and the judge's one miss was a false pass on q43, a hedged cause
-stated as confirmed). Treat faithfulness
+(`data/judge_calibration.jsonl`), and a person read 10 answers (human-reviewed). The earlier judge, without code checks, agreed on 9 of 10 and Opus on
+7 of 10; the checked judge agrees on 10 of 10, with its one change (q43) coming from a code check written after
+reading that row. n=10 is small and most of the 10 were rows a judge had flagged. Treat faithfulness
 numbers as model-labelled.
 
 Judge calibration: `python -m src.eval.make_calibration` (seed 42) writes
@@ -140,8 +142,8 @@ fault type. These planted labels come from the generator, so they are not model-
 saved run and writes a `faithfulness` entry per result and a `faithfulness` score in the run summary;
 `python -m src.eval.compare` shows it as a column. The score is **model-judged**: the share of answered
 questions that the judge model called faithful, under the strict rubric. Refusals make no claims, so they are
-marked `no_claims` and not scored. It is not a human-reviewed score. So far three saved runs have one: the tuning run (20 of 32, 0.625), the held-out `hybrid_rerank`
-run (8 of 15, 0.533) and the held-out vector run (9 of 16, 0.5625); see [EXPERIMENTS.md](EXPERIMENTS.md#model-judged-faithfulness-on-the-held-out-run).
+marked `no_claims` and not scored. It is not a human-reviewed score. Three saved runs have one, from the checked single-pass judge: the tuning run (17 of 32, 0.531), the held-out
+`hybrid_rerank` run (7 of 15, 0.467) and the held-out vector run (7 of 16, 0.4375); see [EXPERIMENTS.md](EXPERIMENTS.md#model-judged-faithfulness-on-the-held-out-run).
 `run_eval` does not call the judge yet.
 
 ### Model labels on real answers
