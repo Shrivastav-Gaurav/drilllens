@@ -745,3 +745,29 @@ The fresh set is spent (it was run once for the claim-by-claim judge) and is not
 development data: the checks were designed after reading them, so passing the gate shows the checks behave as
 intended on them, not that the judge will do as well on new answers. If the gate passes, the three saved runs are
 re-judged with this judge. If it fails, they are not.
+
+### Gate result: passed
+
+Judge `anthropic/claude-haiku-5.5`, single-pass with the numeric, verbatim-quote and hedge checks. Estimate $0.0127;
+actual $0.0511 (about 4 times low).
+
+| Measure | Gate | Result | |
+| --- | --- | --- | --- |
+| Agreement on the 10 human-reviewed rows | at least 9 of 10 | **10 of 10** | pass |
+| Development false-pass | at most 2 of 19 | **0 of 19** | pass |
+| Development false-fail | at most 3 of 19 | **0 of 19** | pass |
+
+There were no misses, so there are no per-case miss verdicts. Raw runs:
+[development](src/eval/runs/judge-gate-single-pass-checked-dev.json),
+[human-reviewed rows](src/eval/runs/judge-gate-single-pass-checked-human.json).
+
+**What this does and does not show.**
+- **A perfect score on development data is not a measure of accuracy.** The prompt, the checks and the cases were
+  all built while reading these cases and rows, the planted faults are single blunt edits in templated text, and the
+  fresh set is spent. There is no unused set left to measure this judge on.
+- **The numeric check never fired.** No verdict in either run was overturned for a missing number. On cal-01 and cal-25
+  the model itself now returns unfaithful. The numeric check is covered by unit tests only; this run says nothing about
+  whether it helps or over-fires.
+- **Code overturned the model once**, on q43, with the hedge check. That check was written after reading q43. Without it
+  the model alone would agree with the person on 9 of 10.
+- On the development cases all 38 verdicts came from the model itself.
