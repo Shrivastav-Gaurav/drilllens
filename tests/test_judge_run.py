@@ -113,5 +113,16 @@ def test_default_rejudge_of_an_old_single_pass_run_archives_it_as_no_checks():
     assert archive_prior_scores(old, "single_pass")
     assert old["results"][0]["faithfulness_single_pass_no_checks"]["verdict"] == "unfaithful"
     judge_run(old, {}, Budget(max_usd=1), judge=fake_judge(["faithful"]), method="single_pass")
-    assert old["faithfulness_meta"]["judge_variant"] == "single_pass_checked"
-    assert old["faithfulness_meta"]["code_checks"] == ["numeric", "verbatim_quote", "hedge"]
+    assert old["faithfulness_meta"]["judge_variant"] == "single_pass_policies"
+    assert old["faithfulness_meta"]["code_checks"] == ["numeric", "verbatim_quote", "hedge_on_answer_line",
+                                                       "objection_types"]
+
+
+def test_rejudging_a_checked_run_under_the_new_policies_keeps_the_checked_scores():
+    run = {"results": [{**result("q1"), "faithfulness": {"verdict": "unfaithful"}}],
+           "summary": {"faithfulness": 0.0, "faithfulness_detail": {}},
+           "faithfulness_meta": {"judge_method": "single_pass", "judge_variant": "single_pass_checked"}}
+    judge_run(run, {}, Budget(max_usd=1), judge=fake_judge(["faithful"]), method="single_pass")
+    assert run["results"][0]["faithfulness_single_pass_checked"]["verdict"] == "unfaithful"
+    assert run["summary"]["faithfulness_single_pass_checked"]["faithfulness"] == 0.0
+    assert run["summary"]["faithfulness"] == 1.0

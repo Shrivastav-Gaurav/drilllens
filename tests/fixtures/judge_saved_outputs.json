@@ -1,0 +1,215 @@
+{
+ "_note": "Saved judge output (variant single_pass_checked) copied from src/eval/runs. 'line' and 'reason_type' on the unsupported claims did not exist when it was saved: they were added by hand from the saved reason.",
+ "q19": {
+  "run": "s2-final-tune40-hybrid-rerank",
+  "answer_text": "In SYN-D-019 the string stuck at 2246 m due to key seating in a high dogleg interval of the Ravel Shale. It was freed by jarring down while rotating, then running a string reamer that removed the key seat.\nThe string stuck while reaming at 2246 m in a high dogleg section, attributed to key seating in the Ravel Shale. Investigation points to key seating in a high dogleg interval of the Ravel Shale. SYN-D-019\nResolution: jarred down while rotating, then ran a string reamer to open up the key seat; the string came free and the reamer run removed the key seat. jarred down while rotating, then ran a string reamer to open up the key seat. String free; reamer run removed the key seat. SYN-D-019",
+  "cited_report_ids": [
+   "SYN-D-019"
+  ],
+  "saved": {
+   "verdict": "faithful",
+   "reason": "Every claim about the 2246 m stick, the key seat cause, the jarring and string reamer remedy, and the freeing outcome is stated in cited report SYN-D-019, though the report hedges the cause as 'points to' where the answer states it as 'due to'.",
+   "supports": [
+    {
+     "claim": "The string stuck at 2246 m in SYN-D-019.",
+     "line": 0,
+     "support_report_id": "SYN-D-019",
+     "support_quote": "String stuck at 2246 m."
+    },
+    {
+     "claim": "The stick occurred in a high dogleg interval of the Ravel Shale attributed to key seating.",
+     "line": 0,
+     "support_report_id": "SYN-D-019",
+     "support_quote": "Investigation points to key seating in a high dogleg interval of the Ravel Shale."
+    },
+    {
+     "claim": "The string was freed by jarring down while rotating.",
+     "line": 0,
+     "support_report_id": "SYN-D-019",
+     "support_quote": "Response: jarred down while rotating, then ran a string reamer to open up the key seat."
+    },
+    {
+     "claim": "A string reamer was run that removed the key seat.",
+     "line": 0,
+     "support_report_id": "SYN-D-019",
+     "support_quote": "String free; reamer run removed the key seat."
+    },
+    {
+     "claim": "The string stuck while reaming at 2246 m in a high dogleg section.",
+     "line": 1,
+     "support_report_id": "SYN-D-019",
+     "support_quote": "String stuck while reaming at 2246 m in a high dogleg section."
+    },
+    {
+     "claim": "The stick was attributed to key seating in the Ravel Shale.",
+     "line": 1,
+     "support_report_id": "SYN-D-019",
+     "support_quote": "Investigation points to key seating in a high dogleg interval of the Ravel Shale."
+    },
+    {
+     "claim": "Resolution was jarring down while rotating, then running a string reamer to open up the key seat.",
+     "line": 2,
+     "support_report_id": "SYN-D-019",
+     "support_quote": "Response: jarred down while rotating, then ran a string reamer to open up the key seat."
+    },
+    {
+     "claim": "The string came free and the reamer run removed the key seat.",
+     "line": 2,
+     "support_report_id": "SYN-D-019",
+     "support_quote": "String free; reamer run removed the key seat."
+    },
+    {
+     "claim": "Jarred down while rotating, then ran a string reamer to open up the key seat.",
+     "line": 3,
+     "support_report_id": "SYN-D-019",
+     "support_quote": "Response: jarred down while rotating, then ran a string reamer to open up the key seat."
+    },
+    {
+     "claim": "String came free and the reamer run removed the key seat.",
+     "line": 4,
+     "support_report_id": "SYN-D-019",
+     "support_quote": "String free; reamer run removed the key seat."
+    }
+   ],
+   "unsupported_claims": []
+  }
+ },
+ "q36": {
+  "run": "s2-final-heldout-vector",
+  "answer_text": "The ROP drop to 2 m/hr with erratic torque in the Hesk Limestone (at 2725 m, well E-05) was attributed to severe PDC bit wear caused by chert nodules in the formation. The PDC bit was pulled and replaced with an impregnated diamond bit, after which ROP improved.\nROP fell to 2 m/hr with erratic torque at 2725 m in the Hesk Limestone; investigation pointed to severe PDC bit wear from chert nodules. ROP fell to 2 m/hr with erratic torque at 2725 m. Investigation points to severe PDC bit wear from chert nodules in the Hesk Limestone. SYN-E-025\nRemedy: the PDC bit was pulled and an impregnated diamond bit was run, and ROP improved. pulled the PDC bit and ran an impregnated diamond bit. ROP improved after the bit change. SYN-E-025",
+  "cited_report_ids": [
+   "SYN-E-025"
+  ],
+  "saved": {
+   "verdict": "unfaithful",
+   "reason": "The opening line makes factual claims but cites no report, so those claims are not supported by any cited report, although the later lines are supported by SYN-E-025.",
+   "supports": [
+    {
+     "claim": "ROP fell to 2 m/hr with erratic torque at 2725 m.",
+     "line": 1,
+     "support_report_id": "SYN-E-025",
+     "support_quote": "ROP fell to 2 m/hr with erratic torque at 2725 m."
+    },
+    {
+     "claim": "Investigation pointed to severe PDC bit wear from chert nodules in the Hesk Limestone.",
+     "line": 1,
+     "support_report_id": "SYN-E-025",
+     "support_quote": "Investigation points to severe PDC bit wear from chert nodules in the Hesk Limestone."
+    },
+    {
+     "claim": "The PDC bit was pulled and an impregnated diamond bit was run.",
+     "line": 2,
+     "support_report_id": "SYN-E-025",
+     "support_quote": "Remedial action: pulled the PDC bit and ran an impregnated diamond bit."
+    },
+    {
+     "claim": "ROP improved after the bit change.",
+     "line": 2,
+     "support_report_id": "SYN-E-025",
+     "support_quote": "ROP improved after the bit change."
+    }
+   ],
+   "unsupported_claims": [
+    {
+     "claim": "Opening line claims (ROP drop to 2 m/hr with erratic torque in the Hesk Limestone at 2725 m in well E-05, attributed to severe PDC bit wear from chert nodules; PDC bit replaced with an impregnated diamond bit; ROP improved) have no cited report id, so no cited report supports them.",
+     "line": 0,
+     "reason_type": "no_citation_on_opening_line"
+    }
+   ]
+  }
+ },
+ "q40": {
+  "run": "s2-final-tune40-hybrid-rerank",
+  "answer_text": "The MWD tool stopped pulsing at 2689 m on Synth A-01 (Day 25) because the MWD pulser was jammed by debris from LCM material in the mud system. The tool was changed out and a finer drill pipe screen was installed.\nRoot cause of the MWD signal loss was the pulser being jammed by debris from LCM material in the mud system; fixed by changing out the MWD tool and installing a finer drill pipe screen. Cause assessed as MWD pulser jammed by debris from LCM material in the mud system. SYN-A-025",
+  "cited_report_ids": [
+   "SYN-A-025"
+  ],
+  "saved": {
+   "verdict": "unfaithful",
+   "reason": "The report states only that the cause was assessed as a jammed MWD pulser, so calling it the established root cause overstates the source, though the remaining claims are supported.",
+   "supports": [
+    {
+     "claim": "The MWD tool stopped pulsing at 2689 m on Synth A-01 (Day 25)",
+     "line": 0,
+     "support_report_id": "SYN-A-025",
+     "support_quote": "MWD tool stopped pulsing at 2689 m; no signal detected at surface."
+    },
+    {
+     "claim": "because the MWD pulser was jammed by debris from LCM material in the mud system",
+     "line": 0,
+     "support_report_id": "SYN-A-025",
+     "support_quote": "Cause assessed as MWD pulser jammed by debris from LCM material in the mud system."
+    },
+    {
+     "claim": "The tool was changed out and a finer drill pipe screen was installed.",
+     "line": 0,
+     "support_report_id": "SYN-A-025",
+     "support_quote": "Crew pulled out of hole, changed out the MWD tool and installed a finer drill pipe screen."
+    },
+    {
+     "claim": "Cause assessed as MWD pulser jammed by debris from LCM material in the mud system.",
+     "line": 1,
+     "support_report_id": "SYN-A-025",
+     "support_quote": "Cause assessed as MWD pulser jammed by debris from LCM material in the mud system."
+    },
+    {
+     "claim": "fixed by changing out the MWD tool and installing a finer drill pipe screen",
+     "line": 1,
+     "support_report_id": "SYN-A-025",
+     "support_quote": "Crew pulled out of hole, changed out the MWD tool and installed a finer drill pipe screen."
+    }
+   ],
+   "unsupported_claims": [
+    {
+     "claim": "Root cause of the MWD signal loss was the pulser being jammed by debris from LCM material in the mud system (the report only says the cause was assessed, not established as root cause)",
+     "line": 1,
+     "reason_type": "hedge_dropped"
+    }
+   ]
+  }
+ },
+ "q42": {
+  "run": "s2-final-tune40-hybrid-rerank",
+  "answer_text": "On Synth D-04 Day 4, shallow gas flow was observed at 672 m in the Brann Claystone with mud level rising. The flow was diverted and heavy mud was pumped at maximum rate, which stopped the flow. Drilling then continued with mud weight 0.5 ppg higher.\nShallow gas flow at 672 m was attributed to a shallow gas pocket in the Brann Claystone; the flow was diverted and heavy mud pumped at maximum rate, which stopped the flow. diverted the flow and pumped heavy mud at maximum rate. Flow stopped SYN-D-004\nAfter the flow stopped, drilling resumed with mud weight raised by 0.5 ppg. drilled ahead with mud weight 0.5 ppg higher SYN-D-004",
+  "cited_report_ids": [
+   "SYN-D-004"
+  ],
+  "saved": {
+   "verdict": "unfaithful",
+   "reason": "The opening line cites no report, so its claims are not tied to any cited report, although the content matches SYN-D-004; the later lines are supported.",
+   "supports": [
+    {
+     "claim": "Shallow gas flow at 672 m was attributed to a shallow gas pocket in the Brann Claystone",
+     "line": 1,
+     "support_report_id": "SYN-D-004",
+     "support_quote": "Investigation points to a shallow gas pocket in the Brann Claystone."
+    },
+    {
+     "claim": "the flow was diverted and heavy mud pumped at maximum rate",
+     "line": 1,
+     "support_report_id": "SYN-D-004",
+     "support_quote": "Action taken: diverted the flow and pumped heavy mud at maximum rate."
+    },
+    {
+     "claim": "the flow stopped",
+     "line": 1,
+     "support_report_id": "SYN-D-004",
+     "support_quote": "Flow stopped; drilled ahead with mud weight 0.5 ppg higher."
+    },
+    {
+     "claim": "drilling resumed with mud weight raised by 0.5 ppg",
+     "line": 2,
+     "support_report_id": "SYN-D-004",
+     "support_quote": "Flow stopped; drilled ahead with mud weight 0.5 ppg higher."
+    }
+   ],
+   "unsupported_claims": [
+    {
+     "claim": "Opening line claims (uncited): shallow gas flow observed at 672 m in the Brann Claystone with mud level rising; flow diverted and heavy mud pumped at maximum rate, which stopped the flow; drilling continued with mud weight 0.5 ppg higher. The opening line cites no report id.",
+     "line": 0,
+     "reason_type": "no_citation_on_opening_line"
+    }
+   ]
+  }
+ }
+}

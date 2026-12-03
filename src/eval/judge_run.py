@@ -51,7 +51,7 @@ def summarize(results: list[dict]) -> dict:
 
 
 def variant_for(method: str) -> str:
-    return "claim_by_claim" if method == "claim_by_claim" else "single_pass_checked"
+    return "claim_by_claim" if method == "claim_by_claim" else "single_pass_policies"
 
 
 def variant_of(meta: dict) -> str:
@@ -105,7 +105,7 @@ def judge_run(run: dict, reports: dict[str, str], budget: Budget, cache=None, ju
     run["summary"].update(summarize(judged_ids))
     run["faithfulness_meta"] = {"judge_model": JUDGE_MODEL, "rubric_id": rubric_id(method), "judge_method": method,
                                 "judge_variant": variant_for(method),
-                                "code_checks": ["numeric", "verbatim_quote", "hedge"],
+                                "code_checks": ["numeric", "verbatim_quote", "hedge_on_answer_line", "objection_types"],
                                 "model_judged": True,
                                 "cost_usd": budget.spent_usd, "stopped_early": stopped,
                                 "note": "model-judged, not human-reviewed; refusals (no_claims) are not scored"}

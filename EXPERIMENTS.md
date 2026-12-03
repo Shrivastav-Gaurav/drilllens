@@ -818,3 +818,46 @@ of the 63 verdicts look wrong on reading. The scores should be read as rough.
 
 The estimator runs about 4 to 5 times low for this judge: it assumes 350 output tokens, and listing a quote for every
 accepted claim takes far more.
+
+## Wording policies and judge fixes (2026-12-03, no paid calls)
+
+### Policies, decided by the person who labelled the rows
+
+1. **Count wording.** "One report (ID) documents ..." describes the cited set and is allowed. "Only one", "no other",
+   "all", or a total count of incidents ("Three incidents occurred") is a coverage claim and is unsupported unless the
+   cited text states it.
+2. **Implied cause.** When a report lists an action and then an outcome ("Action taken: X. Flow stopped."), an answer
+   may say "X, which stopped the flow".
+
+Both, with the hedge policy above, are now written into the rubric in `src/eval/judge.py`, which the judge and the
+labeler share. The model labels saved earlier came from the rubric without them.
+
+### Fixes
+
+| Row (saved verdict) | Fix | Offline result on the saved output |
+| --- | --- | --- |
+| q19, tuning (faithful) | The hedge check reads the answer's own line, not the model's restated claim | unfaithful |
+| q36, held-out vector (unfaithful) | Each failing claim carries a reason type; code drops "no citation on the opening line" | faithful |
+| q42, tuning (unfaithful) | Same as q36 | faithful |
+| q40, tuning (unfaithful) | Code drops a "hedge dropped" objection when the report behind the line hedges nothing; the rubric now states the policy | faithful |
+
+The judge variant for new scores is `single_pass_policies`. Re-judging keeps the saved scores as
+`faithfulness_single_pass_checked`.
+
+### Limits
+
+- **This judge has not been run on any model.** The gate result above was for the previous prompt and does not carry
+  over. The saved run scores are unchanged and come from the previous judge.
+- **The reason types in the test fixture were added by hand** (`tests/fixtures/judge_saved_outputs.json`). The saved
+  output had none. The q36, q40 and q42 tests show what code does with a tagged objection, not that the model will tag
+  it that way.
+- **Code can now turn an unfaithful verdict into a faithful one**, but only when every objection is a missing
+  opening-line id or a ruled-out hedge objection. For a dropped opening-line objection, code still checks that line
+  for numbers missing from the cited text, uncited report ids and a flat hedged cause. Anything else wrong on that
+  line relies on the model listing it as a separate objection.
+- The hedge check still starts from the claims the model lists as accepted, and matches a report sentence to an answer
+  sentence by shared word stems. A heavy paraphrase would slip through.
+- Replaying the new hedge check offline over the verdicts saved by the previous judge (three runs, 38 development
+  cases, 10 reviewed rows) changes one verdict: q19.
+- Policy 1 is not fully applied by the live answer check in `src/query/citations.py`: it flags "only one" but not
+  "Three incidents occurred". That check was not changed here.

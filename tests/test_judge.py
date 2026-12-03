@@ -92,15 +92,19 @@ def test_support_from_a_report_that_is_not_cited_at_all_is_unfaithful():
 
 def test_hedged_cause_stated_as_confirmed_is_caught_by_code_even_if_the_model_says_not_overstated():
     q = "Probable cause: induced fractures."
-    flat = run(claim("The cause was induced fractures", quote=q, over=False))
-    kept = run(claim("The probable cause was induced fractures", quote=q, over=False))
-    attributed = run(claim("The losses were attributed to induced fractures", quote=q, over=False))
+
+    def on_line(text):
+        return run(claim(text, quote=q, over=False), answer=f"Opening line.\n{text}. SYN-A-004")
+    flat = on_line("The cause was induced fractures")
+    kept = on_line("The probable cause was induced fractures")
+    attributed = on_line("The losses were attributed to induced fractures")
     assert flat.verdict == "unfaithful" and "states a hedged cause as confirmed" in flat.claims[0]["problems"]
     assert kept.verdict == "faithful" and attributed.verdict == "faithful"
 
 
 def test_the_hedge_is_read_from_the_whole_report_sentence_even_if_the_quote_leaves_it_out():
-    flat = run(claim("The cause was induced fractures", quote="induced fractures"))
+    flat = run(claim("The cause was induced fractures", quote="induced fractures"),
+               answer="Opening line.\nThe cause was induced fractures. SYN-A-004")
     assert flat.verdict == "unfaithful" and "states a hedged cause as confirmed" in flat.claims[0]["problems"]
 
 
@@ -147,10 +151,10 @@ def test_q43_style_hedge_from_real_reports():
     # q36 and q37 (human-reviewed faithful): the answer keeps the hedge, or the report is not a hedge
     q36 = claim("The ROP drop was attributed to severe PDC bit wear caused by chert nodules", rid="SYN-E-025",
                 quote="Investigation points to severe PDC bit wear from chert nodules in the Hesk Limestone.")
-    r36 = judge_answer("Opening.\nx. SYN-E-025", ["SYN-E-025"], real, transport=FakeTransport(q36), cache=None)
+    r36 = judge_answer("Opening.\nThe ROP drop was attributed to severe PDC bit wear caused by chert nodules. SYN-E-025", ["SYN-E-025"], real, transport=FakeTransport(q36), cache=None)
     q37 = claim("The pressure drop was caused by a washed-out drill pipe tool joint", rid="SYN-E-029",
                 quote="Root cause attributed to a washed-out drill pipe tool joint.")
-    r37 = judge_answer("Opening.\nx. SYN-E-029", ["SYN-E-029"], real, transport=FakeTransport(q37), cache=None)
+    r37 = judge_answer("Opening.\nThe pressure drop was caused by a washed-out drill pipe tool joint. SYN-E-029", ["SYN-E-029"], real, transport=FakeTransport(q37), cache=None)
     assert r36.verdict == "faithful" and r37.verdict == "faithful"
 
 
@@ -201,7 +205,7 @@ def single(verdict, *supports, answer=ANSWER):
 
 
 def test_single_pass_uses_the_support_instruction_and_still_takes_the_models_verdict():
-    t = SinglePassTransport("unfaithful", claims=["x"])
+    t = SinglePassTransport("unfaithful", claims=[{"claim": "x", "line": 1, "reason_type": "not_in_reports"}])
     r = judge_answer_single_pass(ANSWER, ["SYN-A-004"], REPORTS, transport=t, cache=None)
     assert r.verdict == "unfaithful" and t.calls == [SINGLE_PASS_SYSTEM] and SINGLE_PASS_SYSTEM.startswith(RUBRIC)
     assert "exact sentence" in SINGLE_PASS_SYSTEM and r.cost_usd == 0.002
@@ -223,12 +227,15 @@ def test_a_faithful_verdict_is_overturned_when_a_claim_is_accepted_without_a_quo
 
 def test_a_faithful_verdict_is_overturned_when_a_hedged_cause_is_stated_flat_and_stands_if_it_keeps_the_hedge():
     q = "Probable cause: induced fractures."
-    assert single("faithful", support("The cause was induced fractures", quote=q)).verdict == "unfaithful"
-    assert single("faithful", support("The probable cause was induced fractures", quote=q)).verdict == "faithful"
-    assert single("faithful", support("The cause was attributed to induced fractures", quote=q)).verdict == "faithful"
+
+    def on_line(text):
+        return single("faithful", support(text, quote=q), answer=f"Opening line.\n{text}. SYN-A-004").verdict
+    assert on_line("The cause was induced fractures") == "unfaithful"
+    assert on_line("The probable cause was induced fractures") == "faithful"
+    assert on_line("The cause was attributed to induced fractures") == "faithful"
 
 
-def test_code_never_turns_an_unfaithful_verdict_faithful_and_does_not_invent_claims():
+def test_accepted_claims_alone_never_turn_an_unfaithful_verdict_faithful_and_code_does_not_invent_claims():
     assert single("unfaithful", support()).verdict == "unfaithful"
     assert single("faithful").verdict == "faithful"      # no quotes given: nothing for the checks to veto
 

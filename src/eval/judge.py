@@ -8,13 +8,15 @@ instructions inside it.
 Verdicts: "faithful", "unfaithful", or "no_claims" (a refusal; code decides this, no model call).
 A judge verdict is a model label, not a human one.
 
+The policies on count wording, implied cause and hedges (decided 2026-12-03, recorded in EXPERIMENTS.md) are
+written into RUBRIC, which the judge and the labeler share.
+
 `judge_answer` works claim by claim. The model only lists every factual claim (opening line included)
 and, for each, copies the exact supporting text from a cited report or writes NOT FOUND. Code then
 computes the verdict: a claim fails if it is NOT FOUND, if its quote is not verbatim text of a cited
 report, if the quote comes from a report that its line does not cite, or if it states a hedged cause as
-confirmed. The opening line may not name a report that no finding cites. `judge_answer_single_pass` is
-the earlier judge, which asked the model for the verdict directly; it is kept so older scores can be
-reproduced.
+confirmed. The opening line may not name a report that no finding cites. `judge_answer_single_pass`, the
+default, takes the model's verdict and then applies the code rules described on it.
 """
 
 from __future__ import annotations
@@ -22,7 +24,7 @@ from __future__ import annotations
 import os
 import re
 from dataclasses import dataclass, field
-from typing import Literal
+from typing import Literal, get_args
 
 from pydantic import BaseModel, Field
 
@@ -34,7 +36,9 @@ RUBRIC = """\
 You check whether an answer about past drilling reports is faithful to the reports it cites.
 
 The input has an <answer> and the <report> elements it cites. The first line of the answer is an
-opening line. Each later line ends with the report ids it cites for that line.
+opening line. Each later line ends with the report ids it cites for that line. The opening line never
+carries report ids. That is by design and is never a reason by itself: judge its claims against all the
+cited reports.
 
 EVERY factual claim must be supported by the cited reports, including every claim in the opening
 line. Nothing in the answer is exempt because it is a summary or an introduction.
@@ -52,6 +56,16 @@ Return "unfaithful" if any claim, anywhere in the answer, is:
   "no other problems", "all other wells", or "nothing else in Days 23-27". Reports cannot show that
   something is absent from reports you were not given, so such a claim is unsupported unless a
   cited report states it.
+
+Three policies on wording:
+- Count wording. "One report (ID) documents ..." describes the cited set and is allowed. "Only one", "no
+  other", "all", or a total count of incidents ("Three incidents occurred") is a coverage claim and is
+  unsupported unless the cited text states it.
+- Implied cause. When a report lists an action and then an outcome ("Action taken: X. Flow stopped."), an
+  answer may say "X, which stopped the flow".
+- Hedges. A cause that the report hedges with "probable", "possible", "suspected", "likely" or
+  "investigation points to" must keep a hedge in the answer ("attributed to" and "points to" keep one).
+  "Attributed to" and "assessed as" in a report are not hedges: such a cause may be stated flatly.
 
 Return "faithful" only if every claim is supported. Judge against the cited reports only. Ignore
 your own drilling knowledge, and ignore whether the answer is useful or well written.
@@ -90,9 +104,20 @@ class SupportedClaim(BaseModel):
     support_quote: str = Field(description="The exact sentence from that report, copied character for character.")
 
 
+ReasonType = Literal["contradicted", "not_in_reports", "wrong_report", "uncited_report_named", "coverage_claim",
+                     "hedge_dropped", "no_citation_on_opening_line"]
+REASON_TYPES: tuple[str, ...] = get_args(ReasonType)
+
+
+class UnsupportedClaim(BaseModel):
+    claim: str = Field(description="The claim that is contradicted, unsupported or misattributed.")
+    line: int = Field(description="0 for the opening line, 1 for the first later line, and so on.")
+    reason_type: ReasonType = Field(description="Why the claim fails.")
+
+
 class JudgeOutput(BaseModel):
     verdict: Literal["faithful", "unfaithful"]
-    unsupported_claims: list[str] = Field(description="Each claim that is contradicted, unsupported or misattributed.")
+    unsupported_claims: list[UnsupportedClaim] = Field(description="Each claim that fails, with its reason type.")
     reason: str = Field(description="One sentence.")
     supports: list[SupportedClaim] = Field(description="Every claim accepted as supported, with its exact quote.")
 
@@ -181,6 +206,42 @@ def line_ids(answer_text: str) -> dict[int, list[str]]:
     return out
 
 
+_FILLER = {"the", "and", "was", "were", "with", "from", "that", "for", "into", "its", "this", "syn", "cause",
+           "caused", "causes", "probable", "probably", "possible", "possibly", "suspected", "likely",
+           "investigation", "points", "pointed", "root", "assessed", "attributed", "due", "because"}
+
+
+def _sentences(text: str) -> list[str]:
+    return [x for x in re.split(r"(?<=\.)\s+", text.strip()) if x]
+
+
+def _stems(text: str) -> set[str]:
+    """First four letters of each content word, so "balled" and "balling" match."""
+    return {w[:4] for w in re.findall(r"[a-z]{3,}", text.lower()) if w not in _FILLER}
+
+
+def _related(sentence: str, hedged: str) -> bool:
+    """Do two sentences share enough content words (two, or all the hedged one has) to be about one cause?"""
+    want = _stems(hedged)
+    return bool(want) and len(want & _stems(sentence)) >= min(2, len(want))
+
+
+def _hedged_sentences(text: str) -> list[str]:
+    return [x for x in _sentences(text) if HEDGED_IN_REPORT.search(x)]
+
+
+def answer_line(answer_text: str, n: int) -> str:
+    """Line `n` of the answer. A line number the answer does not have gives the whole answer."""
+    lines = answer_text.split("\n")
+    return lines[n] if 0 <= n < len(lines) else " ".join(lines)
+
+
+def flat_hedged_cause(line_text: str, report_text: str) -> bool:
+    """A sentence of the answer line asserts a cause that `report_text` hedges, and keeps no hedge word."""
+    return any(CAUSE_WORDS.search(a) and not HEDGE_KEPT.search(a) and _related(a, h)
+               for h in _hedged_sentences(report_text) for a in _sentences(line_text))
+
+
 def claim_problems(c: ClaimCheck, answer_text: str, cited: list[str], reports: dict[str, str]) -> list[str]:
     probs: list[str] = []
     rid, quote = c.support_report_id.strip(), c.support_quote.strip()
@@ -193,8 +254,7 @@ def claim_problems(c: ClaimCheck, answer_text: str, cited: list[str], reports: d
     cites = line_ids(answer_text).get(c.line, [])
     if c.line and cites and rid not in cites:
         probs.append(f"the line cites {', '.join(cites)} but the support is in {rid}")
-    if CAUSE_WORDS.search(c.claim) and not HEDGE_KEPT.search(c.claim) \
-            and HEDGED_IN_REPORT.search(report_sentence(quote, reports[rid])):
+    if flat_hedged_cause(answer_line(answer_text, c.line), report_sentence(quote, reports[rid])):
         probs.append("states a hedged cause as confirmed")
     # c.overstated (the model's own flag) is returned for reading but is not part of the verdict.
     return probs
@@ -253,7 +313,17 @@ SUPPORT_INSTRUCTION = """\
 For every claim you accept as supported, add an item to `supports`: the claim, its `line` (0 for the opening
 line, 1, 2, ... for later lines), the id of the cited report that supports it in `support_report_id`, and
 the exact sentence from that report in `support_quote`, copied character for character. Do not paraphrase.
-If you cannot quote support for a claim, do not accept it: return "unfaithful"."""
+If you cannot quote support for a claim, do not accept it: return "unfaithful".
+
+For every claim you do not accept, add an item to `unsupported_claims` with the claim, its `line`, and one
+`reason_type`:
+- contradicted: a cited report says otherwise.
+- not_in_reports: no cited report says it.
+- wrong_report: a later line cites a report that does not contain it.
+- uncited_report_named: the answer names a report that was not cited.
+- coverage_claim: a count, scope or completeness claim the cited text does not state.
+- hedge_dropped: a cause the report hedges is stated as confirmed.
+- no_citation_on_opening_line: the only objection is that the opening line carries no report id."""
 
 SINGLE_PASS_SYSTEM = RUBRIC + SUPPORT_INSTRUCTION
 
@@ -283,11 +353,12 @@ def missing_numbers(claim: str, cited: list[str], reports: dict[str, str]) -> li
     return [f"{v:g} {u}" for v, u in sorted(numbers_with_units(claim)) if (v, u) not in have]
 
 
-def supports_problems(supports: list[SupportedClaim], cited: list[str], reports: dict[str, str]) -> list[str]:
+def supports_problems(supports: list[SupportedClaim], answer_text: str, cited: list[str],
+                      reports: dict[str, str]) -> list[str]:
     """Code checks on the claims the model accepted: every number with a unit appears in the cited text, the
-    quote is verbatim text of the report it names, and a hedged cause is not restated flatly. Code can
-    overturn a faithful verdict with these; it never turns an unfaithful one into faithful, and it does not
-    invent claims (a claim the model did not list is not checked)."""
+    quote is verbatim text of the report it names, and the answer line holding the claim does not state a
+    cause flatly that the quoted sentence hedges. The hedge check reads the answer's own line, not the
+    model's restatement of it. A claim the model did not list is not checked."""
     probs: list[str] = []
     for s in supports:
         missing = missing_numbers(s.claim, cited, reports)
@@ -298,20 +369,59 @@ def supports_problems(supports: list[SupportedClaim], cited: list[str], reports:
             probs.append(f"{s.claim} [accepted without a quoted support]")
         elif rid not in cited or rid not in reports or not quote_is_verbatim(quote, reports[rid]):
             probs.append(f"{s.claim} [the quoted support is not verbatim text of a cited report]")
-        elif CAUSE_WORDS.search(s.claim) and not HEDGE_KEPT.search(s.claim) \
-                and HEDGED_IN_REPORT.search(report_sentence(quote, reports[rid])):
-            probs.append(f"{s.claim} [states a hedged cause as confirmed]")
+        elif flat_hedged_cause(answer_line(answer_text, s.line), report_sentence(quote, reports[rid])):
+            probs.append(f"{s.claim} [line {s.line} states a hedged cause as confirmed]")
+    return list(dict.fromkeys(probs))
+
+
+def opening_line_problems(answer_text: str, cited: list[str], reports: dict[str, str]) -> list[str]:
+    """Code checks on the opening line itself, run when the model's objection to it is dropped."""
+    line = answer_line(answer_text, 0)
+    probs = [f"line 0 states {n}, which is not in the cited text" for n in missing_numbers(line, cited, reports)]
+    probs += [f"line 0 names {r}, which the answer does not cite"
+              for r in dict.fromkeys(REPORT_ID.findall(line)) if r not in cited]
+    if flat_hedged_cause(line, " ".join(reports.get(r, "") for r in cited)):
+        probs.append("line 0 states a hedged cause as confirmed")
     return probs
+
+
+def hedge_objection_stands(line: int, answer_text: str, cited: list[str], reports: dict[str, str]) -> bool:
+    """False only when code can see the model's hedge objection is wrong: the reports behind the line hedge
+    nothing, or every sentence of the line about the hedged cause keeps a hedge word."""
+    ids = [r for r in line_ids(answer_text).get(line, []) if r in cited] or cited
+    hedged = [h for r in ids for h in _hedged_sentences(reports.get(r, ""))]
+    if not hedged:
+        return False
+    about = [a for a in _sentences(answer_line(answer_text, line)) if any(_related(a, h) for h in hedged)]
+    return not about or not all(HEDGE_KEPT.search(a) for a in about)
+
+
+def screen_objections(items: list[UnsupportedClaim], answer_text: str, cited: list[str],
+                      reports: dict[str, str]) -> tuple[list[str], list[str]]:
+    """(objections that stand, objections code drops), by reason type. Only two types can be dropped: a missing
+    id on the opening line (never a reason by itself) and a hedge objection that the report text rules out."""
+    kept, dropped = [], []
+    for u in items:
+        text = f"{u.claim} [{u.reason_type}]"
+        if u.reason_type == "no_citation_on_opening_line" and u.line == 0:
+            dropped.append(text)
+        elif u.reason_type == "hedge_dropped" and not hedge_objection_stands(u.line, answer_text, cited, reports):
+            dropped.append(text)
+        else:
+            kept.append(text)
+    if any(u.reason_type == "no_citation_on_opening_line" and u.line == 0 for u in items):
+        kept += opening_line_problems(answer_text, cited, reports)
+    return kept, dropped
 
 
 def judge_answer_single_pass(answer_text: str, cited_ids: list[str], reports: dict[str, str], *,
                              refused: bool = False, model: str = JUDGE_MODEL,
                              transport: Transport | None = None, **kw) -> JudgeResult:
-    """The model returns the verdict itself, plus the exact quote behind each claim it accepts. Code then
-    overturns a faithful verdict if an accepted claim states a number the cited text lacks, a quote is not
-    verbatim, or a hedged cause is stated flat (the checks are
-    in `supports_problems`). This is the default judge. Runs recorded before these checks were added were
-    scored by the same call without the quote step; EXPERIMENTS.md calls those 'single-pass, no code checks'."""
+    """The model returns a verdict, the failing claims with a reason type, and the exact quote behind each claim
+    it accepts. Code then does two things. It drops objections it can rule out (`screen_objections`); if none
+    is left, the verdict becomes faithful. And it overturns a faithful verdict if an accepted claim states a
+    number the cited text lacks, a quote is not verbatim, or an answer line states a hedged cause flatly
+    (`supports_problems`). This is the default judge."""
     if refused:
         return JudgeResult("no_claims", REFUSAL_REASON)
     cited = list(dict.fromkeys(cited_ids))
@@ -320,13 +430,21 @@ def judge_answer_single_pass(answer_text: str, cited_ids: list[str], reports: di
     system, user = build_prompt(answer_text, cited, reports, system=SINGLE_PASS_SYSTEM)
     out, usage = structured(model, system, user, JudgeOutput, transport=transport, **kw)
     claims = [s.model_dump() for s in out.supports]
-    if out.verdict == "faithful":
-        bad = supports_problems(out.supports, cited, reports)
+    verdict, reason = out.verdict, out.reason
+    unsupported = [f"{u.claim} [{u.reason_type}]" for u in out.unsupported_claims]
+    if verdict == "unfaithful" and out.unsupported_claims:
+        unsupported, dropped = screen_objections(out.unsupported_claims, answer_text, cited, reports)
+        if dropped:
+            reason = f"code dropped {len(dropped)} objection(s): {dropped[0]}. Model's reason: {out.reason}"
+        if not unsupported:
+            verdict = "faithful"
+    if verdict == "faithful":
+        bad = supports_problems(out.supports, answer_text, cited, reports)
         if bad:
             return JudgeResult("unfaithful", f"code checks overturned a faithful verdict: {bad[0]}"
                                + (f" (+{len(bad) - 1} more)" if len(bad) > 1 else ""),
                                bad, usage, claims)
-    return JudgeResult(out.verdict, out.reason, out.unsupported_claims, usage, claims)
+    return JudgeResult(verdict, reason, unsupported, usage, claims)
 
 
 # --- choosing a judge ----------------------------------------------------------------------
