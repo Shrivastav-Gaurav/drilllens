@@ -729,3 +729,19 @@ q37, q36 and q43, so those three are fitted to it. Treat it as a check that the 
 - **The "attributed to" claim-side allowance** was accepted by the person; it lets a claim keep a hedge with a word
   that does not assert certainty, and it has been tested on one human-reviewed row (q36) and 6 fresh hedge cases.
 - **Sample sizes are small**: 10 fresh cases per side, 10 reviewed rows, one reviewer.
+
+## Gate for the checked single-pass judge (recorded before any paid call)
+
+Fixed on 2026-12-03, before the checked single-pass judge (verbatim-quote, hedge and numeric checks) has been run
+on any model. All three must hold:
+
+| Measure | Set | Gate |
+| --- | --- | --- |
+| Agreement with the person | 10 human-reviewed rows | at least 9 of 10 |
+| False-pass | 38 development cases (19 faulty) | at most 2 of 19 |
+| False-fail | 38 development cases (19 faithful) | at most 3 of 19 |
+
+The fresh set is spent (it was run once for the claim-by-claim judge) and is not used. Both sets here are
+development data: the checks were designed after reading them, so passing the gate shows the checks behave as
+intended on them, not that the judge will do as well on new answers. If the gate passes, the three saved runs are
+re-judged with this judge. If it fails, they are not.
