@@ -105,7 +105,7 @@ def judge_run(run: dict, reports: dict[str, str], budget: Budget, cache=None, ju
     run["summary"].update(summarize(judged_ids))
     run["faithfulness_meta"] = {"judge_model": JUDGE_MODEL, "rubric_id": rubric_id(method), "judge_method": method,
                                 "judge_variant": variant_for(method),
-                                "code_checks": ["verbatim_quote", "hedge"],
+                                "code_checks": ["numeric", "verbatim_quote", "hedge"],
                                 "model_judged": True,
                                 "cost_usd": budget.spent_usd, "stopped_early": stopped,
                                 "note": "model-judged, not human-reviewed; refusals (no_claims) are not scored"}

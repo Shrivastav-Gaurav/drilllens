@@ -114,4 +114,4 @@ def test_default_rejudge_of_an_old_single_pass_run_archives_it_as_no_checks():
     assert old["results"][0]["faithfulness_single_pass_no_checks"]["verdict"] == "unfaithful"
     judge_run(old, {}, Budget(max_usd=1), judge=fake_judge(["faithful"]), method="single_pass")
     assert old["faithfulness_meta"]["judge_variant"] == "single_pass_checked"
-    assert old["faithfulness_meta"]["code_checks"] == ["verbatim_quote", "hedge"]
+    assert old["faithfulness_meta"]["code_checks"] == ["numeric", "verbatim_quote", "hedge"]

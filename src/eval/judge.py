@@ -258,12 +258,41 @@ If you cannot quote support for a claim, do not accept it: return "unfaithful"."
 SINGLE_PASS_SYSTEM = RUBRIC + SUPPORT_INSTRUCTION
 
 
+_UNIT = r"(m/hr|bbl/hr|psi|ppg|klbs|gpm|rpm|pct|m)(?![\w/])"
+_NUM = r"(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)"
+NUMBER_UNIT = re.compile(r"(?<![\w.,])" + _NUM + r"\s*" + _UNIT, re.IGNORECASE)
+# "10.8 to 11.2 ppg" and "1097-1219 m": the first number takes the unit written after the second
+RANGE_UNIT = re.compile(r"(?<![\w.,])" + _NUM + r"\s*(?:to|-)\s*" + _NUM + r"\s*" + _UNIT, re.IGNORECASE)
+
+
+def numbers_with_units(text: str) -> set[tuple[float, str]]:
+    """Every (value, unit) written in `text`, for m, psi, bbl/hr, ppg, m/hr, klbs, gpm, rpm and pct."""
+    def value(x: str) -> float:
+        return float(x.replace(",", ""))
+    found = {(value(m.group(1)), m.group(2).lower()) for m in NUMBER_UNIT.finditer(text)}
+    for m in RANGE_UNIT.finditer(text):
+        found.add((value(m.group(1)), m.group(3).lower()))
+    return found
+
+
+def missing_numbers(claim: str, cited: list[str], reports: dict[str, str]) -> list[str]:
+    """Numbers with a unit that `claim` states and no cited report contains with that unit."""
+    have: set[tuple[float, str]] = set()
+    for rid in cited:
+        have |= numbers_with_units(reports.get(rid, ""))
+    return [f"{v:g} {u}" for v, u in sorted(numbers_with_units(claim)) if (v, u) not in have]
+
+
 def supports_problems(supports: list[SupportedClaim], cited: list[str], reports: dict[str, str]) -> list[str]:
-    """Code checks on the quotes the model gave for claims it accepted. Only two checks: the quote is verbatim
-    text of the report it names, and a hedged cause is not restated flatly. Code can overturn a faithful
-    verdict with these; it never turns an unfaithful one into faithful, and it does not invent claims."""
+    """Code checks on the claims the model accepted: every number with a unit appears in the cited text, the
+    quote is verbatim text of the report it names, and a hedged cause is not restated flatly. Code can
+    overturn a faithful verdict with these; it never turns an unfaithful one into faithful, and it does not
+    invent claims (a claim the model did not list is not checked)."""
     probs: list[str] = []
     for s in supports:
+        missing = missing_numbers(s.claim, cited, reports)
+        if missing:
+            probs.append(f"{s.claim} [states {', '.join(missing)}, which is not in the cited text]")
         rid, quote = s.support_report_id.strip(), s.support_quote.strip()
         if not quote or quote.upper().startswith(NOT_FOUND) or rid.upper() == "NONE":
             probs.append(f"{s.claim} [accepted without a quoted support]")
@@ -279,7 +308,8 @@ def judge_answer_single_pass(answer_text: str, cited_ids: list[str], reports: di
                              refused: bool = False, model: str = JUDGE_MODEL,
                              transport: Transport | None = None, **kw) -> JudgeResult:
     """The model returns the verdict itself, plus the exact quote behind each claim it accepts. Code then
-    overturns a faithful verdict if a quote is not verbatim or a hedged cause is stated flat (the checks are
+    overturns a faithful verdict if an accepted claim states a number the cited text lacks, a quote is not
+    verbatim, or a hedged cause is stated flat (the checks are
     in `supports_problems`). This is the default judge. Runs recorded before these checks were added were
     scored by the same call without the quote step; EXPERIMENTS.md calls those 'single-pass, no code checks'."""
     if refused:

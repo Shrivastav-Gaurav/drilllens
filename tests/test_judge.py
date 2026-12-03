@@ -257,3 +257,56 @@ def test_score_calibration_rates_per_type():
     assert (d["false_pass_rate"], d["false_fail_rate"], d["accuracy"]) == (0.5, 0.5, 0.5)
     assert s["by_fault_type"]["wrong_remedy"]["accuracy"] == 1.0
     assert s["overall"]["accuracy"] == pytest.approx(4 / 6)
+
+
+# --- numeric check --------------------------------------------------------------------------
+
+def _real_case(case_id):
+    import src.config as config
+    lines = config.REPORTS_PATH.read_text(encoding="utf-8").splitlines()
+    reports = {r["report_id"]: r["text"] for r in map(json.loads, lines)}
+    path = config.ROOT / "data" / "judge_calibration.jsonl"
+    case = next(c for c in map(json.loads, path.read_text(encoding="utf-8").splitlines()) if c["id"] == case_id)
+    return case, reports
+
+
+@pytest.mark.parametrize("case_id, wrong, right_quote", [
+    ("cal-01", "1147 m", "Iron roughneck unable to make up connections at 1126 m."),
+    ("cal-25", "2949 m", "Positive flow check after a drilling break at 2858 m; gas-cut mud at surface."),
+])
+def test_a_wrong_depth_with_a_verbatim_but_non_matching_quote_is_overturned(case_id, wrong, right_quote):
+    case, reports = _real_case(case_id)
+    assert case["fault_type"] == "wrong_depth" and wrong in case["answer_text"]
+    rid = case["cited_report_ids"][0]
+    s = support(f"An event occurred at {wrong}", rid=rid, quote=right_quote)
+    r = judge_answer_single_pass(case["answer_text"], case["cited_report_ids"], reports, cache=None,
+                                 transport=SinglePassTransport("faithful", [s]))
+    assert r.verdict == "unfaithful" and f"states {wrong}, which is not in the cited text" in r.unsupported_claims[0]
+
+
+def test_numbers_that_the_cited_text_contains_pass_including_ranges_and_commas():
+    from src.eval.judge import missing_numbers, numbers_with_units
+    reports = {"A": "Drilled 1097 m to 1219 m with WOB 26 klbs, 100 RPM, 692 gpm. Raised mud weight from 10.8 to 11.2 ppg."}
+    claim = "From 1,097 m to 1219 m at 26 klbs, 100 rpm and 692 gpm, mud went from 10.8 to 11.2 ppg"
+    assert missing_numbers(claim, ["A"], reports) == []
+    assert (10.8, "ppg") in numbers_with_units(reports["A"])
+
+
+def test_the_unit_must_match_and_unitless_numbers_are_ignored():
+    from src.eval.judge import missing_numbers
+    reports = {"A": "Losses of 95 bbl/hr at 629 m on Day 4."}
+    assert missing_numbers("Losses of 95 m/hr at 629 m", ["A"], reports) == ["95 m/hr"]
+    assert missing_numbers("Losses at 629 psi", ["A"], reports) == ["629 psi"]
+    assert missing_numbers("On Day 77 after 3 hrs", ["A"], reports) == []
+    assert missing_numbers("At 30 m/min", ["A"], reports) == []          # m/min is not a listed unit
+
+
+def test_the_numeric_check_reads_every_cited_report_but_no_uncited_one():
+    from src.eval.judge import missing_numbers
+    reports = {"A": "at 100 m", "B": "at 200 m"}
+    assert missing_numbers("at 200 m", ["A", "B"], reports) == []
+    assert missing_numbers("at 200 m", ["A"], reports) == ["200 m"]
+
+
+def test_numeric_check_never_turns_unfaithful_into_faithful():
+    assert single("unfaithful", support("Losses at 629 m")).verdict == "unfaithful"
