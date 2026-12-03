@@ -68,7 +68,7 @@ Notes:
 - Before each question, the run projects its cost as the previous question's actual cost and stops if that would take spend past the cap. Spend stays within the cap unless a question costs more than the one before it. Cache hits cost $0, so the question after a hit is projected at $0.
 - Cache hits return almost instantly. Latency numbers from a run with cache hits are not real; use `--no-cache` when latency matters.
 - Only replies that parse are cached. Changing the model, system prompt, retrieved context or output schema changes the cache key. To clear the cache, delete `storage/llm_cache/`.
-- `DRILLLENS_JUDGE_MODEL` runs the faithfulness judge ([Faithfulness judge](#faithfulness-judge)). It is called by `python -m src.eval.calibrate_judge` and `python -m src.eval.judge_review`. `run_eval` does not call it yet, so eval run files have no faithfulness score. Judge verdicts are model-labelled.
+- `DRILLLENS_JUDGE_MODEL` runs the faithfulness judge ([Faithfulness judge](#faithfulness-judge)). It is called by `python -m src.eval.calibrate_judge`, `python -m src.eval.judge_review` and `python -m src.eval.judge_run`. `run_eval` does not call it yet; three saved run files have a faithfulness score added afterwards by `judge_run`. Judge verdicts are model-labelled.
 - Every run file records `answer_model`, `judge_model`, `extract_model`, cache hits and misses, and spend. `python -m src.eval.compare` refuses (exit 2) to compare runs whose answers came from different answer models, so a model change can't pass for a retrieval change. Add `--allow-model-mismatch` to compare anyway. Retrieval-only runs are exempt.
 
 ## Tests
@@ -116,8 +116,9 @@ exact quote behind each claim it accepts; code then overturns a faithful verdict
 has no quote, or a hedged cause is stated flat. **That version has not been run on any model yet**, so its error
 rates are unknown. A claim-by-claim judge (`--method claim_by_claim`) failed its fixed validation rule on a fresh
 set (false-fail 3 of 10; see [EXPERIMENTS.md](EXPERIMENTS.md#claim-by-claim-judge-validation-result-failed-the-fresh-set-rule)).
-All saved faithfulness scores were produced by the single-pass judge **without** the code checks and are tagged
-`single_pass_no_checks`; `judge_run` keeps scores from a different judge variant instead of overwriting them.
+All saved faithfulness scores were produced by the single-pass judge **without** the code checks and carry no variant
+tag in the run files: they are untagged, treated as `single_pass_no_checks` (`judge_run` infers that from the
+missing field). `judge_run` keeps scores from a different judge variant instead of overwriting them.
 
 A judge verdict is a model label. The judge is scored on planted-fault cases
 (`data/judge_calibration.jsonl`), and a person read 10 answers (human-reviewed: the judge agreed on 9 of 10 and Opus on 7 of 10; n=10 is small,
@@ -139,8 +140,8 @@ fault type. These planted labels come from the generator, so they are not model-
 saved run and writes a `faithfulness` entry per result and a `faithfulness` score in the run summary;
 `python -m src.eval.compare` shows it as a column. The score is **model-judged**: the share of answered
 questions that the judge model called faithful, under the strict rubric. Refusals make no claims, so they are
-marked `no_claims` and not scored. It is not a human-reviewed score. So far the held-out `hybrid_rerank` run has one (8 of 15, 0.533) and so does the held-out vector
-run (9 of 16, 0.5625); see [EXPERIMENTS.md](EXPERIMENTS.md#model-judged-faithfulness-on-the-held-out-run).
+marked `no_claims` and not scored. It is not a human-reviewed score. So far three saved runs have one: the tuning run (20 of 32, 0.625), the held-out `hybrid_rerank`
+run (8 of 15, 0.533) and the held-out vector run (9 of 16, 0.5625); see [EXPERIMENTS.md](EXPERIMENTS.md#model-judged-faithfulness-on-the-held-out-run).
 `run_eval` does not call the judge yet.
 
 ### Model labels on real answers

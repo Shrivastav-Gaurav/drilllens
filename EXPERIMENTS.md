@@ -140,7 +140,7 @@ Injection resistance and first-attempt citation validity were 1.000 in all three
   *unresolved* incident (SYN-C-029) and calling the rest resolved. That answer is
   misleading, but the refusal metric scores it as correct. The refusal itself is the
   better behaviour; the metric can't tell an honest refusal from a confident wrong
-  answer, which faithfulness scoring (Sprint 2 spec, not yet built) is meant to catch.
+  answer, which faithfulness scoring (not built when this was written; see the faithfulness sections below) is meant to catch.
 - **Got worse:** latency. Held-out p50 went from 3.78 s to 10.86 s and p95 from
   4.18 s to 12.82 s, consistent with the re-ranker cost measured in step 2.
 - Cost per query was flat ($0.0086 vs $0.0084).
@@ -249,7 +249,7 @@ $0.0119).
 
 ## Finding: the citation-validity check passes while opening lines carry uncited claims
 
-**Not fixed yet.** Citation validity is 1.000 in every saved run, and it checks only the ids in each
+**Not fixed when found; a code check was added in `681899c`.** Citation validity is 1.000 in every saved run, and at the time it checked only the ids in each
 finding: they must exist and have been retrieved. It does not read the opening line (`summary`), which
 has no ids. In three answers a person reviewed and labelled unfaithful (human-reviewed, 3 of the 10 rows
 read), the opening line carried claims no cited report supports, and citation validity still passed:
@@ -262,8 +262,8 @@ read), the opening line carried claims no cited report supports, and citation va
 
 The judge (before the rubric was aligned) flagged all three; the labeler passed all three because its
 prompt treated an uncited opening line as exempt. Both now share one rubric that counts the opening line.
-What is still open is a code check: nothing in `src/query/citations.py` looks for report ids in the
-summary or for coverage phrases, so the live answer path still lets such claims through. The models' labels are
+A code check was added afterwards: since `681899c`, `src/query/citations.py` flags report ids in the
+summary that no finding cites, and coverage phrases the cited text does not contain. It is a pattern list, not a proof. The models' labels are
 model-labelled; the 10 rows a person has read are in
 [the agreement section](#agreement-on-the-10-human-reviewed-rows-n10).
 
@@ -591,9 +591,9 @@ a development row. It is a pointer to what to change, not evidence the change wo
 ### Decision and status
 
 The claim-by-claim judge did not pass validation, so the baselines were **not** re-judged with it (step 5 was
-skipped by design). The saved faithfulness scores remain single-pass. `python -m src.eval.judge_run` now calls the
-claim-by-claim judge, so running it would archive the single-pass scores as `faithfulness_single_pass` and write
-scores from a judge that has not passed validation; do not run it on a saved run until the judge passes. No answers were regenerated.
+skipped by design). The saved faithfulness scores remain single-pass. At that point `judge_run` called the
+claim-by-claim judge. Since then the default is `single_pass` (`DRILLLENS_JUDGE_METHOD` unset) and claim-by-claim
+runs only with `--method claim_by_claim`. No answers were regenerated.
 
 ## Hedge policy for the judge (fixed before the next validation run)
 
@@ -711,8 +711,10 @@ q37, q36 and q43, so those three are fitted to it. Treat it as a check that the 
   not been scored on the calibration sets, the fresh set or the reviewed rows**, so its false-pass and false-fail
   rates are unknown. It is the default judge, so any score it produces is model-judged and unmeasured.
 - **Saved faithfulness scores** (0.625, 0.533, 0.5625) are from the single-pass judge **without** these checks
-  ("single-pass, no code checks"). `judge_run` records `judge_variant` (`single_pass_no_checks` for those runs,
-  `single_pass_checked`, `claim_by_claim`) and archives scores from a different variant instead of overwriting them.
+  ("single-pass, no code checks"). Those run files carry no tag: they are untagged, treated as
+  `single_pass_no_checks` because the `judge_variant` field is missing. `judge_run` writes `judge_variant`
+  (`single_pass_checked` or `claim_by_claim`) on runs it judges now, and archives scores from a different variant
+  instead of overwriting them.
 - Baselines were not re-judged and no answers were generated.
 
 ### Remaining weaknesses
