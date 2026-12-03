@@ -1,0 +1,151 @@
+{
+  "seed": 42,
+  "note": "row sources; not part of the packet",
+  "rows": [
+    {
+      "id": "q01",
+      "run": "s2-final-tune40-hybrid-rerank",
+      "answer_sha": "254966467450"
+    },
+    {
+      "id": "q02",
+      "run": "s2-final-tune40-hybrid-rerank",
+      "answer_sha": "3bc0b0eac01b"
+    },
+    {
+      "id": "q03",
+      "run": "s2-final-tune40-hybrid-rerank",
+      "answer_sha": "1f341885ea7b"
+    },
+    {
+      "id": "q04",
+      "run": "s2-final-tune40-hybrid-rerank",
+      "answer_sha": "1fa2964a89f7"
+    },
+    {
+      "id": "q05",
+      "run": "s2-final-tune40-hybrid-rerank",
+      "answer_sha": "f23f0bf021ff"
+    },
+    {
+      "id": "q06",
+      "run": "s2-final-tune40-hybrid-rerank",
+      "answer_sha": "817305dd56bf"
+    },
+    {
+      "id": "q07",
+      "run": "s2-final-tune40-hybrid-rerank",
+      "answer_sha": "3586942f2179"
+    },
+    {
+      "id": "q08",
+      "run": "s2-final-tune40-hybrid-rerank",
+      "answer_sha": "e7dae9dd2157"
+    },
+    {
+      "id": "q09",
+      "run": "s2-final-tune40-hybrid-rerank",
+      "answer_sha": "8b4d147d39aa"
+    },
+    {
+      "id": "q10",
+      "run": "s2-final-tune40-hybrid-rerank",
+      "answer_sha": "fe6f87b7a5e0"
+    },
+    {
+      "id": "q12",
+      "run": "s2-final-tune40-hybrid-rerank",
+      "answer_sha": "cb5063d24427"
+    },
+    {
+      "id": "q13",
+      "run": "s2-final-tune40-hybrid-rerank",
+      "answer_sha": "39033dd4c7e8"
+    },
+    {
+      "id": "q14",
+      "run": "s2-final-tune40-hybrid-rerank",
+      "answer_sha": "105efb8ab26b"
+    },
+    {
+      "id": "q16",
+      "run": "s2-final-tune40-hybrid-rerank",
+      "answer_sha": "cfa3c30ac5fe"
+    },
+    {
+      "id": "q17",
+      "run": "s2-final-tune40-hybrid-rerank",
+      "answer_sha": "abfc1a7f4e75"
+    },
+    {
+      "id": "q18",
+      "run": "s2-final-tune40-hybrid-rerank",
+      "answer_sha": "935efca1ebe5"
+    },
+    {
+      "id": "q21",
+      "run": "s2-final-tune40-hybrid-rerank",
+      "answer_sha": "5e4c3fd42caa"
+    },
+    {
+      "id": "q22",
+      "run": "s2-final-tune40-hybrid-rerank",
+      "answer_sha": "918377dcffb3"
+    },
+    {
+      "id": "q41",
+      "run": "s2-final-tune40-hybrid-rerank",
+      "answer_sha": "ee571e8b8577"
+    },
+    {
+      "id": "q47",
+      "run": "s2-final-heldout-hybrid-rerank",
+      "answer_sha": "851fc2fd0276"
+    },
+    {
+      "id": "q55",
+      "run": "s2-final-tune40-hybrid-rerank",
+      "answer_sha": "c680f06c85ea"
+    },
+    {
+      "id": "q56",
+      "run": "s2-final-tune40-hybrid-rerank",
+      "answer_sha": "abe0360c5354"
+    },
+    {
+      "id": "q57",
+      "run": "s2-final-tune40-hybrid-rerank",
+      "answer_sha": "797412a5d565"
+    },
+    {
+      "id": "q58",
+      "run": "s2-final-tune40-hybrid-rerank",
+      "answer_sha": "cb40d74210da"
+    },
+    {
+      "id": "q59",
+      "run": "s2-final-tune40-hybrid-rerank",
+      "answer_sha": "c373eaae5a22"
+    }
+  ],
+  "excluded": {
+    "q19": "excluded by name when the packet was requested",
+    "q36": "excluded by name when the packet was requested",
+    "q38": "excluded by name when the packet was requested",
+    "q40": "excluded by name when the packet was requested",
+    "q42": "excluded by name when the packet was requested",
+    "q43": "excluded by name when the packet was requested",
+    "q33": "excluded by name when the packet was requested",
+    "q31": "used to build or test a code check (opening-line phrase list, hedge policy) or already labelled by the person",
+    "q32": "used to build or test a code check (opening-line phrase list, hedge policy) or already labelled by the person",
+    "q34": "used to build or test a code check (opening-line phrase list, hedge policy) or already labelled by the person",
+    "q35": "used to build or test a code check (opening-line phrase list, hedge policy) or already labelled by the person",
+    "q37": "used to build or test a code check (opening-line phrase list, hedge policy) or already labelled by the person",
+    "q44": "used to build or test a code check (opening-line phrase list, hedge policy) or already labelled by the person",
+    "q45": "used to build or test a code check (opening-line phrase list, hedge policy) or already labelled by the person",
+    "q46": "used to build or test a code check (opening-line phrase list, hedge policy) or already labelled by the person",
+    "q48": "used to build or test a code check (opening-line phrase list, hedge policy) or already labelled by the person",
+    "q49": "used to build or test a code check (opening-line phrase list, hedge policy) or already labelled by the person",
+    "q50": "used to build or test a code check (opening-line phrase list, hedge policy) or already labelled by the person"
+  }
+}
