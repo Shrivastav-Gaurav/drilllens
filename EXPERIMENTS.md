@@ -710,7 +710,7 @@ q37, q36 and q43, so those three are fitted to it. Treat it as a check that the 
   they can cause come only from quotes the model chose to give. (Since run: see the gate and re-judging sections below.) **At the time of writing this version had not been run on any model and had
   not been scored on the calibration sets, the fresh set or the reviewed rows**, so its false-pass and false-fail
   rates were unknown. It was the default judge, so any score it produced was model-judged and unmeasured.
-- **Saved faithfulness scores** (0.625, 0.533, 0.5625) are from the single-pass judge **without** these checks
+- **Saved faithfulness scores at that time** (0.625, 0.533, 0.5625; since re-judged, see below) were from the single-pass judge **without** these checks
   ("single-pass, no code checks"). Those run files carry no tag: they are untagged, treated as
   `single_pass_no_checks` because the `judge_variant` field is missing. `judge_run` writes `judge_variant`
   (`single_pass_checked` or `claim_by_claim`) on runs it judges now, and archives scores from a different variant
