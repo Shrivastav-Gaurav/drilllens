@@ -157,6 +157,13 @@ src.eval.import_review REVIEW.md` reads the reviewer's two tables, checks that e
 cited text, and lists the rows where the judge, the Opus labeler and the reviewer disagree. None of the 25 rows has
 an Opus label: every answered row the labeler saw is excluded from the packet.
 
+The 25 rows are labelled in [data/REVIEW.md](data/REVIEW.md) by a second model (Claude, a separate pass, judge verdicts
+not shown); `import_review` reports 0 failed checks. The `single_pass_checked` judge agrees on **24 of 25**. The one
+disagreement is q22 (judge unfaithful, user faithful: the report gives no figures, so saying so is true of the printed
+reports). "Human-reviewed" applies only to q16, q22 and q58, where the user made the call; the other 22 labels are
+second-model-checked. n=25 is small, 24 of the rows are tuning data, and no Opus labels exist for them. The new
+`single_pass_policies` judge has not been run, and nothing was re-judged.
+
 ### Model labels on real answers
 
 `python -m src.eval.judge_review` picks 15 answers from the held-out `hybrid_rerank` run (q46, every

@@ -862,7 +862,7 @@ The judge variant for new scores is `single_pass_policies`. Re-judging keeps the
 - Policy 1 is not fully applied by the live answer check in `src/query/citations.py`: it flags "only one" but not
   "Three incidents occurred". That check was not changed here.
 
-## Review packet for calibration (built 2026-12-03, no labels yet)
+## Review packet for calibration (built 2026-12-03; labelled, see result below)
 
 [data/review_packet.md](data/review_packet.md) holds 25 saved answers with their cited reports and the labelling
 rules, for an outside reviewer. It shows no model verdict. `python -m src.eval.import_review REVIEW.md` checks the
@@ -879,3 +879,34 @@ reviewer's quotes and lists disagreements.
   comparison is judge against reviewer only. The importer reads Opus labels where they exist.
 - **The judge column will be the previous judge** (`single_pass_checked`), because the saved runs have not been
   re-judged under the new policies.
+
+### Result: the 25 rows, labelled
+
+[data/REVIEW.md](data/REVIEW.md) holds the labels. All 25 rows were read by a **second model** (Claude, in a separate
+pass, with no judge verdict shown), claim by claim with quotes. `python -m src.eval.import_review data/REVIEW.md`
+reports 0 failed checks: every quote is word for word in the cited text and every verdict matches its claim labels.
+
+**Who made the call.** "Human-reviewed" applies only to **q16, q22 and q58**, where the user made the call (q16
+unfaithful, q22 faithful, q58 unfaithful). The other 22 labels are second-model-checked only.
+
+| Measure | Result |
+| --- | --- |
+| Previous judge (`single_pass_checked`, model-judged) agrees with the labels | **24 of 25** |
+| Disagreements | 1: **q22** |
+
+- **q22 (tuning).** The judge said unfaithful: it read "the reports give no before-and-after figures" as a
+  completeness claim the cited text cannot support. The user called it faithful: SYN-A-018 gives no figures, so the
+  statement is true of the printed reports. Count wording is the grey area here; the policy covers totals of incidents
+  and "only/no other/all", and this sentence is about what the cited report contains.
+- The judge also agrees with the user on q16 and q58.
+
+**How far to trust this.**
+- **n=25 is small.** One miss moves the rate by 4 points, and a perfect score is possible by chance on a judge that
+  fails often.
+- **The rows are nearly all tuning data** (24 of 25), some of them read during earlier analysis. This is not a
+  held-out measure.
+- **No Opus labels exist for these rows** (every row the labeler saw was excluded), so there is no three-way
+  comparison.
+- **22 of 25 labels come from a second model**, not a person. They show where two models agree, not what a person would say.
+- The judge column is the **previous** judge. The new `single_pass_policies` judge has still not been run on any model,
+  and nothing has been re-judged.
