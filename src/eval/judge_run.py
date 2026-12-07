@@ -51,7 +51,7 @@ def summarize(results: list[dict]) -> dict:
 
 
 def variant_for(method: str) -> str:
-    return "claim_by_claim" if method == "claim_by_claim" else "single_pass_policies"
+    return "claim_by_claim" if method == "claim_by_claim" else "single_pass_screenfix"
 
 
 def variant_of(meta: dict) -> str:
