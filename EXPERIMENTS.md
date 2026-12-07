@@ -910,3 +910,13 @@ unfaithful, q22 faithful, q58 unfaithful). The other 22 labels are second-model-
 - **22 of 25 labels come from a second model**, not a person. They show where two models agree, not what a person would say.
 - The judge column is the **previous** judge. The new `single_pass_policies` judge has still not been run on any model,
   and nothing has been re-judged.
+
+## Policy for the next judge change (recorded 2026-12-07, not applied now)
+
+Decided by the user. **Not in the rubric or the code yet**; the `single_pass_policies` judge does not have it.
+
+> A statement about what the printed (cited) reports do or do not contain is checkable against the printed text and is
+> supported if true; a statement about reports or events that are not printed is a coverage claim.
+
+It comes from q22, so **q22 is now a development row**: agreement on q22 after this policy is applied would not be a
+test of it.
