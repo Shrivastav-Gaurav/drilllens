@@ -116,3 +116,29 @@ def test_the_rubric_records_the_count_wording_implied_cause_and_hedge_policies()
 def test_the_judge_is_asked_to_tag_each_unsupported_claim_with_a_reason_type():
     assert all(t in SINGLE_PASS_SYSTEM for t in REASON_TYPES)
     assert "no_citation_on_opening_line" in REASON_TYPES and "hedge_dropped" in REASON_TYPES
+
+
+# --- remedy sentences are not statements about the cause --------------------------------------
+
+def test_q36_heldout_hybrid_a_remedy_sentence_does_not_keep_a_wrong_hedge_objection_alive():
+    row = json.loads((config.ROOT / "tests" / "fixtures" / "judge_raw_q36_heldout_hybrid.json").read_text(encoding="utf-8"))
+    raw = row["raw_reply"]
+    assert raw["verdict"] == "unfaithful" and [u["reason_type"] for u in raw["unsupported_claims"]] == ["hedge_dropped"]
+    r = judge(row["answer_text"], row["cited_report_ids"], real_reports(), raw["verdict"], raw["supports"],
+              raw["unsupported_claims"])
+    assert r.verdict == "faithful" and r.unsupported_claims == []
+
+
+HEDGED_AND_REMEDY = {"SYN-A-004": "Investigation points to bit wear from chert nodules. "
+                                  "Remedial action: pulled the worn bit and ran an impregnated diamond bit."}
+
+
+@pytest.mark.parametrize("second, verdict", [
+    ("The bit was pulled for wear and an impregnated diamond bit was run.", "faithful"),   # remedy: not about the cause
+    ("Chert nodules wore the bit.", "unfaithful"),                                     # flat cause, no cause word
+    ("The impregnated diamond bit was run because of bit wear from chert.", "unfaithful"),   # remedy that asserts it
+])
+def test_only_sentences_about_the_cause_decide_a_hedge_objection(second, verdict):
+    answer = "Opening.\nThe slow drilling was attributed to bit wear from chert nodules. " + second + " SYN-A-004"
+    r = judge(answer, ["SYN-A-004"], HEDGED_AND_REMEDY, "unfaithful", unsupported=[objection("hedge_dropped", 1)])
+    assert r.verdict == verdict

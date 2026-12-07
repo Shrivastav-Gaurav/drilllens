@@ -385,14 +385,29 @@ def opening_line_problems(answer_text: str, cited: list[str], reports: dict[str,
     return probs
 
 
+def _about_the_cause(sentence: str, hedged: list[str], unhedged: list[str]) -> bool:
+    """Is this answer sentence a statement about a hedged cause? It must share words with a hedged report
+    sentence, and then either use cause or hedge wording, or match that sentence at least as well as any
+    unhedged one. A remedy or outcome sentence matches its own report sentence better, so it does not count."""
+    related = [h for h in hedged if _related(sentence, h)]
+    if not related:
+        return False
+    if CAUSE_WORDS.search(sentence) or HEDGE_KEPT.search(sentence):
+        return True
+    words = _stems(sentence)
+    return max(len(words & _stems(h)) for h in related) >= max((len(words & _stems(u)) for u in unhedged), default=0)
+
+
 def hedge_objection_stands(line: int, answer_text: str, cited: list[str], reports: dict[str, str]) -> bool:
     """False only when code can see the model's hedge objection is wrong: the reports behind the line hedge
     nothing, or every sentence of the line about the hedged cause keeps a hedge word."""
     ids = [r for r in line_ids(answer_text).get(line, []) if r in cited] or cited
-    hedged = [h for r in ids for h in _hedged_sentences(reports.get(r, ""))]
+    sentences = [x for r in ids for x in _sentences(reports.get(r, ""))]
+    hedged = [x for x in sentences if HEDGED_IN_REPORT.search(x)]
     if not hedged:
         return False
-    about = [a for a in _sentences(answer_line(answer_text, line)) if any(_related(a, h) for h in hedged)]
+    unhedged = [x for x in sentences if x not in hedged]
+    about = [a for a in _sentences(answer_line(answer_text, line)) if _about_the_cause(a, hedged, unhedged)]
     return not about or not all(HEDGE_KEPT.search(a) for a in about)
 
 

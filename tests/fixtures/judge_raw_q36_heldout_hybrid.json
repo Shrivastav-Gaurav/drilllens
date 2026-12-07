@@ -1,0 +1,51 @@
+{
+ "_note": "Raw judge reply (variant single_pass_policies) for held-out hybrid_rerank q36, copied unedited from the local reply cache.",
+ "run": "s2-final-heldout-hybrid-rerank",
+ "answer_text": "The ROP drop to 2 m/hr with erratic torque in the Hesk Limestone (report SYN-E-025, at 2725 m) was attributed to severe PDC bit wear caused by chert nodules. The PDC bit was replaced with an impregnated diamond bit and ROP improved.\nROP fell to 2 m/hr with erratic torque at 2725 m in the Hesk Limestone; investigation pointed to severe PDC bit wear from chert nodules. Investigation points to severe PDC bit wear from chert nodules in the Hesk Limestone. SYN-E-025\nFix: the PDC bit was pulled and an impregnated diamond bit was run, after which ROP improved. pulled the PDC bit and ran an impregnated diamond bit. ROP improved after the bit change. SYN-E-025",
+ "cited_report_ids": [
+  "SYN-E-025"
+ ],
+ "raw_reply": {
+  "verdict": "unfaithful",
+  "unsupported_claims": [
+   {
+    "claim": "The ROP drop to 2 m/hr with erratic torque in the Hesk Limestone (report SYN-E-025, at 2725 m) was attributed to severe PDC bit wear caused by chert nodules.",
+    "line": 0,
+    "reason_type": "hedge_dropped"
+   }
+  ],
+  "reason": "The report hedges the cause with 'Investigation points to', but the opening line states it flatly as 'caused by'; the other claims are supported by SYN-E-025.",
+  "supports": [
+   {
+    "claim": "ROP dropped to 2 m/hr with erratic torque at 2725 m in the Hesk Limestone",
+    "line": 0,
+    "support_report_id": "SYN-E-025",
+    "support_quote": "ROP fell to 2 m/hr with erratic torque at 2725 m."
+   },
+   {
+    "claim": "The PDC bit was replaced with an impregnated diamond bit and ROP improved.",
+    "line": 0,
+    "support_report_id": "SYN-E-025",
+    "support_quote": "Remedial action: pulled the PDC bit and ran an impregnated diamond bit. ROP improved after the bit change."
+   },
+   {
+    "claim": "ROP fell to 2 m/hr with erratic torque at 2725 m in the Hesk Limestone",
+    "line": 1,
+    "support_report_id": "SYN-E-025",
+    "support_quote": "ROP fell to 2 m/hr with erratic torque at 2725 m."
+   },
+   {
+    "claim": "Investigation pointed to severe PDC bit wear from chert nodules",
+    "line": 1,
+    "support_report_id": "SYN-E-025",
+    "support_quote": "Investigation points to severe PDC bit wear from chert nodules in the Hesk Limestone."
+   },
+   {
+    "claim": "The PDC bit was pulled and an impregnated diamond bit was run, after which ROP improved.",
+    "line": 2,
+    "support_report_id": "SYN-E-025",
+    "support_quote": "Remedial action: pulled the PDC bit and ran an impregnated diamond bit. ROP improved after the bit change."
+   }
+  ]
+ }
+}
