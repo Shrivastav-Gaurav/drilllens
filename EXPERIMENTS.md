@@ -934,3 +934,26 @@ Fixed on 2026-12-07, before this judge has been run on any model. Run on the 25 
 The reviewer's verdicts are human-reviewed for q16, q22 and q58 only; the other 22 are second-model-checked. n=25 is
 small and the rows are nearly all tuning data. q22 is a development row. If the gate passes, the three saved runs are
 re-judged with this judge. If it fails, they are not. Spend cap for the gate and the re-judging together: $0.20.
+
+### Gate result: passed
+
+`anthropic/claude-haiku-5.5`, `single_pass_policies`, model-judged. Estimate $0.0080; actual $0.0425. Raw run:
+[judge-gate-single-pass-policies-review25.json](src/eval/runs/judge-gate-single-pass-policies-review25.json).
+
+| Measure | Gate | Result | |
+| --- | --- | --- | --- |
+| Agreement with the reviewer | at least 23 of 25 | **24 of 25** | pass |
+| False pass | at most 1 | **0** | pass |
+
+The one disagreement is **q22** (judge unfaithful, human-reviewed faithful), a false fail. The judge's reason: the
+answer "makes completeness claims about what the reports do or do not state that the cited text does not establish".
+The two claims it rejected, both tagged `coverage_claim`: "The reports give no exact before-and-after figures for the
+change" and "the exact kill-weight change is not stated". The policy recorded above for the next judge change is aimed
+at this; it was not applied.
+
+**What this does not show.**
+- **The new code rules were not exercised.** No objection was dropped and no faithful verdict was overturned (by the
+  numeric, quote or hedge check), so all 25 verdicts are the model's own. The gate says nothing about whether those
+  rules help or over-fire.
+- n=25, nearly all tuning data, 22 labels second-model-checked, and the same 24 of 25 as the previous judge, with the
+  same one miss. It is no evidence that this judge is better than the previous one.
