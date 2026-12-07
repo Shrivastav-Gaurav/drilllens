@@ -846,6 +846,7 @@ The judge variant for new scores is `single_pass_policies`. Re-judging keeps the
 
 ### Limits
 
+- *(Superseded 2026-12-07: it has since been gated and the runs re-judged; see the last sections.)*
 - **This judge has not been run on any model.** The gate result above was for the previous prompt and does not carry
   over. The saved run scores are unchanged and come from the previous judge.
 - **The reason types in the test fixture were added by hand** (`tests/fixtures/judge_saved_outputs.json`). The saved
@@ -908,6 +909,7 @@ unfaithful, q22 faithful, q58 unfaithful). The other 22 labels are second-model-
 - **No Opus labels exist for these rows** (every row the labeler saw was excluded), so there is no three-way
   comparison.
 - **22 of 25 labels come from a second model**, not a person. They show where two models agree, not what a person would say.
+- *(Superseded 2026-12-07 for the next bullet: the new judge has since been gated and the runs re-judged.)*
 - The judge column is the **previous** judge. The new `single_pass_policies` judge has still not been run on any model,
   and nothing has been re-judged.
 
@@ -957,3 +959,54 @@ at this; it was not applied.
   rules help or over-fire.
 - n=25, nearly all tuning data, 22 labels second-model-checked, and the same 24 of 25 as the previous judge, with the
   same one miss. It is no evidence that this judge is better than the previous one.
+
+## Baselines re-judged with the `single_pass_policies` judge (2026-12-07)
+
+The gate passed, so the three saved runs were re-judged. No answers were generated. Each run file records
+`judge_variant: single_pass_policies` and keeps both earlier scores: the original untagged ones as
+`faithfulness_single_pass_no_checks`, and the previous judge's as `faithfulness_single_pass_checked`.
+
+All scores are model-judged.
+
+| Run | answered | single_pass_no_checks | single_pass_checked | **single_pass_policies** | newly unfaithful vs checked | newly faithful vs checked |
+| --- | --- | --- | --- | --- | --- | --- |
+| s2-final-tune40-hybrid-rerank | 32 | 0.625 (20/32) | 0.531 (17/32) | **0.531** (17/32) | q11, q19 | q40, q42 |
+| s2-final-heldout-hybrid-rerank | 15 | 0.533 (8/15) | 0.467 (7/15) | **0.400** (6/15) | q36 | none |
+| s2-final-heldout-vector | 16 | 0.5625 (9/16) | 0.4375 (7/16) | **0.4375** (7/16) | q31 | q36 |
+
+**On the 10 earlier human-reviewed rows the new judge agrees on 9 of 10; the previous judge agreed on 10 of 10.** These
+rows were not part of the gate. The miss is **q36** (held-out hybrid_rerank), reviewed faithful, now judged
+unfaithful.
+
+**Known bug behind q36.** The model objected that a hedge was dropped, although the line says "attributed to". Code
+should have dropped that objection. It did not, because `hedge_objection_stands` treats every sentence that shares
+words with the hedged report sentence as being about the cause, including the remedy sentence "The PDC bit was replaced
+with an impregnated diamond bit and ROP improved", which has no hedge word. It should only look at sentences that
+assert a cause. Not fixed here: the judge was left as gated.
+
+**The other changes**, read by the model that wrote this log, so not human-reviewed:
+- q19, q40 and q42 now come out as the offline tests predicted.
+- q11 (tuning): the answer says "due to swelling reactive clays" where the report says "Probable cause". This looks
+  consistent with the hedge policy.
+- q31 (held-out vector): "the investigation found" where the report says "Investigation points to". Arguably a dropped
+  hedge.
+- Code acted on one of the 63 re-judged answers: it dropped a hedge objection on q15, which stayed unfaithful on another
+  objection. No faithful verdict was overturned by the numeric, quote or hedge check.
+- The same question can differ between retrieval runs because the answers differ (q36 is unfaithful in
+  hybrid_rerank and faithful in vector).
+
+`import_review data/REVIEW.md` now reads these new verdicts and still gives 24 of 25 (q22). The gap between runs is far
+inside the judge's error, so these scores should not be used to rank the retrieval setups.
+
+### Spend
+
+| Step | Estimate | Actual |
+| --- | --- | --- |
+| Gate: 25 reviewed rows | $0.0080 | $0.0425 |
+| Re-judge tuning run (24 of 32 replies cached from the gate) | $0.0101 | $0.0113 |
+| Re-judge held-out hybrid_rerank | $0.0048 | $0.0234 |
+| Re-judge held-out vector, attempt stopped by a network error | | $0.0015 |
+| Re-judge held-out vector, retry | $0.0050 | $0.0235 |
+| **Total** (cap $0.20) | $0.0279 | **$0.1022** |
+
+The failed attempt's figure comes from the cached replies; a call cut off by the error, if billed, would not show.
