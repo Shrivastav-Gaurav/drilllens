@@ -920,3 +920,17 @@ Decided by the user. **Not in the rubric or the code yet**; the `single_pass_pol
 
 It comes from q22, so **q22 is now a development row**: agreement on q22 after this policy is applied would not be a
 test of it.
+
+## Gate for the `single_pass_policies` judge (recorded before any paid call)
+
+Fixed on 2026-12-07, before this judge has been run on any model. Run on the 25 rows of
+[data/REVIEW.md](data/REVIEW.md) with `python -m src.eval.review_gate`, numeric check included. Both must hold:
+
+| Measure | Gate |
+| --- | --- |
+| Agreement with the reviewer's verdicts | at least 23 of 25 |
+| False pass (judge faithful, reviewer unfaithful) | at most 1 |
+
+The reviewer's verdicts are human-reviewed for q16, q22 and q58 only; the other 22 are second-model-checked. n=25 is
+small and the rows are nearly all tuning data. q22 is a development row. If the gate passes, the three saved runs are
+re-judged with this judge. If it fails, they are not. Spend cap for the gate and the re-judging together: $0.20.
