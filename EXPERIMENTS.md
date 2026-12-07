@@ -1010,3 +1010,39 @@ inside the judge's error, so these scores should not be used to rank the retriev
 | **Total** (cap $0.20) | $0.0279 | **$0.1022** |
 
 The failed attempt's figure comes from the cached replies; a call cut off by the error, if billed, would not show.
+
+## Code-screen fix for q36, and judge freeze (2026-12-07, no paid calls)
+
+**Fix (code screen only).** `hedge_objection_stands` counted a remedy sentence as a statement about the hedged cause. A
+sentence now counts only if it shares words with the hedged report sentence **and** either uses cause or hedge wording,
+or matches that sentence at least as well as any unhedged one. The judge prompt, the policies and the other code checks
+did not change. The test uses the unedited raw reply for held-out hybrid_rerank q36 and failed before the fix.
+
+**Offline replay.** The cached raw replies were re-screened with model calls blocked: the three baselines, the 25 rows
+in `data/REVIEW.md` and the 10 earlier human-reviewed rows. No reply was missing, and before the fix the replay
+reproduced every saved verdict. After it, **one verdict changed**: q36 in held-out hybrid_rerank, unfaithful →
+faithful (it is one of the 10 earlier rows).
+
+| Set | before | after |
+| --- | --- | --- |
+| 25 rows in `data/REVIEW.md` (q16, q22, q58 human-reviewed; 22 second-model-checked) | 24 of 25 | **24 of 25** (miss: q22) |
+| 10 earlier human-reviewed rows | 9 of 10 | **10 of 10** |
+
+**q22 and q36 are now development rows**: the next policy comes from q22 and this fix from q36, so agreement on either
+is not a test. The 10 of 10 is a result after fitting to its one miss.
+
+Scores, all model-judged. The run files now record `single_pass_screenfix` and keep the three earlier sets.
+
+| Run | single_pass_no_checks | single_pass_checked | single_pass_policies | **single_pass_screenfix** |
+| --- | --- | --- | --- | --- |
+| s2-final-tune40-hybrid-rerank | 0.625 (20/32) | 0.531 (17/32) | 0.531 (17/32) | **0.531** (17/32) |
+| s2-final-heldout-hybrid-rerank | 0.533 (8/15) | 0.467 (7/15) | 0.400 (6/15) | **0.467** (7/15) |
+| s2-final-heldout-vector | 0.5625 (9/16) | 0.4375 (7/16) | 0.4375 (7/16) | **0.4375** (7/16) |
+
+The gate was run before this fix. Its 25 verdicts are unchanged by it, but the gate was not run again as a new test.
+
+### The judge is frozen
+
+**No further judge changes until the next human-labelled set has been used.** That covers the judge prompt and rubric,
+the code checks and the objection screen. The printed-reports policy recorded above waits for that change. A fault found
+in the meantime is logged, not fixed.

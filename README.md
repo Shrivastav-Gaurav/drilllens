@@ -116,11 +116,14 @@ for each claim it rejects, and the exact quote behind each claim it accepts. Cod
 missing report id on the opening line, and a hedge objection that the report text rules out) and overturns a
 faithful verdict if an accepted claim states a number with a unit that the cited text lacks, a quote is not
 verbatim, a claim has no quote, or an answer line states a hedged cause flatly. This version
-(`single_pass_policies`) passed its recorded gate on 25 reviewed rows (24 of 25 agree, 0 false passes; q16, q22 and
-q58 human-reviewed, the other 22 second-model-checked; nearly all tuning data). On the 10 earlier human-reviewed
-rows it agrees on 9: it wrongly fails q36, partly because of a known bug in the code that screens hedge objections
-(see [EXPERIMENTS.md](EXPERIMENTS.md#baselines-re-judged-with-the-single_pass_policies-judge-2026-12-07)). Neither
-figure is a measure of accuracy on new answers. The three saved runs carry its scores and keep the earlier ones as
+(`single_pass_screenfix`) is `single_pass_policies` plus one fix to the code that screens hedge objections. Before
+that fix it passed its recorded gate on 25 reviewed rows (24 of 25 agree, 0 false passes; q16, q22 and q58
+human-reviewed, the other 22 second-model-checked; nearly all tuning data), and the fix changes none of those 25
+verdicts. On the 10 earlier human-reviewed rows it now agrees on 10, after being fitted to its one miss (q36). q22 and
+q36 are development rows, and neither figure measures accuracy on new answers. **The judge is frozen** until the next
+human-labelled set has been used (see
+[EXPERIMENTS.md](EXPERIMENTS.md#code-screen-fix-for-q36-and-judge-freeze-2026-12-07-no-paid-calls)). The three saved
+runs carry its scores and keep the earlier ones as `faithfulness_single_pass_policies`,
 `faithfulness_single_pass_checked` and `faithfulness_single_pass_no_checks`. A claim-by-claim judge
 (`--method claim_by_claim`) failed its validation rule on a fresh set (false-fail 3 of 10).
 
@@ -144,8 +147,8 @@ fault type. These planted labels come from the generator, so they are not model-
 saved run and writes a `faithfulness` entry per result and a `faithfulness` score in the run summary;
 `python -m src.eval.compare` shows it as a column. The score is **model-judged**: the share of answered
 questions that the judge model called faithful, under the strict rubric. Refusals make no claims, so they are
-marked `no_claims` and not scored. It is not a human-reviewed score. Three saved runs have one, from the `single_pass_policies` judge: the tuning run (17 of 32, 0.531), the held-out
-`hybrid_rerank` run (6 of 15, 0.400) and the held-out vector run (7 of 16, 0.4375); see [EXPERIMENTS.md](EXPERIMENTS.md#baselines-re-judged-with-the-single_pass_policies-judge-2026-12-07).
+marked `no_claims` and not scored. It is not a human-reviewed score. Three saved runs have one, from the `single_pass_screenfix` judge: the tuning run (17 of 32, 0.531), the held-out
+`hybrid_rerank` run (7 of 15, 0.467) and the held-out vector run (7 of 16, 0.4375); see [EXPERIMENTS.md](EXPERIMENTS.md#code-screen-fix-for-q36-and-judge-freeze-2026-12-07-no-paid-calls).
 `run_eval` does not call the judge yet.
 
 ### Review packet
