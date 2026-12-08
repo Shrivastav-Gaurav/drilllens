@@ -1046,3 +1046,27 @@ The gate was run before this fix. Its 25 verdicts are unchanged by it, but the g
 **No further judge changes until the next human-labelled set has been used.** That covers the judge prompt and rubric,
 the code checks and the objection screen. The printed-reports policy recorded above waits for that change. A fault found
 in the meantime is logged, not fixed.
+
+## Staged answer re-run and blind check (pre-registered 2026-12-08, before any paid call)
+
+**Judge frozen.** `single_pass_screenfix` (the `single_pass_policies` prompt with the code-screen fix). No judge, policy
+or screen change during this task.
+
+**Re-run.** New answers with the current answer prompt and opening-line check, `hybrid_rerank`, saved under new names;
+all earlier runs are kept. Tuning (40 questions) first, then stop and report; held-out (20) only after the user's OK.
+Held-out vector is skipped. Caps: tuning $0.50 (answers and judge), held-out $0.30, total $0.80. No retry past a cap.
+The answer cache was checked offline with model calls blocked: all 40 tuning and 20 held-out questions would call the
+model, so no old answer can be reused.
+
+**Blind check.** After both stages:
+- **Draw.** 12 answers at random, seed 20261208, from all new answers that are not refusals, across tuning and held-out
+  together, excluding the question ids the user has already labelled: q16, q22, q34, q36, q37, q38, q43, q44, q46, q48,
+  q49, q50, q58. The draw is `python -m src.eval.blind_check draw`, sorted by id before sampling, made once.
+- **Sheet.** Question, answer and cited reports only. No judge verdicts, claim flags or scores.
+- **Labels first.** The user labels each row faithful or unfaithful. Judge verdicts for those 12 are shown only after
+  the labels are recorded. Until then, judged run files are kept out of the repo (`storage/blind/`), and reports give
+  totals only, with no per-question verdicts or flags for the new answers.
+- **Pass rule.** At least 10 of 12 agree **and** at most 1 false pass (judge faithful, user unfaithful). Below that, the
+  judge stays "model-judged, not validated" in all docs. The counts are reported either way.
+- **Limits.** n=12 is small and it is one test set. The user labels by their own judgement; a disagreement that comes
+  from a policy the frozen judge does not have (such as the printed-reports policy) still counts as a disagreement.
