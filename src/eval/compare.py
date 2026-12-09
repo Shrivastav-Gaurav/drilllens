@@ -4,7 +4,8 @@ Usage:  python -m src.eval.compare RUN.json [RUN.json ...] [--questions q02,q21]
 
 Refuses (exit 2) to compare runs whose answers came from different answer models, because
 a model change would be mistaken for a retrieval change. Retrieval-only runs never call the
-answer model, so they are exempt.
+answer model, so they are exempt. The table always shows each run's answer model and judge variant, and any
+warning is printed in the output above the table, so a pasted table keeps it.
 """
 
 from __future__ import annotations
@@ -44,20 +45,40 @@ def check_models(runs: list[tuple[str, dict]], allow_mismatch: bool = False) -> 
     return [f"WARNING: {msg}; differences may come from the model, not retrieval."]
 
 
+def judge_variant(run: dict) -> str:
+    """Which judge produced a run's faithfulness score, or "-" if it has none."""
+    meta = run.get("faithfulness_meta")
+    if not meta:
+        return "-"
+    return meta.get("judge_variant") or ("claim_by_claim" if meta.get("judge_method") == "claim_by_claim"
+                                         else "single_pass_no_checks")
+
+
+def check_judges(runs: list[tuple[str, dict]]) -> list[str]:
+    """A warning if the faithfulness columns of these runs come from different judges."""
+    used = {name: (judge_variant(d), d["faithfulness_meta"].get("judge_model"))
+            for name, d in runs if d.get("faithfulness_meta")}
+    if len(set(used.values())) <= 1:
+        return []
+    detail = ", ".join(f"{name}: {v} ({m or 'model not recorded'})" for name, (v, m) in used.items())
+    return [f"WARNING: runs were judged by different judges ({detail}); their faithfulness scores are not comparable."]
+
+
 def _f(v, d):
     return "n/a" if v is None else f"{v:.{d}f}"
 
 
 def metrics_table(runs: list[tuple[str, dict]]) -> str:
-    lines = ["| Run | n | " + " | ".join(c[1] for c in COLS) + " |",
-             "| --- | --- |" + " --- |" * len(COLS)]
+    lines = ["| Run | n | answer model | judge | " + " | ".join(c[1] for c in COLS) + " |",
+             "| --- | --- | --- | --- |" + " --- |" * len(COLS)]
     for name, d in runs:
         s = dict(d["summary"])
         if s.get("mrr@5") is None:  # runs saved before MRR existed: compute from stored results
             vals = [m for m in (mrr_at_k(r["expected_report_ids"], r["retrieved_report_ids"])
                                 for r in d["results"]) if m is not None]
             s["mrr@5"] = sum(vals) / len(vals)
-        lines.append(f"| {name} | {s['n']} | " + " | ".join(_f(s.get(k), p) for k, _, p in COLS) + " |")
+        model = (answer_model(d) or "retrieval-only").removeprefix("anthropic/")
+        lines.append(f"| {name} | {s['n']} | {model} | {judge_variant(d)} | " + " | ".join(_f(s.get(k), p) for k, _, p in COLS) + " |")
     return "\n".join(lines)
 
 
@@ -82,11 +103,12 @@ def main() -> None:
     a = ap.parse_args()
     runs = [(p.stem, json.loads(p.read_text(encoding="utf-8"))) for p in a.runs]
     try:
-        for w in check_models(runs, a.allow_model_mismatch):
-            print(w, file=sys.stderr)
+        warnings = check_models(runs, a.allow_model_mismatch) + check_judges(runs)
     except ModelMismatch as e:
         print(e, file=sys.stderr)
         sys.exit(2)
+    for w in warnings:
+        print(f"> {w}\n")
     print(metrics_table(runs))
     if a.questions:
         print()

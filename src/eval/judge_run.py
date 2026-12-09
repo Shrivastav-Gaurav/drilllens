@@ -29,6 +29,13 @@ def rubric_id(method: str = "claim_by_claim") -> str:
     return hashlib.sha256((CLAIM_SYSTEM if method == "claim_by_claim" else SINGLE_PASS_SYSTEM).encode("utf-8")).hexdigest()[:12]
 
 
+def judge_meta_warnings(answer_model: str | None, judge_model: str) -> list[str]:
+    """Warnings about the pairing of answer model and judge model (a model grading its own answers)."""
+    if answer_model and answer_model == judge_model:
+        return [f"the judge model ({judge_model}) is also the answer model; it is grading its own answers"]
+    return []
+
+
 def judge_calls(run: dict, reports: dict[str, str], method: str | None = None) -> list[Call]:
     method = judge_method(method)
     out = []
@@ -104,6 +111,7 @@ def judge_run(run: dict, reports: dict[str, str], budget: Budget, cache=None, ju
     judged_ids = [r for r in run["results"] if "faithfulness" in r]
     run["summary"].update(summarize(judged_ids))
     run["faithfulness_meta"] = {"judge_model": JUDGE_MODEL, "rubric_id": rubric_id(method), "judge_method": method,
+                                "answer_model": run.get("config", {}).get("answer_model"),
                                 "judge_variant": variant_for(method),
                                 "code_checks": ["numeric", "verbatim_quote", "hedge_on_answer_line", "objection_types"],
                                 "model_judged": True,
@@ -125,6 +133,8 @@ def main() -> None:
     cache = configure_cache(enabled=not a.no_cache)
     run = json.loads(a.run.read_text(encoding="utf-8"))
     reports = reports_by_id()
+    for w in judge_meta_warnings(run.get("config", {}).get("answer_model"), JUDGE_MODEL):
+        print(f"WARNING: {w}", file=sys.stderr)
 
     if a.estimate:
         print_estimate(estimate(judge_calls(run, reports, method), fetch_prices([JUDGE_MODEL]), cache))

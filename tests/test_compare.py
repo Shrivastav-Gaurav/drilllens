@@ -8,7 +8,7 @@ RUN = {"summary": {"n": 1, "recall@5": 1.0, "refusal_accuracy": 1.0, "citation_v
 
 def test_metrics_table_computes_mrr_for_runs_saved_before_the_metric():
     row = metrics_table([("old", RUN)]).splitlines()[-1]
-    assert row.startswith("| old | 1 | 1.000 | 0.500 |")
+    assert row.startswith("| old | 1 | unknown (not recorded) | - | 1.000 | 0.500 |")
 
 
 def test_question_table_lists_retrieved_ids_and_scores():

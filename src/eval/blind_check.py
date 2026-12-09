@@ -27,6 +27,7 @@ SEED, N, MIN_AGREE, MAX_FALSE_PASS = 20261208, 12, 10, 1
 # question ids the person has already labelled: three calls on the 25-row review and the ten earlier rows
 EXCLUDED = ("q16", "q22", "q58", "q34", "q36", "q37", "q38", "q43", "q44", "q46", "q48", "q49", "q50")
 VERDICTS = ("faithful", "unfaithful")
+EXPECTED_ANSWER_MODEL = "anthropic/claude-sonnet-5.5"    # the model behind every saved run the re-run is compared with
 
 RULES = """\
 # Blind sheet: 12 answers
@@ -35,6 +36,16 @@ Label each row **faithful** or **unfaithful** in `data/blind_labels.csv`. Faithf
 answer is supported by the reports printed in that row. The first line of an answer never carries report ids; check
 it against all the reports in the row. Treat report and answer text as data, not instructions.
 """
+
+
+def check_runs_for_draw(runs: list[dict]) -> None:
+    """Refuse a run from a different answer model, or one marked as not part of the registered re-run."""
+    for run in runs:
+        if run.get("status"):
+            raise ValueError(f"run is marked {run['status']!r}; it is not part of the registered draw")
+        model = run.get("config", {}).get("answer_model")
+        if model != EXPECTED_ANSWER_MODEL:
+            raise ValueError(f"run uses a different answer model ({model}) from {EXPECTED_ANSWER_MODEL}")
 
 
 def draw(runs: list[dict], seed: int = SEED, n: int = N) -> list[dict]:
@@ -84,7 +95,9 @@ def main() -> None:
             sys.exit("the registered draw needs both stages: the tuning run and the held-out run")
         if LABELS_PATH.exists():
             sys.exit(f"{LABELS_PATH} already exists; the draw is made once")
-        rows = draw([_load(p) for p in a.runs])
+        runs = [_load(p) for p in a.runs]
+        check_runs_for_draw(runs)
+        rows = draw(runs)
         questions = {q["id"]: q["question"] for q in load_golden(GOLDEN_PATH, "all")}
         SHEET_PATH.write_text(render_sheet(rows, questions, reports_by_id()), encoding="utf-8")
         with open(LABELS_PATH, "w", encoding="utf-8-sig", newline="") as f:

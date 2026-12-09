@@ -1117,5 +1117,6 @@
       "latency_s": 7.068310500122607,
       "retrieval_latency_s": 5.874013600172475
     }
-  ]
+  ],
+  "status": "unjudged, different answer model: answers written by anthropic/claude-haiku-5.5 (the saved runs use anthropic/claude-sonnet-5.5); not part of the registered re-run and not used in the blind draw"
 }

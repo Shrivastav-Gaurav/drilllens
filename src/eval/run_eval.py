@@ -29,6 +29,14 @@ RUNS_DIR = Path(__file__).with_name("runs")
 EXIT_BUDGET = 3
 
 
+def require_answer_model(required: str | None, actual: str) -> None:
+    """Exit 2, before any call, if a particular answer model was required and the live settings use another."""
+    if required and required != actual:
+        print(f"ABORT: the answer model in use is {actual}, but {required} was required "
+              "(--require-answer-model). Nothing was called.", file=sys.stderr)
+        sys.exit(2)
+
+
 def load_golden(path: Path = GOLDEN_PATH, split: str = "all") -> list[dict]:
     """split: 'tune' (use for decisions), 'heldout' (final check only), or 'all'."""
     with open(path, encoding="utf-8") as f:
@@ -168,7 +176,10 @@ def main() -> None:
     ap.add_argument("--retrieval-only", action="store_true",
                     help="score recall@5 and MRR from retrieval alone; makes no LLM calls")
     ap.add_argument("--no-cache", action="store_true", help="bypass the on-disk LLM cache")
+    ap.add_argument("--require-answer-model", help="exit before any call unless the live answer model is this one")
     args = ap.parse_args()
+    require_answer_model(args.require_answer_model, ANSWER_MODEL)
+    print(f"answer model {ANSWER_MODEL}; judge model {JUDGE_MODEL}")
     logging.basicConfig(format="  %(message)s")
     logging.getLogger("drilllens.llm").setLevel(logging.INFO)
 
