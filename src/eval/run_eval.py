@@ -21,7 +21,8 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Callable
 
-from src.config import (ANSWER_MODEL, EMBED_MODEL, EXTRACT_MODEL, JUDGE_MODEL, RERANK_MODEL, STORAGE_DIR,
+from src.llm import AnswerHitCap
+from src.config import (ANSWER_MAX_TOKENS, ANSWER_MODEL, EMBED_MODEL, EXTRACT_MODEL, JUDGE_MODEL, RERANK_MODEL, STORAGE_DIR,
                         TOP_K, max_usd_per_run)
 
 GOLDEN_PATH = Path(__file__).with_name("golden.jsonl")
@@ -91,6 +92,12 @@ class Budget:
                 f"exceed the cap. Stopped after {done}/{total} {unit}s")
 
 
+def redact_keys(text: str) -> str:
+    """Blank anything that looks like an API key before an error body is printed."""
+    import re
+    return re.sub(r"sk-[A-Za-z0-9_-]{6,}", "sk-REDACTED", text)
+
+
 def is_credit_error(e: Exception) -> bool:
     """An API error about credits or payment: HTTP 402, or an error message that mentions credits."""
     return getattr(e, "status_code", None) == 402 or "credit" in str(e).lower()
@@ -114,9 +121,14 @@ def run_questions(golden: list[dict], ask_one: Callable, budget: Budget) -> tupl
             return results, budget.stop_reason(last, len(results), len(golden), "question")
         try:
             res = ask_one(q)
+        except AnswerHitCap as e:
+            return results, (f"Answer hit the output cap on {q['id']} ({e}); not retried. "
+                             f"Stopped after {len(results)}/{len(golden)} questions")
         except Exception as e:
             if not is_credit_error(e):
                 raise
+            print(f"FULL 402 ERROR BODY ({q['id']}): {redact_keys(repr(getattr(e, 'body', None)))} | "
+                  f"{redact_keys(str(e))}", file=sys.stderr)
             return results, (f"API credit error on {q['id']} ({str(e)[:160]}); not retried. "
                              f"Stopped after {len(results)}/{len(golden)} questions")
         budget.charge(res.cost_usd)
@@ -145,7 +157,7 @@ def run_retrieval_only(golden: list[dict], retrieve_one: Callable) -> list:
 def run_metadata(cfg, mode: str, split: str, cache, budget: Budget | None, stopped: str | None) -> dict:
     return {
         "mode": mode,
-        "config": {"answer_model": ANSWER_MODEL, "judge_model": JUDGE_MODEL, "extract_model": EXTRACT_MODEL,
+        "config": {"answer_model": ANSWER_MODEL, "answer_max_tokens": ANSWER_MAX_TOKENS, "judge_model": JUDGE_MODEL, "extract_model": EXTRACT_MODEL,
                    "embed_model": EMBED_MODEL, "rerank_model": RERANK_MODEL if cfg.rerank else None,
                    "retrieval": asdict(cfg)},
         "cache": {"enabled": cache is not None,

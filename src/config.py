@@ -24,6 +24,8 @@ LLM_CACHE_DIR = STORAGE_DIR / "llm_cache"
 
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 ANSWER_MODEL = os.getenv("DRILLLENS_ANSWER_MODEL", "anthropic/claude-sonnet-5.5")
+# Output cap for the ANSWER call only (the judge and extractor send none). Not part of the cache key.
+ANSWER_MAX_TOKENS = 4096
 EXTRACT_MODEL = os.getenv("DRILLLENS_EXTRACT_MODEL", "anthropic/claude-haiku-5.5")  # extraction + filter parsing
 JUDGE_MODEL = os.getenv("DRILLLENS_JUDGE_MODEL", "anthropic/claude-haiku-5.5")      # faithfulness judge
 LABELER_MODEL = os.getenv("DRILLLENS_LABELER_MODEL", "anthropic/claude-opus-5.5")    # model-labels answers for judge checks

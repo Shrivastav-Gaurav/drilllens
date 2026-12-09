@@ -1096,3 +1096,18 @@ Code-measured only (no model judging), against the saved Sonnet run, so the mode
 | answer spend | $0.3488 | $0.0216 (estimate was $0.35 to $0.38, made for Sonnet) |
 
 The 0 flagged openings is by construction: an answer that fails the check is retried or refused.
+
+### Answer output cap added mid-stage (2026-12-09, before the remaining paid calls)
+
+The answer call sent no `max_tokens`, so OpenRouter reserved the model default (128,000 output tokens,
+about $1.28 per Sonnet 5.5 request) against the key's in-flight budget. Two runs stopped with HTTP 402
+(`in_flight_budget_exhausted`) after 14 and then 17 of 40 tuning answers, with balance available.
+
+Setting recorded: the **answer call only** now sends `max_tokens=4096` (`ANSWER_MAX_TOKENS` in
+`src/config.py`); the judge and the extractor send none, and the judge stays frozen. Every run file records
+it as `config.answer_max_tokens`. The cap is not part of the cache key, so the 17 cached answers were reused,
+not regenerated.
+
+**Mixed settings in this run:** q01-q17 were generated without a cap (they came from the cache); q18-q40
+were generated with the 4096 cap. If any answer reaches the cap (finish reason "length") the run stops and
+reports it; it is not retried.

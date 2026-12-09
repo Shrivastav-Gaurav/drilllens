@@ -13,7 +13,7 @@ from typing import Callable
 
 from pydantic import ValidationError
 
-from src.config import ANSWER_MODEL, PARENTS_PATH, REPORTS_PATH, EXTRACT_MODEL, TOP_K
+from src.config import ANSWER_MAX_TOKENS, ANSWER_MODEL, PARENTS_PATH, REPORTS_PATH, EXTRACT_MODEL, TOP_K
 from src.llm import Usage, structured
 from src.query.answer import REFUSAL, Answer, LLMAnswer
 from src.query.citations import check_citations
@@ -193,7 +193,7 @@ def vector_retrieve(question: str, top_k: int = TOP_K) -> list[Hit]:
 
 
 def answer_llm(system: str, user: str) -> tuple[LLMAnswer, Usage]:
-    return structured(ANSWER_MODEL, system, user, LLMAnswer)
+    return structured(ANSWER_MODEL, system, user, LLMAnswer, max_tokens=ANSWER_MAX_TOKENS)
 
 
 @lru_cache(maxsize=1)

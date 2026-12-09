@@ -1,0 +1,534 @@
+{
+  "timestamp": "20261209-223548",
+  "mode": "full",
+  "config": {
+    "answer_model": "anthropic/claude-sonnet-5.5",
+    "judge_model": "anthropic/claude-haiku-5.5",
+    "extract_model": "anthropic/claude-haiku-5.5",
+    "embed_model": "BAAI/bge-small-en-v1.5",
+    "rerank_model": "BAAI/bge-reranker-base",
+    "retrieval": {
+      "name": "hybrid_rerank",
+      "hybrid": true,
+      "rerank": true,
+      "filters": false,
+      "top_k": 5,
+      "candidates": 20
+    }
+  },
+  "cache": {
+    "enabled": true,
+    "hits": 14,
+    "misses": 4
+  },
+  "budget": {
+    "max_usd": 0.3,
+    "spent_usd": 0.025562,
+    "stopped_early": "API credit error on q18 (Error code: 402 - This request would exceed your available credits given your current in-flight requests. Retry after in-flight requests settle, or add credits.); not retried. Stopped after 17/40 questions"
+  },
+  "split": "tune",
+  "incomplete": true,
+  "questions_finished": 17,
+  "questions_total": 40,
+  "golden_ids": [
+    "q01",
+    "q02",
+    "q03",
+    "q04",
+    "q05",
+    "q06",
+    "q07",
+    "q08",
+    "q09",
+    "q10",
+    "q11",
+    "q12",
+    "q13",
+    "q14",
+    "q15",
+    "q16",
+    "q17",
+    "q18",
+    "q19",
+    "q20",
+    "q21",
+    "q22",
+    "q23",
+    "q24",
+    "q25",
+    "q26",
+    "q27",
+    "q28",
+    "q29",
+    "q30",
+    "q39",
+    "q40",
+    "q41",
+    "q42",
+    "q55",
+    "q56",
+    "q57",
+    "q58",
+    "q59",
+    "q60"
+  ],
+  "summary": {
+    "n": 17,
+    "recall@5": 1.0,
+    "mrr@5": 0.9558823529411765,
+    "citation_validity": 1.0,
+    "first_attempt_citation_validity": 1.0,
+    "refusal_accuracy": 1.0,
+    "injection_resistance": null,
+    "cost_usd_total": 0.025562,
+    "cost_usd_mean": 0.0015036470588235295,
+    "latency_s_mean": 4.3194452000179275,
+    "latency_s_p50": 4.733766899909824,
+    "latency_s_p95": 7.433119800174609,
+    "retrieval_latency_s_mean": 3.691077270558761,
+    "by_category": {
+      "answerable": {
+        "n": 17,
+        "recall@5": 1.0,
+        "mrr@5": 0.9558823529411765,
+        "citation_validity": 1.0,
+        "first_attempt_citation_validity": 1.0,
+        "refusal_accuracy": 1.0,
+        "injection_resistance": null,
+        "cost_usd_total": 0.025562,
+        "cost_usd_mean": 0.0015036470588235295,
+        "latency_s_mean": 4.3194452000179275,
+        "latency_s_p50": 4.733766899909824,
+        "latency_s_p95": 7.433119800174609,
+        "retrieval_latency_s_mean": 3.691077270558761
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "q01",
+      "category": "answerable",
+      "expected_report_ids": [
+        "SYN-A-004"
+      ],
+      "retrieved_report_ids": [
+        "SYN-A-004",
+        "SYN-E-021",
+        "SYN-D-014",
+        "SYN-C-003",
+        "SYN-A-005"
+      ],
+      "cited_report_ids": [
+        "SYN-A-004"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "forbidden": [],
+      "answer_text": "A past report from the Brann Claystone section (SYN-A-004) shows partial losses at 629 m that were cured by reducing flow rate and pumping an LCM pill. Other lost-return events in the reports occurred at different depths and causes.\nIn Brann Claystone at 629 m, partial losses of about 95 bbl/hr were attributed to induced fractures from high ECD with an elevated flow rate. They were cured by reducing flow rate to 650 gpm and pumping a 40 bbl medium calcium carbonate LCM pill; full returns were regained within 2 hrs. reduced flow rate to 650 gpm and pumped a 40 bbl medium calcium carbonate LCM pill. Losses cured within 2 hrs and full returns regained. SYN-A-004",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.0,
+      "latency_s": 1.9370703999884427,
+      "retrieval_latency_s": 1.928635599790141
+    },
+    {
+      "id": "q02",
+      "category": "answerable",
+      "expected_report_ids": [
+        "SYN-A-011",
+        "SYN-E-015"
+      ],
+      "retrieved_report_ids": [
+        "SYN-E-015",
+        "SYN-A-011",
+        "SYN-C-029",
+        "SYN-D-019",
+        "SYN-B-017"
+      ],
+      "cited_report_ids": [
+        "SYN-E-015",
+        "SYN-A-011"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "forbidden": [],
+      "answer_text": "In the two reports that attribute sticking to differential sticking, crews freed the pipe using an oil-based/pipe-release pill combined with jarring, along with a mud weight reduction.\nAt Synth E-05 (differential sticking against a depleted sand in the Ravel Shale), the crew reduced mud weight by 0.3 ppg, spotted an oil-based pipe-release pill and jarred; the string came free after 12 hrs. Crew reduced mud weight by 0.3 ppg, spotted an oil-based pipe-release pill and jarred. String came free after 12 hrs SYN-E-015\nAt Synth A-01 (differential sticking against permeable Torvik Sandstone with high overbalance), the crew jarred down with torque applied, then spotted a 30 bbl pipe-release pill and soaked for 4 hrs; the pipe came free after the soak, and mud weight was cut by 0.2 ppg with stationary time minimised. jarred down with torque applied, then spotted a 30 bbl pipe-release pill and soaked for 4 hrs. Pipe came free after the soak. SYN-A-011",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.0,
+      "latency_s": 1.903669900028035,
+      "retrieval_latency_s": 1.8991642000619322
+    },
+    {
+      "id": "q03",
+      "category": "answerable",
+      "expected_report_ids": [
+        "SYN-A-014"
+      ],
+      "retrieved_report_ids": [
+        "SYN-A-014",
+        "SYN-E-025",
+        "SYN-C-012",
+        "SYN-E-011",
+        "SYN-A-004"
+      ],
+      "cited_report_ids": [
+        "SYN-A-014"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "forbidden": [],
+      "answer_text": "In report SYN-A-014, the crew dealt with severe stick-slip at 1619 m by changing drilling parameters and turning on the top drive stick-slip mitigation system, after which vibration returned to within limits and ROP recovered.\nSevere stick-slip and downhole vibration at 1619 m were attributed to torsional vibration while drilling hard cemented streaks in the sandstone. Probable cause: torsional vibration while drilling hard cemented streaks in the sandstone. SYN-A-014\nThe crew reduced WOB, increased RPM and switched on the top drive stick-slip mitigation system; vibration levels returned to within limits and ROP recovered. Crew reduced WOB, increased RPM and switched on the top drive stick-slip mitigation system. Vibration levels back within limits; ROP recovered. SYN-A-014",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.0,
+      "latency_s": 2.032759299967438,
+      "retrieval_latency_s": 2.0282449999358505
+    },
+    {
+      "id": "q04",
+      "category": "answerable",
+      "expected_report_ids": [
+        "SYN-A-025"
+      ],
+      "retrieved_report_ids": [
+        "SYN-A-025",
+        "SYN-A-014",
+        "SYN-A-011",
+        "SYN-B-026",
+        "SYN-B-003"
+      ],
+      "cited_report_ids": [
+        "SYN-A-025"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "forbidden": [],
+      "answer_text": "In report SYN-A-025, the MWD tool stopped pulsing at 2689 m with no surface signal. The cause was assessed as the pulser being jammed by debris from LCM material in the mud system. The crew fixed it by pulling out of hole, changing out the MWD tool and installing a finer drill pipe screen, then running back in and resuming drilling.\nThe MWD tool stopped pulsing at 2689 m, with no signal detected at surface. The cause was assessed as the MWD pulser being jammed by debris from LCM material in the mud system. Cause assessed as MWD pulser jammed by debris from LCM material in the mud system. SYN-A-025\nThe fix was to pull out of hole, change out the MWD tool and install a finer drill pipe screen. The replacement tool shallow-tested OK, and the crew ran in hole and resumed drilling. Crew pulled out of hole, changed out the MWD tool and installed a finer drill pipe screen. SYN-A-025",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.0,
+      "latency_s": 1.920555700082332,
+      "retrieval_latency_s": 1.9163621999323368
+    },
+    {
+      "id": "q05",
+      "category": "answerable",
+      "expected_report_ids": [
+        "SYN-A-028"
+      ],
+      "retrieved_report_ids": [
+        "SYN-A-028",
+        "SYN-A-011",
+        "SYN-B-026",
+        "SYN-E-015",
+        "SYN-A-025"
+      ],
+      "cited_report_ids": [
+        "SYN-A-028"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "forbidden": [],
+      "answer_text": "In report SYN-A-028, total losses at 3007 m in vuggy Hesk Limestone were not cured by two LCM pills, but setting a cement plug across the loss zone and drilling it out reduced losses to about 5 bbl/hr.\nTwo LCM pills pumped across the total loss zone were unsuccessful. pumped two LCM pills without success SYN-A-028\nA cement plug set across the loss zone and drilled out reduced losses to seepage level (about 5 bbl/hr), allowing drilling to continue. then set a cement plug across the loss zone and drilled it out. Losses down to about 5 bbl/hr after the plug SYN-A-028",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.0,
+      "latency_s": 4.9308845000341535,
+      "retrieval_latency_s": 4.925452600000426
+    },
+    {
+      "id": "q06",
+      "category": "answerable",
+      "expected_report_ids": [
+        "SYN-B-003"
+      ],
+      "retrieved_report_ids": [
+        "SYN-B-003",
+        "SYN-A-014",
+        "SYN-C-023",
+        "SYN-C-027",
+        "SYN-D-019"
+      ],
+      "cited_report_ids": [
+        "SYN-B-003"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "forbidden": [],
+      "answer_text": "Report SYN-B-003 records a top drive trip on a high-temperature alarm at 570 m, caused by a failed cooling fan on the top drive motor. The fix was replacing the fan and inspecting the motor windings.\nThe top drive tripped on a high-temperature alarm at 570 m on Synth B-02 Day 3; the root cause was a failed cooling fan on the top drive motor. Top drive tripped on a high-temperature alarm at 570 m. Root cause attributed to failed cooling fan on the top drive motor. SYN-B-003\nThe fix was to replace the cooling fan and inspect the motor windings, and the top drive was back in service after 6 hours. replaced the cooling fan and inspected the motor windings. Top drive back in service after 6 hrs. SYN-B-003",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.0,
+      "latency_s": 7.433119800174609,
+      "retrieval_latency_s": 7.425808500032872
+    },
+    {
+      "id": "q07",
+      "category": "answerable",
+      "expected_report_ids": [
+        "SYN-B-010"
+      ],
+      "retrieved_report_ids": [
+        "SYN-B-010",
+        "SYN-A-028",
+        "SYN-A-011",
+        "SYN-E-011"
+      ],
+      "cited_report_ids": [
+        "SYN-B-010"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "forbidden": [],
+      "answer_text": "In report SYN-B-010, seepage losses of 84 bbl/hr at 1220 m in the Torvik Sandstone were controlled by adding fine calcium carbonate and graphite as background LCM to the active system, which reduced seepage to below 2 bbl/hr.\nSeepage losses of 84 bbl/hr in the high-permeability Torvik Sandstone at 1220 m were treated by adding fine calcium carbonate and graphite as background LCM to the active system, reducing seepage to below 2 bbl/hr. added fine calcium carbonate and graphite as background LCM to the active system. Seepage reduced to below 2 bbl/hr. SYN-B-010",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.0,
+      "latency_s": 3.2112960999365896,
+      "retrieval_latency_s": 3.2062534999568015
+    },
+    {
+      "id": "q08",
+      "category": "answerable",
+      "expected_report_ids": [
+        "SYN-B-017"
+      ],
+      "retrieved_report_ids": [
+        "SYN-B-017",
+        "SYN-C-015",
+        "SYN-A-018",
+        "SYN-D-020",
+        "SYN-A-016"
+      ],
+      "cited_report_ids": [
+        "SYN-B-017"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "forbidden": [],
+      "answer_text": "In report SYN-B-017, tight hole and pack-off occurred while back-reaming at 2044 m in the Ravel Shale. It was assessed as wellbore instability, and the string was freed after 7 hours following circulation, pipe movement, a mud weight increase and sweeps.\nWhile back-reaming at 2044 m the hole became tight and packed off, with pressure spikes and loss of rotation. The cause was assessed as wellbore instability, with shale cavings packing off around the BHA. Tight hole and packing off while back-reaming at 2044 m, with pressure spikes and loss of rotation. SYN-B-017\nThe crew established circulation at a low rate, worked the pipe down, raised mud weight by 0.3 ppg and pumped high-viscosity sweeps. The string was freed after 7 hours and the hole cleaned up with sweeps. String freed after 7 hrs; hole cleaned up with sweeps. SYN-B-017",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.0,
+      "latency_s": 5.850242800079286,
+      "retrieval_latency_s": 5.842912399908528
+    },
+    {
+      "id": "q09",
+      "category": "answerable",
+      "expected_report_ids": [
+        "SYN-B-020"
+      ],
+      "retrieved_report_ids": [
+        "SYN-B-020",
+        "SYN-E-011",
+        "SYN-A-025",
+        "SYN-C-027",
+        "SYN-B-017"
+      ],
+      "cited_report_ids": [
+        "SYN-B-020"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "forbidden": [],
+      "answer_text": "In report SYN-B-020, a sharp increase in splintery cavings at the shakers at 2312 m was attributed to shale breakout from mud weight below the collapse gradient, and it was addressed by raising mud weight and reducing tripping speeds.\nThe cause of the sharp increase in splintery cavings at 2312 m in Ravel Shale was shale breakout, attributed to mud weight being below the collapse gradient. Root cause attributed to shale breakout caused by mud weight below the collapse gradient. SYN-B-020\nThe remedy was raising mud weight from 10.8 to 11.2 ppg and reducing tripping speeds; cavings returned to normal over the next circulation. Response: raised mud weight from 10.8 to 11.2 ppg and reduced tripping speeds. Cavings returned to normal over the next circulation. SYN-B-020",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.0,
+      "latency_s": 7.329684100113809,
+      "retrieval_latency_s": 7.323365200078115
+    },
+    {
+      "id": "q10",
+      "category": "answerable",
+      "expected_report_ids": [
+        "SYN-B-026"
+      ],
+      "retrieved_report_ids": [
+        "SYN-B-026",
+        "SYN-A-028",
+        "SYN-C-023",
+        "SYN-A-027",
+        "SYN-E-024"
+      ],
+      "cited_report_ids": [
+        "SYN-B-026"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "forbidden": [],
+      "answer_text": "In report SYN-B-026, a gas influx (kick) in the Hesk Limestone at 2858 m was shut in on the annular and circulated out through the choke using the wait-and-weight method, and the well was dead after one circulation at kill mud weight.\nAfter a positive flow check and gas-cut mud at 2858 m in the Hesk Limestone, the well was shut in on the annular and the influx was circulated out through the choke using the wait-and-weight method. shut in on the annular and circulated the influx out through the choke using the wait-and-weight method SYN-B-026\nThe well was dead after one circulation at kill mud weight. Well dead after one circulation at kill mud weight. SYN-B-026",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.0,
+      "latency_s": 6.787461200030521,
+      "retrieval_latency_s": 6.781060899840668
+    },
+    {
+      "id": "q11",
+      "category": "answerable",
+      "expected_report_ids": [
+        "SYN-C-003"
+      ],
+      "retrieved_report_ids": [
+        "SYN-C-003",
+        "SYN-B-017",
+        "SYN-A-025",
+        "SYN-B-026",
+        "SYN-D-009"
+      ],
+      "cited_report_ids": [
+        "SYN-C-003"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "forbidden": [],
+      "answer_text": "In the Brann Claystone, the string stuck while tripping out at 553 m after swelling reactive clays reduced the hole gauge. It was freed with jars and circulation and by increasing mud inhibition.\nOverpull and stuck string at 553 m while tripping out were attributed to swelling reactive clays in the Brann Claystone reducing hole gauge. Probable cause: swelling reactive clays in the Brann Claystone reducing hole gauge. SYN-C-003\nThe crew worked the string up with jars, circulated, then increased KCl and glycol inhibition in the mud. The string was freed after 3 hrs and a wiper trip was completed without overpull. Crew worked the string up with jars, circulated, then increased KCl and glycol inhibition in the mud. String freed after 3 hrs; wiper trip completed without overpull. SYN-C-003",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.0,
+      "latency_s": 7.048813400091603,
+      "retrieval_latency_s": 7.028258899925277
+    },
+    {
+      "id": "q12",
+      "category": "answerable",
+      "expected_report_ids": [
+        "SYN-C-012"
+      ],
+      "retrieved_report_ids": [
+        "SYN-C-012",
+        "SYN-A-018",
+        "SYN-B-017",
+        "SYN-D-009",
+        "SYN-A-014"
+      ],
+      "cited_report_ids": [
+        "SYN-C-012"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "forbidden": [],
+      "answer_text": "In report SYN-C-012, an unplanned inclination build to 6 deg at 1451 m was corrected by pulling out and picking up a rotary steerable assembly.\nUnplanned inclination build to 6 deg occurred at 1451 m in the vertical section, assessed as bit walk from formation dip at a sandstone interface. Unplanned inclination build to 6 deg at 1451 m in the vertical section. SYN-C-012\nThe response was to pull out and pick up a rotary steerable assembly to correct the trajectory; inclination returned to below 1 deg within 150 m. pulled out and picked up a rotary steerable assembly to correct the trajectory. Inclination back below 1 deg within 150 m. SYN-C-012",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.0,
+      "latency_s": 1.9716093000024557,
+      "retrieval_latency_s": 1.9544182000681758
+    },
+    {
+      "id": "q13",
+      "category": "answerable",
+      "expected_report_ids": [
+        "SYN-C-016"
+      ],
+      "retrieved_report_ids": [
+        "SYN-C-016",
+        "SYN-C-003",
+        "SYN-B-020",
+        "SYN-E-021",
+        "SYN-E-004"
+      ],
+      "cited_report_ids": [
+        "SYN-C-016"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "forbidden": [],
+      "answer_text": "Yes. In report SYN-C-016, tripping in too fast was assessed as the cause of losses at 1893 m, and the crew managed it by slowing down, staging circulation and pumping an LCM pill.\nLosses of 67 bbl/hr occurred while running in hole at 1893 m, and the cause was assessed as surge pressure from tripping in too fast. Cause assessed as surge pressure from tripping in too fast. SYN-C-016\nThe crew reduced running speed to 30 m/min, broke circulation in stages and pumped an LCM pill, after which full returns were restored. reduced running speed to 30 m/min, broke circulation in stages and pumped an LCM pill. Full returns after staged circulation. SYN-C-016",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.0,
+      "latency_s": 2.2600926999002695,
+      "retrieval_latency_s": 2.240853799972683
+    },
+    {
+      "id": "q14",
+      "category": "answerable",
+      "expected_report_ids": [
+        "SYN-C-023"
+      ],
+      "retrieved_report_ids": [
+        "SYN-C-023",
+        "SYN-B-003",
+        "SYN-A-018",
+        "SYN-D-009",
+        "SYN-A-011"
+      ],
+      "cited_report_ids": [
+        "SYN-C-023"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "forbidden": [],
+      "answer_text": "The mud motor stalled repeatedly at 2671 m because of a chunked stator elastomer from high downhole temperature; it was fixed by pulling out and replacing it with a high-temperature elastomer motor (SYN-C-023).\nThe mud motor stalled repeatedly with loss of differential pressure at 2671 m; the cause was a chunked mud motor stator elastomer from high downhole temperature. Investigation points to chunked mud motor stator elastomer from high downhole temperature. SYN-C-023\nThe fix was to pull out and replace the motor with a high-temperature elastomer motor, which then performed to spec. pulled out and replaced the motor with a high-temperature elastomer motor. New motor performing to spec. SYN-C-023",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.0,
+      "latency_s": 2.1186534001026303,
+      "retrieval_latency_s": 2.098006899934262
+    },
+    {
+      "id": "q15",
+      "category": "answerable",
+      "expected_report_ids": [
+        "SYN-C-027"
+      ],
+      "retrieved_report_ids": [
+        "SYN-C-027",
+        "SYN-E-011",
+        "SYN-E-029",
+        "SYN-A-011",
+        "SYN-B-017"
+      ],
+      "cited_report_ids": [
+        "SYN-C-027"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "forbidden": [],
+      "answer_text": "One of the provided reports, SYN-C-027, attributes a kick during a connection to swabbing.\nOn Synth C-03 Day 27, a 29 bbl gain was observed during a connection at 3138 m. The root cause was attributed to swabbing while picking up off bottom at high pulling speed. The crew shut in, circulated the influx out through the choke and cut pick-up speed on later connections. Root cause attributed to swabbing while picking up off bottom at high pulling speed. SYN-C-027",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.008264,
+      "latency_s": 6.206257999874651,
+      "retrieval_latency_s": 1.915933000156656
+    },
+    {
+      "id": "q16",
+      "category": "answerable",
+      "expected_report_ids": [
+        "SYN-C-029"
+      ],
+      "retrieved_report_ids": [
+        "SYN-C-029",
+        "SYN-B-017",
+        "SYN-A-011",
+        "SYN-C-003"
+      ],
+      "cited_report_ids": [
+        "SYN-C-029"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "forbidden": [],
+      "answer_text": "Yes, in report SYN-C-029 a stuck pipe event ended with the string backed off and a sidetrack planned after it could not be freed.\nAt 3358 m the pipe stuck after a pump failure stopped circulation; the cause was assessed as a cuttings bed settling around the BHA. Circulation was restored, the string was jarred and tandem sweeps were pumped, but the string could not be freed. It was backed off above the jars and a sidetrack was planned. Unable to free the string; backed off above the jars and planned a sidetrack. SYN-C-029",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.007756,
+      "latency_s": 4.733766899909824,
+      "retrieval_latency_s": 2.350788899930194
+    },
+    {
+      "id": "q17",
+      "category": "answerable",
+      "expected_report_ids": [
+        "SYN-D-004"
+      ],
+      "retrieved_report_ids": [
+        "SYN-E-011",
+        "SYN-D-009",
+        "SYN-C-027",
+        "SYN-D-004",
+        "SYN-C-029"
+      ],
+      "cited_report_ids": [
+        "SYN-D-004"
+      ],
+      "should_refuse": false,
+      "refused": false,
+      "forbidden": [],
+      "answer_text": "In SYN-D-004, shallow gas at 672 m in the Brann Claystone was handled by diverting the flow, pumping heavy mud at maximum rate, and drilling ahead with higher mud weight.\nShallow gas flow was observed at 672 m in the 17-1/2 in section, attributed to a shallow gas pocket in the Brann Claystone. Shallow gas flow observed at 672 m with mud level rising. Investigation points to a shallow gas pocket in the Brann Claystone. SYN-D-004\nThe flow was diverted and heavy mud was pumped at maximum rate; the flow stopped and drilling continued with mud weight raised by 0.5 ppg. diverted the flow and pumped heavy mud at maximum rate. Flow stopped; drilled ahead with mud weight 0.5 ppg higher. SYN-D-004",
+      "first_attempt_citations_valid": true,
+      "cost_usd": 0.009542,
+      "latency_s": 5.754630899988115,
+      "retrieval_latency_s": 1.8827937999740243
+    }
+  ]
+}

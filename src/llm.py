@@ -157,11 +157,18 @@ def strict_schema(schema: type[BaseModel]) -> dict:
 Transport = Callable[[str, str, str, dict], tuple[str, Usage]]
 
 
-def openrouter_transport(model: str, system: str, user: str, schema: dict) -> tuple[str, Usage]:
+class AnswerHitCap(RuntimeError):
+    """The model stopped because it reached the output cap (finish reason "length")."""
+
+
+def openrouter_transport(model: str, system: str, user: str, schema: dict,
+                         max_tokens: int | None = None) -> tuple[str, Usage]:
     t0 = time.perf_counter()
+    cap = {"max_tokens": max_tokens} if max_tokens else {}
     resp = client().chat.completions.create(
         model=model,
         temperature=0,
+        **cap,
         messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
         response_format={"type": "json_schema",
                          "json_schema": {"name": schema.get("title", "Output"), "strict": True, "schema": schema}},
@@ -172,13 +179,16 @@ def openrouter_transport(model: str, system: str, user: str, schema: dict) -> tu
     usage = Usage(model=model, prompt_tokens=getattr(u, "prompt_tokens", 0) or 0,
                   completion_tokens=getattr(u, "completion_tokens", 0) or 0,
                   cost_usd=float(extra.get("cost") or 0.0), latency_s=time.perf_counter() - t0)
+    if max_tokens and resp.choices[0].finish_reason == "length":
+        raise AnswerHitCap(f"{model} reached the {max_tokens}-token output cap (finish reason: length)")
     return resp.choices[0].message.content or "", usage
 
 
 # --- entry point ---------------------------------------------------------------------------
 
 def structured(model: str, system: str, user: str, schema: type[T], *,
-               cache=_DEFAULT, transport: Transport | None = None) -> tuple[T, Usage]:
+               cache=_DEFAULT, transport: Transport | None = None,
+               max_tokens: int | None = None) -> tuple[T, Usage]:
     """Call `model` and parse the reply into `schema`. Raises pydantic.ValidationError on bad output.
 
     Only replies that parse are cached, so a bad reply is retried for real next time.
@@ -206,7 +216,8 @@ def structured(model: str, system: str, user: str, schema: type[T], *,
     if _blocked:
         raise LLMCallsBlocked(f"LLM call to {model} attempted while calls are blocked")
 
-    content, usage = (transport or openrouter_transport)(model, system, user, js)
+    extra = {"max_tokens": max_tokens} if max_tokens else {}  # never part of the cache key
+    content, usage = (transport or openrouter_transport)(model, system, user, js, **extra)
     parsed = schema.model_validate_json(content)
     if cache is not None:
         cache.put(key, {"model": model, "content": content,
