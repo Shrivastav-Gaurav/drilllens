@@ -64,6 +64,12 @@ def check_judges(runs: list[tuple[str, dict]]) -> list[str]:
     return [f"WARNING: runs were judged by different judges ({detail}); their faithfulness scores are not comparable."]
 
 
+def check_complete(runs: list[tuple[str, dict]]) -> list[str]:
+    """A warning for each run that stopped before finishing its questions."""
+    return [f"WARNING: {name} is incomplete ({d.get('questions_finished', '?')} of {d.get('questions_total', '?')} "
+            "questions finished); its scores cover only those." for name, d in runs if d.get("incomplete")]
+
+
 def _f(v, d):
     return "n/a" if v is None else f"{v:.{d}f}"
 
@@ -103,7 +109,7 @@ def main() -> None:
     a = ap.parse_args()
     runs = [(p.stem, json.loads(p.read_text(encoding="utf-8"))) for p in a.runs]
     try:
-        warnings = check_models(runs, a.allow_model_mismatch) + check_judges(runs)
+        warnings = check_models(runs, a.allow_model_mismatch) + check_judges(runs) + check_complete(runs)
     except ModelMismatch as e:
         print(e, file=sys.stderr)
         sys.exit(2)

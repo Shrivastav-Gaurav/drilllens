@@ -89,3 +89,10 @@ def test_the_blind_draw_refuses_the_marked_haiku_run_and_mixed_models():
 def test_judge_run_records_the_answer_model_and_warns_when_the_judge_is_the_answer_model():
     from src.eval.judge_run import judge_meta_warnings
     assert judge_meta_warnings(HAIKU, HAIKU) and not judge_meta_warnings(SONNET, HAIKU)
+
+
+def test_an_incomplete_run_carries_a_warning_in_the_table_output(tmp_path, monkeypatch, capsys):
+    a = write(tmp_path, "a", run(SONNET, incomplete=True, questions_finished=10, questions_total=40))
+    code, out, _ = main_output(monkeypatch, capsys, a)
+    assert code == 0 and "WARNING" in out and "incomplete" in out and "10 of 40" in out
+    assert out.index("WARNING") < out.index("| Run |")

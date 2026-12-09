@@ -91,16 +91,34 @@ class Budget:
                 f"exceed the cap. Stopped after {done}/{total} {unit}s")
 
 
+def is_credit_error(e: Exception) -> bool:
+    """An API error about credits or payment: HTTP 402, or an error message that mentions credits."""
+    return getattr(e, "status_code", None) == 402 or "credit" in str(e).lower()
+
+
+def completion_fields(finished: int, total: int, stopped: str | None) -> dict:
+    """What a run file says about whether it covers every question."""
+    return {"incomplete": stopped is not None, "questions_finished": finished, "questions_total": total}
+
+
 def run_questions(golden: list[dict], ask_one: Callable, budget: Budget) -> tuple[list, str | None]:
     """Ask each question until done or the next one is projected to exceed the cap.
 
     The projection is the previous question's actual cost, so spend stays within the cap
-    unless a question costs more than the one before it."""
+    unless a question costs more than the one before it. A credit error (HTTP 402 or a message about
+    credits) ends the run at once: what finished is kept, the question that failed is not asked again, and
+    the stop reason says so. Any other error is raised."""
     results, last = [], 0.0
     for q in golden:
         if not budget.allows(last):
             return results, budget.stop_reason(last, len(results), len(golden), "question")
-        res = ask_one(q)
+        try:
+            res = ask_one(q)
+        except Exception as e:
+            if not is_credit_error(e):
+                raise
+            return results, (f"API credit error on {q['id']} ({str(e)[:160]}); not retried. "
+                             f"Stopped after {len(results)}/{len(golden)} questions")
         budget.charge(res.cost_usd)
         last = res.cost_usd
         results.append(res)
@@ -250,11 +268,12 @@ def main() -> None:
             print("  note: cache hits cost $0 and return almost instantly; use --no-cache to measure "
                   "latency or run-to-run noise")
     write_run({"timestamp": stamp, **run_metadata(cfg, "full", args.split, cache, budget, stopped),
+               **completion_fields(len(results), len(golden), stopped),
                "golden_ids": [q["id"] for q in golden], "summary": summary,
                "results": [asdict(r) for r in results]}, args.save_as)
     if stopped:
         print(f"\n*** STOPPED EARLY: {stopped}. The run file holds the {len(results)} completed questions; "
-              "its scores cover only those. Raise DRILLLENS_MAX_USD_PER_RUN to finish. ***", file=sys.stderr)
+              "its scores cover only those. Raise DRILLLENS_MAX_USD_PER_RUN (or fix the credit problem) and rerun to finish; cached answers are reused. ***", file=sys.stderr)
         sys.exit(EXIT_BUDGET)
 
 

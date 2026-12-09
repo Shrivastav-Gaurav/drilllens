@@ -133,3 +133,56 @@ def test_model_env_defaults(monkeypatch):
     assert importlib.reload(config).JUDGE_MODEL == "some/other-model"
     monkeypatch.delenv("DRILLLENS_JUDGE_MODEL")
     importlib.reload(config)
+
+
+# --- credit errors stop the run cleanly -----------------------------------------------------
+
+class _Res:
+    def __init__(self, cost=0.01):
+        self.cost_usd = cost
+
+
+def _status_error(code, message):
+    import httpx
+    import openai
+    req = httpx.Request("POST", "https://example.invalid/chat/completions")
+    return openai.APIStatusError(message, response=httpx.Response(code, request=req), body=None)
+
+
+def _asker(fail_at, error):
+    calls = []
+
+    def ask_one(q):
+        calls.append(q["id"])
+        if q["id"] == fail_at:
+            raise error
+        return _Res()
+    return ask_one, calls
+
+
+FIVE = [{"id": f"q{i}"} for i in range(1, 6)]
+
+
+def test_an_http_402_stops_the_run_cleanly_keeps_what_finished_and_does_not_retry():
+    ask_one, calls = _asker("q3", _status_error(402, "This request would exceed your available credits"))
+    results, stopped = run_questions(FIVE, ask_one, Budget(max_usd=1.0))
+    assert len(results) == 2 and calls == ["q1", "q2", "q3"]            # q3 was asked once, then nothing more
+    assert "credit" in stopped.lower() and "2/5" in stopped and "q3" in stopped
+
+
+def test_other_credit_wording_also_stops_the_run():
+    ask_one, _ = _asker("q1", _status_error(403, "Insufficient credits, add more"))
+    results, stopped = run_questions(FIVE, ask_one, Budget(max_usd=1.0))
+    assert results == [] and "credit" in stopped.lower()
+
+
+def test_an_error_that_is_not_about_credits_still_raises():
+    ask_one, _ = _asker("q2", _status_error(500, "upstream exploded"))
+    with pytest.raises(Exception, match="upstream exploded"):
+        run_questions(FIVE, ask_one, Budget(max_usd=1.0))
+
+
+def test_a_partial_run_file_is_marked_incomplete_with_how_many_finished():
+    from src.eval.run_eval import completion_fields
+    assert completion_fields(2, 5, "credit error") == {"incomplete": True, "questions_finished": 2, "questions_total": 5}
+    assert completion_fields(5, 5, None) == {"incomplete": False, "questions_finished": 5, "questions_total": 5}
