@@ -151,6 +151,13 @@ marked `no_claims` and not scored. It is not a human-reviewed score. Three saved
 `hybrid_rerank` run (7 of 15, 0.467) and the held-out vector run (7 of 16, 0.4375); see [EXPERIMENTS.md](EXPERIMENTS.md#code-screen-fix-for-q36-and-judge-freeze-2026-12-07-no-paid-calls).
 `run_eval` does not call the judge yet.
 
+**Blind check result (2026-12-11).** On 12 new held-out answers the user labelled (human-reviewed; final labels set after a
+second-model check, the judge's verdicts hidden throughout) the frozen judge agreed on **9 of 12** with 0 false passes and
+3 false fails. The pre-registered rule needed at least 10 of 12, so the judge stays **model-judged, not validated**. Two of
+the three misses come from a code check on hedged causes. n=12 is small and one test set. The new Sonnet 5.5 runs
+(`s3-tune40-hybrid-rerank`, 0.656 model-judged, and `s3-heldout20-hybrid-rerank`, 0.467 model-judged) are answer-only
+files in the repo; their judged copies are kept outside it. Details: [EXPERIMENTS.md](EXPERIMENTS.md#blind-check-result-2026-12-11-below-the-pre-registered-pass-rule).
+
 ### Review packet
 
 `python -m src.eval.review_packet` writes [data/review_packet.md](data/review_packet.md): 25 saved answers with the

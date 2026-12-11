@@ -1188,3 +1188,35 @@ second-model check. The judge's verdicts were hidden throughout.
 Wording: "human-reviewed" applies to the user's labels on these 12 rows only; the flags in step 2 are
 "second-model-checked"; every pipeline score is "model-judged". Neither label file is edited. The score is taken against
 both the final labels (the reference) and the first-pass labels (for the record).
+
+### Blind check result (2026-12-11): below the pre-registered pass rule
+
+Scored once, against the judged held-out copy (`storage/blind/s3-heldout-judged.json`, frozen `single_pass_screenfix`
+judge, model-judged), on the 12 rows drawn with seed 20261208 from the 15 answered held-out rows. No label was changed
+after scoring.
+
+| Reference labels | agree (rule: at least 10) | false passes (rule: at most 1) | false fails | rule |
+| --- | --- | --- | --- | --- |
+| **Final** (human-reviewed, after the second-model check) | **9 of 12** | **0** | **3** | **below the rule** |
+| First pass (all 12 faithful, human-reviewed) | 5 of 12 | 0 | 7 | below the rule |
+
+Final labels: 8 faithful, 4 unfaithful. The judge called 5 of the 12 faithful and 7 unfaithful. Under the pre-registered
+rule the judge therefore stays **"model-judged, not validated"** in all docs. Both reference sets have the same error
+direction: the judge passed nothing the user marked unfaithful, and failed answers the user marked faithful. The final
+set differs from the first pass only because of the adjudication after the second-model check; the first-pass line is
+kept for the record, not as the reference.
+
+The three rows where the judge and the final label disagree (all false fails; shown only after both tables were printed):
+
+| Row | Judge | Final label | Deciding claim |
+| --- | --- | --- | --- |
+| q36 | unfaithful | faithful | Code check overturned a faithful verdict: "The cause was investigated as severe PDC bit wear from chert nodules in the Hesk Limestone" [line 0 states a hedged cause as confirmed]; second flag on line 1: "The investigation attributed the drop to severe PDC bit wear caused by chert nodules" |
+| q43 | unfaithful | faithful | Code check overturned a faithful verdict: "Stuck at 2246 m while reaming in a high dogleg section, attributed to key seating." [line 4 states a hedged cause as confirmed] |
+| q44 | unfaithful | faithful | Model objection, reason type `coverage_claim`: "The reports show one lost circulation event in the Torvik Sandstone" (the count is not stated in the cited report) |
+
+Observations (not changes): two of the three misses come from the code hedge screen (`flat_hedged_cause`), on lines that
+already carry hedging words in the answer ("investigated as", "attributed to"); q36 is the row that screen was fitted to,
+and q43 is the row behind the earlier code-check change. q44 is the row the user kept faithful after the second reader
+called it borderline. n=12 is small and this is one test set. The judge is not changed here; it stays frozen, and any
+change needs a new human-labelled set. The first-pass labels (all 12 faithful) and the adjudication show how much the
+reference depends on the labelling process: 4 of the 12 labels changed (q31, q34, q35, q45), which moved agreement from 5 to 9.
