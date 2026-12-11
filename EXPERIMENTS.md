@@ -1174,3 +1174,17 @@ $0.215, about $0.635 of $0.80.
 
 The blind draw was made once, on the held-out run only (see the deviation above): `data/blind_sheet.md` and
 `data/blind_labels.csv` (labels blank). The sheet carries no judge output. No verdict for those rows has been shown.
+
+### How the 12 blind labels were made (recorded 2026-12-11, before scoring)
+
+**Deviation from the pre-registered "user labels first, then verdicts" step:** the reference labels are adjudicated after a
+second-model check. The judge's verdicts were hidden throughout.
+1. The user labelled all 12 rows first-pass (`data/blind_labels_firstpass.csv`): all 12 faithful.
+2. A second-model reader (Claude, in chat, without any judge verdicts) flagged q31 and q34 as clear and q35, q44 and q45
+   as borderline, each with verbatim quotes.
+3. The user re-read those five rows and changed q31, q34, q35 and q45 to unfaithful, and kept q44 faithful. The result is
+   the final labels (`data/blind_labels.csv`).
+
+Wording: "human-reviewed" applies to the user's labels on these 12 rows only; the flags in step 2 are
+"second-model-checked"; every pipeline score is "model-judged". Neither label file is edited. The score is taken against
+both the final labels (the reference) and the first-pass labels (for the record).
