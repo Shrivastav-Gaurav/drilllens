@@ -1151,3 +1151,26 @@ labelled. Because of the breach above, the draw is now:
   is one test set.
 - **Reporting rule from now on:** totals and counts only, for any run; per-row verdicts, unfaithful ids and claim flags go
   only to files outside the repo.
+
+### Held-out result, hybrid_rerank, Sonnet 5.5 answers (2026-12-11), totals only, all model-judged
+
+`s3-heldout20-hybrid-rerank` (20 questions, `max_tokens` 4096 on every answer, none cached), frozen judge
+`single_pass_screenfix` (Haiku 5.5), judged on a copy outside the repo. 15 answered questions scored, 5 refusals not scored.
+
+| Held-out, 20 questions | value |
+| --- | --- |
+| model-judged faithfulness | 0.467 (7/15) |
+| recall@5 | 0.938 |
+| refusal accuracy | 0.950 |
+| p50 latency | 9.70 s |
+| answer cost per query | $0.0096 mean |
+| first-attempt citation failures | 2 (retried; 0 "citation check failed" refusals) |
+| judge opening-line citation objections | 0 |
+| answered (non-refused) rows in the blind pool | 15 |
+
+Spend, held-out stage: answers $0.1911, judge $0.0242, total $0.2153 of the $0.30 cap. Judge estimate $0.0046; x5 gave
+$0.023, actual $0.0242. No answer reached the 4096 cap, and there was no 402. Whole task: tuning about $0.420 plus held-out
+$0.215, about $0.635 of $0.80.
+
+The blind draw was made once, on the held-out run only (see the deviation above): `data/blind_sheet.md` and
+`data/blind_labels.csv` (labels blank). The sheet carries no judge output. No verdict for those rows has been shown.
