@@ -1111,3 +1111,43 @@ not regenerated.
 **Mixed settings in this run:** q01-q17 were generated without a cap (they came from the cache); q18-q40
 were generated with the 4096 cap. If any answer reaches the cap (finish reason "length") the run stops and
 reports it; it is not retried.
+
+### Tuning stage result (2026-12-09), totals only, all model-judged
+
+Sonnet 5.5 answers (`s3-tune40-hybrid-rerank`), frozen judge `single_pass_screenfix` (Haiku 5.5), judged on a copy
+kept outside the repo. 32 answered questions scored, 8 refusals not scored.
+
+| Tuning, 40 questions | saved Sonnet run | this run |
+| --- | --- | --- |
+| model-judged faithfulness | 0.531 (17/32) | 0.656 (21/32) |
+| recall@5 | 1.000 | 1.000 |
+| refusal accuracy | 1.000 | 1.000 |
+| p50 latency | 8.95 s | 5.49 s (17 of 40 answers came from the cache) |
+| answer cost per query | $0.0087 | $0.0049 mean, new answers only |
+| first-attempt citation failures | | 1 (retried, passed) |
+| "citation check failed" refusals | | 0 |
+| judge opening-line citation objections | | 0 |
+
+The two answer sets differ in more than the prompt (run-to-run variation, the cap on q18-q40), so the difference is not
+a clean before/after of one change. Spend, tuning stage: $0.1142 + $0.0371 + $0.0256 + $0.1969 + $0.0463, about $0.420
+of $0.50. The judge estimate was $0.0099 and cost $0.0463 (4.7x). No answer reached the 4096 cap.
+
+### Protocol breach during the tuning check (recorded 2026-12-11, before any held-out call)
+
+Per-row judge verdicts for q01-q20 and q59-q60, and a list of the unfaithful ids, were printed in session output while
+checking the judge log for the tuning run. Those tuning rows are therefore **excluded from the blind draw**.
+
+### Deviation from the registered blind draw (decided 2026-12-11, before any held-out verdict exists)
+
+The registered draw was 12 rows from the new tuning and held-out answers together, minus the ids the user had already
+labelled. Because of the breach above, the draw is now:
+- **Pool:** the new **held-out** answers (hybrid_rerank, Sonnet 5.5, `max_tokens` 4096) that were answered, not refused.
+  Tuning rows are not in the pool.
+- **Exclusions:** none by question id. "Already labelled" means answer rows; a new answer to a question the user labelled
+  before is a new row.
+- **Unchanged:** seed 20261208, 12 rows, sorted by id before sampling, drawn once; the sheet has question, answer and
+  cited reports only; the user labels before any judge verdict for those 12 is shown; pass rule at least 10 of 12 agree
+  and at most 1 false pass, below which the judge stays "model-judged, not validated" in all docs. n=12 is small and it
+  is one test set.
+- **Reporting rule from now on:** totals and counts only, for any run; per-row verdicts, unfaithful ids and claim flags go
+  only to files outside the repo.

@@ -1,7 +1,7 @@
 """Pre-registered blind check of the frozen judge on 12 new answers (rule in EXPERIMENTS.md).
 
 Usage:
-  python -m src.eval.blind_check draw TUNE_RUN HELDOUT_RUN     # write data/blind_sheet.md and data/blind_labels.csv
+  python -m src.eval.blind_check draw HELDOUT_RUN     # write data/blind_sheet.md and data/blind_labels.csv
   python -m src.eval.blind_check score JUDGED_RUN [JUDGED_RUN] # only once all 12 labels are filled in
 
 The sheet holds question, answer and cited reports, nothing from the judge. `score` prints no verdict until every
@@ -48,9 +48,11 @@ def check_runs_for_draw(runs: list[dict]) -> None:
             raise ValueError(f"run uses a different answer model ({model}) from {EXPECTED_ANSWER_MODEL}")
 
 
-def draw(runs: list[dict], seed: int = SEED, n: int = N) -> list[dict]:
-    """`n` rows drawn at random from every answered (not refused) result of `runs`, leaving out EXCLUDED ids."""
-    pool = sorted((r for run in runs for r in run["results"] if not r["refused"] and r["id"] not in EXCLUDED),
+# Deviation recorded in EXPERIMENTS.md (2026-12-11): the draw uses the held-out run only, with no id exclusions, because
+# per-row tuning verdicts were printed in session output. Pass `exclude=EXCLUDED` for the originally registered draw.
+def draw(runs: list[dict], seed: int = SEED, n: int = N, exclude: tuple = ()) -> list[dict]:
+    """`n` rows drawn at random from every answered (not refused) result of `runs`, leaving out `exclude` ids."""
+    pool = sorted((r for run in runs for r in run["results"] if not r["refused"] and r["id"] not in exclude),
                   key=lambda r: r["id"])
     return sorted(random.Random(seed).sample(pool, n), key=lambda r: r["id"])
 
@@ -91,8 +93,8 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
 
     if a.command == "draw":
-        if len(a.runs) != 2:
-            sys.exit("the registered draw needs both stages: the tuning run and the held-out run")
+        if len(a.runs) != 1:
+            sys.exit("the draw takes the held-out run only (tuning rows are out of the pool, see EXPERIMENTS.md)")
         if LABELS_PATH.exists():
             sys.exit(f"{LABELS_PATH} already exists; the draw is made once")
         runs = [_load(p) for p in a.runs]
